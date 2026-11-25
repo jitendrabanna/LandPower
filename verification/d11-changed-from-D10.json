@@ -1,0 +1,78 @@
+[
+  {
+    "Path": "dist/assets/index-BDhcLC5i.css",
+    "State": "Missing"
+  },
+  {
+    "Path": "dist/assets/index-Dfy3Itb_.js",
+    "State": "Missing"
+  },
+  {
+    "Path": "dist/index.html",
+    "State": "Changed"
+  },
+  {
+    "Path": "HANDOFF.md",
+    "State": "Changed"
+  },
+  {
+    "Path": "package.json",
+    "State": "Changed"
+  },
+  {
+    "Path": "README.md",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/App.tsx",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/components/DemoControls.tsx",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/components/Header.tsx",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/config/brand.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/domain/booking.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/domain/collections.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/domain/documents.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/domain/paymentPlans.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/domain/supportReads.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/domain/types.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/hooks/useRoute.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/persistence/demoStorage.ts",
+    "State": "Changed"
+  },
+  {
+    "Path": "src/persistence/workspaceStorage.ts",
+    "State": "Changed"
+  }
+]

@@ -1,0 +1,233 @@
+{
+  "capturedAt": "2026-11-24T10:00:00.000Z",
+  "currency": "INR",
+  "moneyUnit": "integer paise",
+  "current": {
+    "bookable": 1,
+    "purchases": 3,
+    "metrics": {
+      "sale": {
+        "eligible": 3,
+        "covered": 3,
+        "unavailable": 0,
+        "sum": 150000000,
+        "state": "Complete",
+        "reasons": {}
+      },
+      "collected": {
+        "eligible": 3,
+        "covered": 2,
+        "unavailable": 1,
+        "sum": 29000000,
+        "state": "Partial",
+        "reasons": {
+          "Financial evidence unavailable": 1
+        }
+      },
+      "outstanding": {
+        "eligible": 3,
+        "covered": 2,
+        "unavailable": 1,
+        "sum": 91000000,
+        "state": "Partial",
+        "reasons": {
+          "Financial evidence unavailable": 1
+        }
+      },
+      "due": {
+        "eligible": 3,
+        "covered": 1,
+        "unavailable": 2,
+        "sum": 47500000,
+        "state": "Partial",
+        "reasons": {
+          "Due timing unavailable": 2
+        }
+      },
+      "overdue": {
+        "eligible": 3,
+        "covered": 1,
+        "unavailable": 2,
+        "sum": 19000000,
+        "state": "Partial",
+        "reasons": {
+          "Due timing unavailable": 2
+        }
+      },
+      "today": {
+        "eligible": 3,
+        "covered": 1,
+        "unavailable": 2,
+        "sum": 28500000,
+        "state": "Partial",
+        "reasons": {
+          "Due timing unavailable": 2
+        }
+      }
+    },
+    "reconciliation": {
+      "sale": {
+        "eligible": 2,
+        "covered": 2,
+        "unavailable": 0,
+        "sum": 120000000,
+        "state": "Complete",
+        "reasons": {}
+      },
+      "collected": {
+        "eligible": 2,
+        "covered": 2,
+        "unavailable": 0,
+        "sum": 29000000,
+        "state": "Complete",
+        "reasons": {}
+      },
+      "outstanding": {
+        "eligible": 2,
+        "covered": 2,
+        "unavailable": 0,
+        "sum": 91000000,
+        "state": "Complete",
+        "reasons": {}
+      }
+    },
+    "inventory": [
+      {
+        "label": "Available",
+        "count": 2
+      },
+      {
+        "label": "Booked",
+        "count": 3
+      },
+      {
+        "label": "Held",
+        "count": 1
+      },
+      {
+        "label": "Restricted",
+        "count": 1
+      }
+    ],
+    "enquiries": [],
+    "progress": [
+      {
+        "label": "Ready",
+        "count": 0,
+        "predicate": "ready"
+      },
+      {
+        "label": "Registration recorded",
+        "count": 0,
+        "predicate": "registered"
+      },
+      {
+        "label": "Staff handover recorded",
+        "count": 0,
+        "predicate": "handed-over"
+      },
+      {
+        "label": "Customer acknowledged",
+        "count": 0,
+        "predicate": "acknowledged"
+      },
+      {
+        "label": "Current follow-up needed",
+        "count": 0,
+        "predicate": "follow-up"
+      }
+    ],
+    "banks": [],
+    "support": [
+      {
+        "label": "Open work",
+        "count": 0,
+        "predicate": "open"
+      },
+      {
+        "label": "Awaiting customer decision",
+        "count": 0,
+        "predicate": "awaiting-decision"
+      },
+      {
+        "label": "Closed",
+        "count": 0,
+        "predicate": "closed"
+      }
+    ],
+    "marketing": [
+      {
+        "kind": "Current campaign configuration",
+        "label": "Community Preview",
+        "count": 1,
+        "linked": 0,
+        "ventureId": "meadows"
+      },
+      {
+        "kind": "Accepted booking offer",
+        "label": "No offer",
+        "count": 3,
+        "linked": 0,
+        "ventureId": "meadows"
+      }
+    ],
+    "issues": [
+      {
+        "key": "B-01",
+        "ventureId": "meadows",
+        "report": "inventory",
+        "label": "Allocated plot conflicts with recorded status"
+      },
+      {
+        "key": "RT-D01-0002",
+        "ventureId": "meadows",
+        "report": "purchases",
+        "label": "Due timing unavailable — payment schedule not configured"
+      },
+      {
+        "key": "RT-D01-0003",
+        "ventureId": "meadows",
+        "report": "purchases",
+        "label": "Financial evidence unavailable"
+      },
+      {
+        "key": "RT-D01-0003",
+        "ventureId": "meadows",
+        "report": "progress",
+        "label": "Financial evidence unavailable"
+      }
+    ]
+  },
+  "period": {
+    "start": "2026-11-01",
+    "end": "2026-11-24",
+    "bookings": {
+      "count": 2,
+      "metrics": {
+        "sale": {
+          "eligible": 2,
+          "covered": 2,
+          "unavailable": 0,
+          "sum": 130000000,
+          "state": "Complete",
+          "reasons": {}
+        }
+      }
+    },
+    "collections": {
+      "count": 2,
+      "metrics": {
+        "amount": {
+          "eligible": 2,
+          "covered": 2,
+          "unavailable": 0,
+          "sum": 24000000,
+          "state": "Complete",
+          "reasons": {}
+        }
+      },
+      "excludedPurchases": 1
+    }
+  },
+  "sourcePreserved": true
+}

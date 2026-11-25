@@ -1,0 +1,4 @@
+import type { SampleCategory } from '../domain/documentTypes.ts';
+export const SAMPLE_WARNING='DEMO SAMPLE - NOT A REAL DOCUMENT';
+export const SAMPLE_CATEGORIES: {id:SampleCategory;label:string}[]=[{id:'customer',label:'Sample customer details sheet'},{id:'address',label:'Sample address details sheet'},{id:'support',label:'Sample supporting note'}];
+export const DOCUMENT_SAMPLES=SAMPLE_CATEGORIES.flatMap(category=>['A','B'].map(variant=>({id:`sample-${category.id}-${variant.toLowerCase()}`,category:category.id,label:`${category.label} — variant ${variant}`,text:`${SAMPLE_WARNING}\n\n${category.label} · Variant ${variant}\n\nFictional person: Example Customer ${variant}.\nFictional location: Sample Community, Imaginary Avenue.\nPurpose: Demonstrate selection, replacement and review in this browser demo.\nNo identity number, financial information or real evidence is supplied.\n\n${SAMPLE_WARNING}`})));

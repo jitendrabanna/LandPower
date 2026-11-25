@@ -1,0 +1,125 @@
+import { readSourceRecord } from './sourceStorage.ts';
+import { sourceDimensions } from '../domain/measurements.ts';
+import { STATUSES } from '../domain/inventory.ts';
+import { readMarketing } from './marketingStorage.ts';
+import type { DemoBank, DemoCatalog, Facing, Plot, PlotStatus, SampleOffer, SitePlanParcel, Venture, VentureId } from '../domain/types.ts';
+
+const INVALID = 'Saved demo catalog could not be read. Use Reset Demo to start again.';
+function object(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(INVALID);
+  return value as Record<string, unknown>;
+}
+function text(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) throw new Error(INVALID);
+  return value;
+}
+function integer(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new Error(INVALID);
+  return value;
+}
+function list(value: unknown): unknown[] {
+  if (!Array.isArray(value)) throw new Error(INVALID);
+  return value;
+}
+function choice<T extends string>(value: unknown, allowed: readonly T[]): T {
+  const match = allowed.find(item => item === value);
+  if (!match) throw new Error(INVALID);
+  return match;
+}
+function unique(values: string[]): void {
+  if (values.length !== new Set(values).size) throw new Error(INVALID);
+}
+const ventureId = (value: unknown): VentureId => choice(value, ['grove', 'meadows']);
+
+export function readVenture(value: unknown): Venture {
+  const v = object(value);
+  if (v.layoutImage !== undefined && !/^\/assets\/[\w.-]+$/.test(text(v.layoutImage))) throw new Error(INVALID);
+  return {
+    ...(v.revision===undefined?{}:{revision:integer(v.revision)}),
+    ...(v.description===undefined?{}:{description:typeof v.description==='string'?v.description:text(v.description)}),
+    id: ventureId(v.id), name: text(v.name), location: text(v.location), region: text(v.region),
+    kind: choice(v.kind, ['real', 'fictional']),
+    ...(v.layoutImage === undefined ? {} : {layoutImage:text(v.layoutImage)}),
+    prefix: text(v.prefix), rate: integer(v.rate),
+    held: list(v.held).map(integer), booked: list(v.booked).map(integer), sold: list(v.sold).map(integer), restricted: list(v.restricted).map(integer),
+  };
+}
+
+export function readPlot(value: unknown): Plot {
+  const p = object(value);
+  const sourceRecord=p.sourceRecord===undefined?undefined:readSourceRecord(p.sourceRecord);
+  const id = text(p.id); const area = sourceRecord?Number(p.area):integer(p.area); const dimensions = text(p.dimensions);
+  if(sourceRecord&&(area!==sourceRecord.sudaArea||dimensions!==sourceDimensions(sourceRecord)||id!==`RO-${String(sourceRecord.number).padStart(3,'0')}`))throw new Error(INVALID);
+  if(p.sourceMissing!==undefined&&p.sourceMissing!==true)throw new Error(INVALID);
+  const match = dimensions.match(/^(\d+) × (\d+)$/);
+  if (!/^(?:[AB]-\d{2,}|RO-\d{3})$/.test(id) || !area || (!sourceRecord&&(!match || BigInt(match[1]) * BigInt(match[2]) !== BigInt(area) * 9n))) throw new Error(INVALID);
+  let sitePlan: SitePlanParcel | undefined;
+  if (p.sitePlan !== undefined) {
+    const plan = object(p.sitePlan);
+    const number = integer(plan.number);
+    const point = (value: unknown): [number, number] => {
+      const pair = list(value);
+      if (pair.length !== 2 || pair.some(n=>typeof n!=='number'||!Number.isFinite(n)||n<0) || Number(pair[0])>899 || Number(pair[1])>1599) throw new Error(INVALID);
+      return [Number(pair[0]),Number(pair[1])];
+    };
+    const points = list(plan.points).map(point);
+    if (plan.source!=='river-oaks-photo-v1'||number<1||number>143||id!==`RO-${String(number).padStart(3,'0')}`||p.ventureId!=='grove'||points.length<3||points.length>12) throw new Error(INVALID);
+    sitePlan={source:plan.source,number,points,label:point(plan.label),section:text(plan.section),...(plan.note===undefined?{}:{note:text(plan.note)})};
+  } else if (id.startsWith('RO-')) throw new Error(INVALID);
+  const initialStatus: PlotStatus = choice(p.initialStatus, STATUSES);
+  const bankAvailability = p.bankAvailability === undefined ? undefined : choice(p.bankAvailability, ['Not released', 'Released'] as const);
+  if (p.mortgageBank !== undefined && (typeof p.mortgageBank !== 'string' || p.mortgageBank.length > 100)) throw new Error(INVALID);
+  if (bankAvailability === 'Released' && (typeof p.mortgageBank !== 'string' || !p.mortgageBank.trim())) throw new Error(INVALID);
+  if (p.restrictionReason !== undefined && (p.restrictionReason !== 'Mortgage' || initialStatus !== 'Restricted')) throw new Error(INVALID);
+  return {
+    ...(p.revision===undefined?{}:{revision:integer(p.revision)}),
+    ...(sourceRecord?{sourceRecord}:{}),...(p.sourceMissing===true?{sourceMissing:true as const}:{}),
+    ...(p.number===undefined?{}:{number:text(p.number)}),
+    ...(p.mortgageBank===undefined?{}:{mortgageBank:p.mortgageBank as string}),
+    ...(bankAvailability===undefined?{}:{bankAvailability}),
+    id, ventureId: ventureId(p.ventureId), area, dimensions,
+    facing: choice<Facing>(p.facing, ['East', 'West', 'North', 'South']), road: integer(p.road),
+    rate: integer(p.rate), premium: integer(p.premium), initialStatus,
+    ...(p.restrictionReason === 'Mortgage' ? {restrictionReason:'Mortgage' as const} : {}),
+    ...(sitePlan ? {sitePlan} : {}),
+  };
+}
+
+export function readOffer(value: unknown): SampleOffer {
+  const o = object(value); const discountBasisPoints = integer(o.discountBasisPoints);
+  if (discountBasisPoints > 10_000 || o.appliesTo !== 'base') throw new Error(INVALID);
+  const extra:Partial<SampleOffer>={};
+  if(o.campaignId!==undefined){
+    extra.campaignId=text(o.campaignId);extra.campaignRevision=integer(o.campaignRevision);
+    extra.title=text(o.title);extra.message=text(o.message);extra.scope=text(o.scope);
+  }
+  return {id:text(o.id), discountBasisPoints, appliesTo:'base' as const,...extra};
+}
+
+/** Decode the saved records themselves; runtime queries never re-seed them. */
+export function readCatalog(value: unknown): DemoCatalog {
+  const c = object(value);
+  if(c.sourceRevision!==undefined&&c.sourceRevision!=='river-oaks-source-2026-11-23')throw new Error(INVALID);
+  if (c.layoutRevision !== undefined && c.layoutRevision !== 'river-oaks-photo-v1') throw new Error(INVALID);
+  if (c.rateRevision !== undefined && c.rateRevision !== 'river-oaks-6500-v1') throw new Error(INVALID);
+  const ventures = list(c.ventures).map(readVenture);
+  unique(ventures.map(v => v.id));
+  if (ventures.length !== 2) throw new Error(INVALID);
+  const plots = list(c.plots).map(readPlot);
+  unique(plots.map(p => p.id));
+  if (ventures.some(v => !plots.some(p => p.ventureId === v.id))) throw new Error(INVALID);
+  const offers = list(c.offers).map(readOffer);
+  unique(offers.map(o => o.id));
+  const campaigns = list(c.campaigns).map(value => {
+    const c = object(value);
+    const ids = list(c.ventureIds).map(ventureId); unique(ids);
+    if (!offers.some(o => o.id === c.offerId)) throw new Error(INVALID);
+    return {id:text(c.id), name:text(c.name), headline:text(c.headline), offerId:text(c.offerId), ventureIds:ids};
+  });
+  unique(campaigns.map(c => c.id));
+  if (ventures.some(v => campaigns.filter(c => c.ventureIds.includes(v.id)).length !== 1)) throw new Error(INVALID);
+  const banks = list(c.banks).map(value => choice<DemoBank>(value, ['Demo Bank A', 'Demo Bank B']));
+  unique(banks);
+  if (banks.length !== 2) throw new Error(INVALID);
+  return {ventures, plots, campaigns, offers, banks,...(c.sourceRevision?{sourceRevision:'river-oaks-source-2026-11-23' as const}:{}),...(c.layoutRevision ? {layoutRevision:'river-oaks-photo-v1' as const} : {}),...(c.rateRevision ? {rateRevision:'river-oaks-6500-v1' as const} : {}),...(c.marketing===undefined?{}:{marketing:readMarketing(c.marketing,{plots},readOffer)})};
+}

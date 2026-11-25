@@ -1,0 +1,17 @@
+name: radiant-terra
+services:
+  database:
+    image: postgres:17.12-alpine
+    restart: unless-stopped
+    env_file: .env.database
+    ports:
+      - "127.0.0.1:5483:5432"
+    volumes:
+      - radiant_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U radiant_owner -d radiant_terra"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+volumes:
+  radiant_data:

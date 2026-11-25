@@ -1,0 +1,15 @@
+export const BRAND = Object.freeze({
+  name: 'Radiant Terra',
+  descriptor: 'Real Estate & Communities',
+  tagline: 'Your next chapter starts here.',
+  credit: 'Designed & developed by Inoficia.',
+  title: 'Radiant Terra | Real Estate & Communities',
+  client: 'Radiant',
+  developer: 'Inoficia',
+  internalId: 'M_Inoficia_RL',
+  stage: 'D13',
+  packageName: 'radiant-terra-demo',
+  storageKey: 'radiant-terra-demo:v1',
+  disclaimer: 'Client-supplied inventory snapshot · Prices and transactions are simulated.',
+  exclusions: 'Other charges excluded / not modelled in this demo.',
+});

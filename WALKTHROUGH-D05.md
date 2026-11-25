@@ -1,0 +1,21 @@
+# Land Power — D05 review walkthrough
+
+Checkpoint D05-R01. Client: Land Power (original Radiant). Developer: Inoficia. Internal project M_Inoficia_RL. Real Estate & Constructions. Your next chapter starts here.
+
+Designed & developed by Inoficia.
+
+Open http://localhost:5183/ with the dev server running. Do not reset existing review data unless you intentionally want to clear it. Prepared customers: Aarav Demo and Meera Demo. All payments and plan terms are simulated.
+
+1. **Inspect Finance.** Demo Controls → Enter Finance Team (Demo). The initial fictional Demonstration 50 / 50 plan allocates the remaining balance after 30 and 60 days. Open it; published fields are read-only. Close and choose New plan.
+2. **Create an alternative.** Name it “Review 20 / 30 / 50”, select River Oaks Phase-II, and add three rows: First stage 20% / 30 days, Second stage 30% / 60 days, Final stage 50% / 90 days. At example balance ₹9,50,000, the preview must show ₹1,90,000 / ₹2,85,000 / ₹4,75,000. Choose “This Draft on activation” for the River Oaks default, then Activate in demo. The default and publication save together.
+3. **Check customer default.** Close → View customer site. Select an Available plot → Book Plot. The alternative preselects; compare with Demonstration 50 / 50 using the same panel. Booking remains ₹50,000 or the sale amount if smaller. Close without booking for the quotation check.
+4. **Share a quotation.** Enquire about this plot and submit a short message. Demo Controls → Sales Team (Demo) → open that reference. Inspect the current plan preview, Generate indicative quotation, then Share in My Account. Return to the owning customer → My Account → My Enquiries → View/Print Demo Quotation. It shows relative days after booking, not accepted dates. Existing older Shared documents remain unchanged; use a replacement Draft to add new plan terms.
+5. **Accept current terms.** My Enquiries → Continue to booking. The still-eligible quoted exact version is carried forward. Review price, separate deposit and plan/date preview, then Confirm Demo Booking. My Purchase shows the accepted version, date-only IST due dates and unpaid instalments. The first positive row is Next amount due; future amounts are not currently due. The receipt records only the booking payment.
+6. **Revise without rewriting history.** Finance → open the alternative → Create revision. Change only the final offset to 120 days and Activate in demo. Version 1 becomes Retired; Version 2 is current. The existing purchase retains Version 1 and its 90-day final due date; the Shared quotation retains its old relative terms and amounts. New booking previews use Version 2.
+7. **Review legacy behaviour.** If an older positive-balance purchase exists, open it: Payment schedule not configured, with next/current dues Not available. D05 never assigns a seeded default to old purchases. The controlled migration fixture covers this when your review browser has no old bookings.
+8. **Try failure safely.** Create a revision or another Draft, make a valid change, open its Demo Controls and set Next finance configuration action → Failure. Save/Activate once: configuration/history is unchanged and your values remain. Retry: success creates one grouped entry. Expand Recent demo changes and refresh the page. For retirement affecting a default, first choose an explicit eligible replacement; clear only if no eligible alternative remains.
+9. **Review controlled evidence.** ACCEPTANCE-D05.md and tests/finance.test.ts cover exact paise/tiny balances, missing/zero schedules, IST midnight/leap dates, stale and retired choices, committed replay, ownership, migration, storage failure, competing operations and reset. These are controlled fixtures; no wait for a real midnight or payment is needed.
+
+Direct Book Plot still works without enquiries, visits or quotations. Next payment result, Next inventory save, Next marketing action, Next sales action and Next finance configuration action are independent. Sales quotation actions use Sales; booking uses Payment only. Reset Demo explicitly restores the original configuration and cancels pending work.
+
+No instalment-payment or schedule-amendment controls are part of D05. Please review this increment before D06.

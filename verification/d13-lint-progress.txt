@@ -1,0 +1,16 @@
+
+> radiant-terra-demo@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+D:\Radiant Terra\radiant-terra-demo\src\components\PublicContact.tsx
+  10:354  error  The ref value 'sequence.current' will likely have changed by the time this effect cleanup function runs. If this ref points to a node rendered by React, copy 'sequence.current' to a variable inside the effect, and use that variable in the cleanup function  react-hooks/exhaustive-deps
+
+D:\Radiant Terra\radiant-terra-demo\src\domain\administration.ts
+  23:234  error  Unexpected control character(s) in regular expression: \x00, \x1f  no-control-regex
+
+D:\Radiant Terra\radiant-terra-demo\src\domain\staffAccess.ts
+  30:116  error  Unexpected control character(s) in regular expression: \x00, \x1f  no-control-regex
+
+✖ 3 problems (3 errors, 0 warnings)
+

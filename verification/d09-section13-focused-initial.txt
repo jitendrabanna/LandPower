@@ -1,0 +1,46 @@
+✔ readiness uses the whole verified balance, even when all instalments are future and currently due is zero (16.7469ms)
+✔ all valid remaining collections and current Required acceptances are ready without optional submissions or summary acknowledgement (21.4676ms)
+✔ one paise blocks readiness; a valid INR 40,000 original payment needs no instalment rows (26.7695ms)
+✔ a missing schedule with a verified positive balance stays pending, without invented dues or rows (13.1733ms)
+✔ unassigned and incomplete current Required samples remain pending; replacement invalidates readiness but later templates do not (12.3397ms)
+✔ invalid checklist, current submission or exact review evidence is unavailable, never an empty or foreign acceptance (40.5066ms)
+✔ unknown payment evidence takes precedence over known pending documents and never becomes a zero balance (12.4779ms)
+✔ real D08 sanction and reported disbursement do not satisfy or change the financial condition (14.344ms)
+✔ only Documentation and the owner receive readiness; seeded Booked inventory and foreign ownership confer no access (9.3332ms)
+✔ readiness services return no private records, create nothing and consume no scenario (21.9704ms)
+✔ delayed readiness reads cannot populate a new customer or survive a profile switch away/back or reset (44.0605ms)
+✔ D09 context contains only accepted identity, narrow verified finances and per-bank public status (58.2301ms)
+✔ same customer’s other purchase and unlinked enquiry referrals never enter a purchase bank summary (31.2743ms)
+✔ invalid ownership or conflicting referral links are withheld without leaking the affected packet (22.0846ms)
+✔ D04 verified enquiry conversion supplies the purchase alias; broken one-sided links do not grant access (16.1188ms)
+✔ legacy assistance remains a historical fictional bank choice, not inferred authorisation or submission (9.6649ms)
+✔ readiness and financial projection distinguish unknown evidence from valid zero; no ledger is returned (9.9569ms)
+✔ case, direct detail, print and every child lookup enforce role and owner before returning protected data (33.655ms)
+✔ two purchases of the same customer cannot substitute any child or fixture across cases (27.7616ms)
+✔ customer projections and allowlisted timeline exclude private notes, request data, Drafts and discarded summaries (21.0145ms)
+✔ public history respects equal-time causal ordering and contains only controlled real business actions (18.3723ms)
+✔ contextual fixture previews require an owned permitted version and exact allowlisted ID/version (14.1762ms)
+✔ duplicate cases and cross-case or broken history references fail closed without repairs (18.0649ms)
+✔ Not started list projections create no case, completion or history (8.8624ms)
+✔ D09 form text rejects HTML/rich content but preserves ordinary plain characters (9.89ms)
+✔ async context service rechecks ownership, creates no history and consumes no scenario (30.1524ms)
+✔ delayed context reads cannot show the previous profile after owner switch, away/back or reset (59.6255ms)
+✔ D09 reads have no business side effects; first registration atomically creates case and replays after refresh (67.8316ms)
+✔ full durable registration, summary, handover and owning acknowledgement preserve earlier commercial evidence (44.1468ms)
+✔ failure consumes only D09 scenario and retains first-action absence; retry saves once (7.8094ms)
+✔ invalid, stale and changed-payload operations consume no scenario and no partial appointments (11.6175ms)
+✔ registration and explicit appointment cancellation commit together; failure changes neither (10.5127ms)
+✔ storage failure cannot publish optimistic success or consume scenario; same identity retries (24.2957ms)
+✔ read/print ownership and parent checks exclude staff-only content and other staff access (62.8352ms)
+✔ migration adds only empty collections, preserves D08 and unknown fields, and is repeatable (19.8256ms)
+✔ away-and-back switches and reset invalidate delayed requests and stale read responses (34.8438ms)
+✔ unrelated private notes do not invalidate the reviewed registration evidence or material case revision (8.0043ms)
+✔ orphan coordination evidence is retained and blocks implicit parent repair (8.4386ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 38
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 578.4131

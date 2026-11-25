@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "generation": "legacy-v1-fixture",
+  "revision": 1,
+  "sequence": 1,
+  "profileId": "aarav",
+  "nextPayment": "success",
+  "profiles": [
+    {
+      "id": "aarav",
+      "name": "Aarav Demo",
+      "email": "aarav@example.test",
+      "mobile": "+91 00000 00001"
+    },
+    {
+      "id": "meera",
+      "name": "Meera Demo",
+      "email": "meera@example.test",
+      "mobile": "+91 00000 00002"
+    },
+    {
+      "id": "arjun",
+      "name": "Arjun Demo",
+      "email": "arjun@example.test",
+      "mobile": "+91 00000 00003"
+    }
+  ],
+  "purchases": [
+    {
+      "id": "RT-D01-0001",
+      "paymentId": "PAY-DEMO-0001",
+      "receiptId": "RCT-DEMO-0001",
+      "profileId": "aarav",
+      "customer": {
+        "name": "Aarav Demo",
+        "email": "aarav@example.test",
+        "mobile": "+91 00000 00001"
+      },
+      "ventureId": "grove",
+      "venture": {
+        "id": "grove",
+        "name": "Radiant Grove",
+        "location": "Anandapuram",
+        "region": "Visakhapatnam area",
+        "prefix": "A",
+        "rate": 18000,
+        "held": [
+          3,
+          9,
+          15
+        ],
+        "booked": [
+          4,
+          10,
+          14,
+          18
+        ],
+        "restricted": [
+          7
+        ]
+      },
+      "plot": {
+        "id": "A-12",
+        "ventureId": "grove",
+        "area": 200,
+        "dimensions": "40 × 45",
+        "facing": "East",
+        "road": 40,
+        "rate": 18000,
+        "premium": 100000,
+        "initialStatus": "Available"
+      },
+      "price": {
+        "base": 3600000,
+        "premium": 100000,
+        "discount": 72000,
+        "total": 3628000,
+        "booking": 50000,
+        "balance": 3578000
+      },
+      "funding": "bank",
+      "bank": "Demo Bank A",
+      "createdAt": "2026-11-22T11:00:00.000Z"
+    }
+  ]
+}

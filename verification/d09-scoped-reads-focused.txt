@@ -1,0 +1,23 @@
+✔ D09 context contains only accepted identity, narrow verified finances and per-bank public status (53.1111ms)
+✔ same customer’s other purchase and unlinked enquiry referrals never enter a purchase bank summary (25.6758ms)
+✔ invalid ownership or conflicting referral links are withheld without leaking the affected packet (17.4733ms)
+✔ legacy assistance remains a historical fictional bank choice, not inferred authorisation or submission (9.8231ms)
+✔ readiness and financial projection distinguish unknown evidence from valid zero; no ledger is returned (8.1521ms)
+✔ case, direct detail, print and every child lookup enforce role and owner before returning protected data (33.0489ms)
+✔ two purchases of the same customer cannot substitute any child or fixture across cases (24.0002ms)
+✔ customer projections and allowlisted timeline exclude private notes, request data, Drafts and discarded summaries (17.1247ms)
+✔ public history respects equal-time causal ordering and contains only controlled real business actions (17.5536ms)
+✔ contextual fixture previews require an owned permitted version and exact allowlisted ID/version (14.4724ms)
+✔ duplicate cases and cross-case or broken history references fail closed without repairs (13.0367ms)
+✔ Not started list projections create no case, completion or history (9.5808ms)
+✔ D09 form text rejects HTML/rich content but preserves ordinary plain characters (10.1685ms)
+✔ async context service rechecks ownership, creates no history and consumes no scenario (26.1551ms)
+✔ delayed context reads cannot show the previous profile after owner switch, away/back or reset (56.8569ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 515.5932

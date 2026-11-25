@@ -1,0 +1,1758 @@
+
+> radiant-terra-demo@1.0.0 test
+> node --test tests/*.test.ts
+
+✖ one request commits payment, receipt, events and availability in one write; replay writes nothing (19.9471ms)
+✖ concurrent calls and a reopened store replay the same successful request (4.999ms)
+✖ an uncertain write can be retried with the same ID without a second payment (4.1005ms)
+✖ a failed request stays failed on replay; a deliberate new attempt may succeed (3.6488ms)
+✖ a used request ID cannot be reassigned to another plot, customer, contact or funding (3.3575ms)
+✖ latest held, booked, sold and restricted inventory is checked after the async delay (6.2986ms)
+✖ another prepared customer cannot book a reserved plot with a new request ID (3.7112ms)
+✖ accepted snapshots survive changed prices, offers, property details and contacts after reopening (28.1964ms)
+✖ inconsistent accepted price or offer snapshots are rejected rather than repaired (4.2879ms)
+✖ request ledger corruption cannot detach or duplicate a successful transaction (3.5018ms)
+✖ pre-request-ID saves get stable linkage once without modifying accepted details (3.5315ms)
+✖ reset clears request IDs and rejects old retries without recreating transactions (3.409ms)
+✖ D03 converts D02 once with edited inventory, history and accepted legacy references intact (20.4334ms)
+✔ unsupported or unmappable campaign data retains original bytes without reset (42.1228ms)
+✖ new seeds and reset resolve the original offer through explicit converted campaigns (4.0189ms)
+✖ marketing and inventory view/mutation roles cannot be bypassed by direct services (4.7313ms)
+✔ incomplete drafts and paused edits require a title but accept missing activation requirements (13.4359ms)
+✔ percentage parser and supplied fields reject invalid values without partial writes or scenario consumption (7.4129ms)
+✖ exact lifecycle saves and activates new drafts atomically, pauses, edits, resumes and ends (7.4708ms)
+✔ Active configuration and invalid transitions are protected; Paused can End (7.5604ms)
+✖ activation requires an Available unallocated target; Held and Restricted targets can remain drafts (10.6526ms)
+✔ overlap checks include Held/Restricted targets and identify campaign names and plot numbers (9.3091ms)
+✔ disjoint active campaigns coexist, paused targets do not reserve scope and resume rechecks conflicts (10.8955ms)
+✔ target references remain explicit and active zero-availability campaigns are not automatically paused (5.5508ms)
+✔ booked references are retained but excluded from preview/coverage and cannot be newly selected (9.8138ms)
+✖ preview uses the candidate alone with exact base-only rounding and capped deposit, without side effects (2.506ms)
+✔ activation rejects zero sale and unsafe monetary amounts without saving (3.3001ms)
+✔ Pause and End remove current discounts with no legacy fallback while protected seed values remain (4.6227ms)
+✔ campaign-only changes refresh stale quotes without transactions or payment scenario consumption (10.1982ms)
+✔ unrelated draft edits do not invalidate quote identity; resumed message/terms do (4.5206ms)
+✖ a committed booking replay returns its original snapshot after End, including service role round-trip (4.3387ms)
+✔ duplicate marketing requests replay the original result after later transitions, without history/scenario changes (4.3319ms)
+✔ unchanged saves and stale edits do not consume failures; reload can compare latest separately (3.9883ms)
+✔ failed saves, activation and resume consume only marketing scenario and preserve business data (22.1561ms)
+✖ real storage errors publish no optimistic success; uncertain acknowledged retries stay idempotent (2.3258ms)
+✖ two competing activations recheck latest state after delay and only one overlapping campaign wins (2.2727ms)
+✔ activation rechecks a booking completed since draft selection and cannot target its allocation (5.142ms)
+✖ role switching away/back, customer changes and reset cancel delayed marketing reads and mutations (2.556ms)
+✖ pending marketing save rereads unseen persisted role/reset changes before committing (2.515ms)
+✖ mixed grouped history is bounded and campaigns/history persist on repeat loading (59.5175ms)
+✖ inventory price and availability edits update campaign coverage without changing marketing configuration (7.477ms)
+✖ operation IDs cannot be reused across inventory and marketing history (2.7586ms)
+✖ concurrent duplicate marketing saves persist one campaign and one grouped event (2.2605ms)
+✖ migration preserves distinct legacy venture offers and never substitutes the seed percentage (2.1354ms)
+✖ initial demo inventory has stable IDs and distinct real and fictional ventures (36.8239ms)
+✔ RO-012 calculates the exact reference price and excludes premium from the discount (1.9106ms)
+✔ all plot dimensions agree with their square-yard areas (1.9171ms)
+✖ bank success atomically creates matching references and reserves inventory (5.2539ms)
+✔ failure creates no purchase, payment, receipt, or loan and resets the next result (6.4446ms)
+✔ repeated confirmation cannot book the same plot twice (11.4162ms)
+✖ Held, Booked, Sold and mortgage-restricted plots all reject booking (4.88ms)
+✔ mortgage restrictions and sold inventory have distinct labels and filters (4.1098ms)
+✔ success saves an ordered timeline with stable IDs and commit timestamps (5.7248ms)
+✔ saved activity cannot silently become a different milestone on refresh (6.1387ms)
+✔ prepared profiles share inventory and own their respective purchases (3.9654ms)
+✔ prepared bank assistance reuses form details without creating a saved loan (2.7441ms)
+✔ a captured purchase is rejected after customer context changes (2.3208ms)
+✔ saved pending loan identity and contact cannot diverge from its booking (6.7253ms)
+✖ accepted customer and price snapshots survive later profile changes (3.5098ms)
+✔ customer validation handles blank names, malformed emails and mobile numbers (1.7209ms)
+✔ invalid funding, bank and customer are rejected without consuming a payment result (1.948ms)
+✔ a reset invalidates any pending request (3.5751ms)
+✖ storage round-trip preserves purchase, receipt, profile and pending loan (3.9618ms)
+✔ corrupt or incompatible storage is rejected (10.0034ms)
+✖ brand and project documentation use the shared specification (12.656ms)
+✖ legacy v1 purchases retain ownership and prices, with activity backfilled once (18.5667ms)
+✖ a legacy third profile is retained only when it owns saved purchases (6.5782ms)
+✖ money units and fractional or mismatched stored values are rejected (8.0609ms)
+✖ a failed storage write cannot confirm a booking or reserve inventory (11.724ms)
+✖ corrupt storage is preserved until an explicit Reset Demo (8.3056ms)
+✔ closing a booking aborts its delayed simulated payment (3.3937ms)
+✔ reset during processing prevents a stale request from creating a purchase (6.49ms)
+✖ submission captures customer, venture, plot and funding before an async delay (2.9333ms)
+✖ changing customer during processing cancels the old request without consuming failure (3.7054ms)
+✖ switching away and back cannot revive an earlier pending response (3.0212ms)
+✖ latest persisted customer is respected even before another tab emits a storage event (9.9091ms)
+✖ a cancelled old plot response cannot overwrite a newer customer and venture booking (3.0528ms)
+✖ a second local store rereads the latest inventory before committing (5.3956ms)
+✖ failed payment is persisted once and a fresh store can retry it (3.4161ms)
+✔ malformed and duplicate profile records are rejected at the storage boundary (9.2862ms)
+✖ catalog, totals, offers and bookings use the saved records rather than fixtures (4.8529ms)
+✖ malformed catalog relationships and dimensions are rejected without reseeding (9.3166ms)
+✖ dataset reads and payment simulations share the same short delay (6.3957ms)
+✖ delayed dataset reads return current saved records and isolated response snapshots (4.3895ms)
+✖ reset invalidates pending dataset reads, including another tab before its storage event (6.6845ms)
+✖ reset in another tab cannot resurrect old bookings before a storage event arrives (6.1106ms)
+✖ one Failure scenario is consumed by only one of two pending payment attempts (2.4739ms)
+✖ Reset Demo clears linked transactions, corrected contacts and scenarios together (3.4963ms)
+✖ browser-cleared storage establishes one fresh dataset instead of a reload loop (2.8703ms)
+✔ unexpected storage exceptions never expose technical payloads to customer screens (3.2602ms)
+✔ booking feedback keeps known recovery guidance and hides unknown exception details (0.1267ms)
+✔ booking is capped at accepted sale price, with no negative balance (0.7421ms)
+✔ base-only discount rounds half-up to a paise without discounting the premium (0.1094ms)
+✔ integer-paise formatting preserves fractional rupees and Indian grouping (0.7538ms)
+✖ invalid monetary inputs and overflow fail instead of losing precision (0.5861ms)
+✔ large safe amounts use exact intermediates for the discount (0.1184ms)
+✖ fresh/reset catalogues use INR 6500 for every River Oaks plot, including unavailable inventory (23.98ms)
+✖ one-time repricing preserves accepted INR 18000 bookings, other inventory fields and ownership (15.089ms)
+✖ repricing invalidates an open staff edit and customer quote without consuming a payment scenario (4.3013ms)
+✖ mortgage bank names save and persist independently while unreleased plots remain restricted (2.7244ms)
+✖ mortgage release requires a bank and reason, keeps failure atomic, then updates availability in one save (3.3652ms)
+✖ revoking a bank release blocks stale quotes, and an allocated mortgage plot remains immutable (5.1382ms)
+✖ unreleased mortgage allocation cannot be bypassed and invalid bank fields are rejected (4.0968ms)
+✔ plan has one selectable geometry for each numbered parcel, in photograph coordinates (3.8855ms)
+✔ known photo landmarks, colours and frontage remain distinct from sample measurements (0.5765ms)
+✖ R01 upgrade preserves old illustrative purchases without allocating them to real plan numbers (8.8656ms)
+✖ mapped booking, geometry and status survive reopening and block another profile (13.3135ms)
+✔ malformed plan coordinates and mismatched parcel identity are rejected (13.6455ms)
+✖ D01 completed purchase migrates twice without losing accepted data, ownership or references (12.7666ms)
+✔ unreadable D02 state retains the original storage rather than resetting (12.478ms)
+✔ a present but empty storage value is retained as unreadable, never treated as a new demo (3.1149ms)
+✔ malformed editor envelopes return typed validation outcomes without consuming scenarios (4.4575ms)
+✔ role guarded reads and saves reject customer context and forged actors (4.3186ms)
+✖ venture patch updates text only and accepted purchase snapshots stay unchanged (13.7674ms)
+✖ individual plot edits preserve stable IDs and geometry while deriving area and exact prices (3.5027ms)
+✔ validation rejects unknown fields, duplicate numbers, invalid dimensions and monetary values atomically (5.9345ms)
+✔ all permitted status transitions require a reason and update the same customer counts (14.9582ms)
+✖ seeded Booked and Sold records plus linked transactions remain protected despite Available flags (3.0769ms)
+✔ stale edits cannot overwrite newer fields and do not consume the Failure scenario (2.9105ms)
+✔ a completed booking protects a previously opened staff editor even with its earlier expected revision (3.5296ms)
+✔ changed quote refresh creates no transaction and consumes no payment scenario; a fresh confirmation succeeds (4.7434ms)
+✔ all material quote fields and venture text require re-review; unrelated plots do not (14.2246ms)
+✖ duplicate saves and uncertain acknowledgements produce one update and grouped history entry (2.5646ms)
+✖ unchanged and invalid saves do not consume a failure; failed save keeps business records unchanged and retries safely (3.8924ms)
+✖ real storage failure produces no optimistic success and a same-ID retry can persist (2.1489ms)
+✖ role switch away-and-back and customer profile change cancel a pending staff save (2.3111ms)
+✖ role change cancels a pending customer booking without changing ownership (2.315ms)
+✖ staff save rechecks an unseen persisted customer change immediately before commit (2.1297ms)
+✖ reset invalidates pending staff reads and saves, including unseen changes from another local store (2.9348ms)
+✖ history is bounded to fifty grouped entries while old request replay remains idempotent (54.6453ms)
+ℹ tests 130
+ℹ suites 0
+ℹ pass 53
+ℹ fail 77
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 522.145
+
+✖ failing tests:
+
+test at tests\booking-consistency.test.ts:32:1
+✖ one request commits payment, receipt, events and availability in one write; replay writes nothing (19.9471ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:51:1
+✖ concurrent calls and a reopened store replay the same successful request (4.999ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:65:1
+✖ an uncertain write can be retried with the same ID without a second payment (4.1005ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /could not save/. Input:
+  
+  'Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.'
+  
+      at async TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/booking-consistency.test.ts:68:3)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20 {
+      [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+          at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+          at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+          at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+          at Array.map (<anonymous>)
+          at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+          at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+          at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+          at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+          at node:internal/locks:247:20
+    },
+    expected: /could not save/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\booking-consistency.test.ts:75:1
+✖ a failed request stays failed on replay; a deliberate new attempt may succeed (3.6488ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/booking-consistency.test.ts:77:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/booking-consistency.test.ts:77:9)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\booking-consistency.test.ts:98:1
+✖ a used request ID cannot be reassigned to another plot, customer, contact or funding (3.3575ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:118:1
+✖ latest held, booked, sold and restricted inventory is checked after the async delay (6.2986ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/booking-consistency.test.ts:124:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/booking-consistency.test.ts:124:11)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\booking-consistency.test.ts:133:1
+✖ another prepared customer cannot book a reserved plot with a new request ID (3.7112ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:143:1
+✖ accepted snapshots survive changed prices, offers, property details and contacts after reopening (28.1964ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:169:1
+✖ inconsistent accepted price or offer snapshots are rejected rather than repaired (4.2879ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:184:1
+✖ request ledger corruption cannot detach or duplicate a successful transaction (3.5018ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:198:1
+✖ pre-request-ID saves get stable linkage once without modifying accepted details (3.5315ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\booking-consistency.test.ts:216:1
+✖ reset clears request IDs and rejects old retries without recreating transactions (3.409ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\marketing.test.ts:32:1
+✖ D03 converts D02 once with edited inventory, history and accepted legacy references intact (20.4334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Your browser cannot access saved demo data. Allow local storage, then reload this page.'
+  - ''
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:38:101)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Your browser cannot access saved demo data. Allow local storage, then reload this page.',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\marketing.test.ts:50:1
+✖ new seeds and reset resolve the original offer through explicit converted campaigns (4.0189ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:51:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:51:17)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\marketing.test.ts:55:1
+✖ marketing and inventory view/mutation roles cannot be bypassed by direct services (4.7313ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:56:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:56:17)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\marketing.test.ts:76:1
+✖ exact lifecycle saves and activates new drafts atomically, pauses, edits, resumes and ends (7.4708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 100565177
+  - 133500000
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 100565177,
+    expected: 133500000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\marketing.test.ts:88:1
+✖ activation requires an Available unallocated target; Held and Restricted targets can remain drafts (10.6526ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at failure (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:30:80)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:90:104)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\marketing.test.ts:115:1
+✖ preview uses the candidate alone with exact base-only rounding and capped deposit, without side effects (2.506ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 5004918
+  - 6825000
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:117:82)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 5004918,
+    expected: 6825000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\marketing.test.ts:138:1
+✖ a committed booking replay returns its original snapshot after End, including service role round-trip (4.3387ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\marketing.test.ts:161:1
+✖ real storage errors publish no optimistic success; uncertain acknowledged retries stay idempotent (2.3258ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:162:24)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:162:24)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\marketing.test.ts:166:1
+✖ two competing activations recheck latest state after delay and only one overlapping campaign wins (2.2727ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:167:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:167:17)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\marketing.test.ts:173:1
+✖ role switching away/back, customer changes and reset cancel delayed marketing reads and mutations (2.556ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:174:78)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:174:78)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\marketing.test.ts:179:1
+✖ pending marketing save rereads unseen persisted role/reset changes before committing (2.515ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:180:71)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:180:71)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\marketing.test.ts:182:1
+✖ mixed grouped history is bounded and campaigns/history persist on repeat loading (59.5175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Your browser cannot access saved demo data. Allow local storage, then reload this page.'
+  - ''
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:183:298)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Your browser cannot access saved demo data. Allow local storage, then reload this page.',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\marketing.test.ts:186:1
+✖ inventory price and availability edits update campaign coverage without changing marketing configuration (7.477ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(result.result.ok)
+  
+      at change (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:188:349)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:190:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\marketing.test.ts:193:1
+✖ operation IDs cannot be reused across inventory and marketing history (2.7586ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(inventory.result.ok)
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:195:135)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\marketing.test.ts:197:1
+✖ concurrent duplicate marketing saves persist one campaign and one grouped event (2.2605ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:198:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:28:78)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:198:17)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\marketing.test.ts:200:1
+✖ migration preserves distinct legacy venture offers and never substitutes the seed percentage (2.1354ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/marketing.test.ts:201:457)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+
+test at tests\model.test.ts:20:1
+✖ initial demo inventory has stable IDs and distinct real and fictional ventures (36.8239ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   Available: 100,
+  +   Booked: 5,
+  -   Available: 83,
+  -   Booked: 0,
+      Held: 0,
+  +   Registered: 36,
+  +   Restricted: 2,
+  +   Sold: 0
+  -   Restricted: 19,
+  -   Sold: 41
+    }
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/model.test.ts:22:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { Available: 100, Held: 0, Booked: 5, Sold: 0, Registered: 36, Restricted: 2 },
+    expected: { Available: 83, Held: 0, Booked: 0, Sold: 41, Restricted: 19 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\model.test.ts:51:1
+✖ bank success atomically creates matching references and reserves inventory (5.2539ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  99 !== 82
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/model.test.ts:63:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 99,
+    expected: 82,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\model.test.ts:87:1
+✖ Held, Booked, Sold and mortgage-restricted plots all reject booking (4.88ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /no longer available/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/model.test.ts:89:69)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /no longer available/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests\model.test.ts:155:1
+✖ accepted customer and price snapshots survive later profile changes (3.5098ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 103425130
+  - 137400000
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/model.test.ts:159:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 103425130,
+    expected: 137400000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\model.test.ts:179:1
+✖ storage round-trip preserves purchase, receipt, profile and pending loan (3.9618ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/model.test.ts:181:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+
+test at tests\model.test.ts:189:1
+✖ brand and project documentation use the shared specification (12.656ms)
+  AssertionError [ERR_ASSERTION]: name
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/model.test.ts:191:121)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\persistence-service.test.ts:35:1
+✖ legacy v1 purchases retain ownership and prices, with activity backfilled once (18.5667ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:19)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:38:22)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\persistence-service.test.ts:62:1
+✖ a legacy third profile is retained only when it owns saved purchases (6.5782ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:19)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:68:20)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at tests\persistence-service.test.ts:75:1
+✖ money units and fractional or mismatched stored values are rejected (8.0609ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:19)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:77:17)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at tests\persistence-service.test.ts:86:1
+✖ a failed storage write cannot confirm a booking or reserve inventory (11.724ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /could not save/. Input:
+  
+  'Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.'
+  
+      at async TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:90:3)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20 {
+      [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+          at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+          at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+          at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+          at Array.map (<anonymous>)
+          at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+          at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+          at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+          at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+          at node:internal/locks:247:20
+    },
+    expected: /could not save/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests\persistence-service.test.ts:95:1
+✖ corrupt storage is preserved until an explicit Reset Demo (8.3056ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:103:16)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+
+test at tests\persistence-service.test.ts:122:1
+✖ submission captures customer, venture, plot and funding before an async delay (2.9333ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\persistence-service.test.ts:138:1
+✖ changing customer during processing cancels the old request without consuming failure (3.7054ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:140:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:140:9)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:150:1
+✖ switching away and back cannot revive an earlier pending response (3.0212ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:153:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:153:9)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:160:1
+✖ latest persisted customer is respected even before another tab emits a storage event (9.9091ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:163:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:163:5)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:172:1
+✖ a cancelled old plot response cannot overwrite a newer customer and venture booking (3.0528ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:177:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:177:9)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:191:1
+✖ a second local store rereads the latest inventory before committing (5.3956ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\persistence-service.test.ts:200:1
+✖ failed payment is persisted once and a fresh store can retry it (3.4161ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:202:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:202:5)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:218:1
+✖ catalog, totals, offers and bookings use the saved records rather than fixtures (4.8529ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:220:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:220:9)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:247:1
+✖ malformed catalog relationships and dimensions are rejected without reseeding (9.3166ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /catalog could not be read/. Input:
+  
+  'Error: Saved source plot measurements could not be read. Existing data has been retained.'
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:256:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:256:25
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:256:12),
+    expected: /catalog could not be read/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests\persistence-service.test.ts:260:1
+✖ dataset reads and payment simulations share the same short delay (6.3957ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\persistence-service.test.ts:269:1
+✖ delayed dataset reads return current saved records and isolated response snapshots (4.3895ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:272:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:272:5)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:281:1
+✖ reset invalidates pending dataset reads, including another tab before its storage event (6.6845ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:289:37)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at tests\persistence-service.test.ts:293:1
+✖ reset in another tab cannot resurrect old bookings before a storage event arrives (6.1106ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\persistence-service.test.ts:305:1
+✖ one Failure scenario is consumed by only one of two pending payment attempts (2.4739ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:307:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:307:9)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\persistence-service.test.ts:320:1
+✖ Reset Demo clears linked transactions, corrected contacts and scenarios together (3.4963ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\persistence-service.test.ts:335:1
+✖ browser-cleared storage establishes one fresh dataset instead of a reload loop (2.8703ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+      at node:internal/locks:247:20 {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at commit (file:///D:/Radiant%20Terra/radiant-terra-demo/src/services/mockBookingService.ts:17:13)
+        at node:internal/locks:247:20
+  }
+
+test at tests\pricing.test.ts:42:1
+✖ invalid monetary inputs and overflow fail instead of losing precision (0.5861ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (RangeError).
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/pricing.test.ts:44:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests\rate-mortgage.test.ts:18:1
+✖ fresh/reset catalogues use INR 6500 for every River Oaks plot, including unavailable inventory (23.98ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   Available: 100,
+  +   Booked: 5,
+  -   Available: 83,
+  -   Booked: 0,
+      Held: 0,
+  +   Registered: 36,
+  +   Restricted: 2,
+  +   Sold: 0
+  -   Restricted: 19,
+  -   Sold: 41
+    }
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/rate-mortgage.test.ts:25:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { Available: 100, Held: 0, Booked: 5, Sold: 0, Registered: 36, Restricted: 2 },
+    expected: { Available: 83, Held: 0, Booked: 0, Sold: 41, Restricted: 19 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\rate-mortgage.test.ts:28:1
+✖ one-time repricing preserves accepted INR 18000 bookings, other inventory fields and ownership (15.089ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Your browser cannot access saved demo data. Allow local storage, then reload this page.'
+  - ''
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/rate-mortgage.test.ts:33:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Your browser cannot access saved demo data. Allow local storage, then reload this page.',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\rate-mortgage.test.ts:44:1
+✖ repricing invalidates an open staff edit and customer quote without consuming a payment scenario (4.3013ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/rate-mortgage.test.ts:46:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+
+test at tests\rate-mortgage.test.ts:51:1
+✖ mortgage bank names save and persist independently while unreleased plots remain restricted (2.7244ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/rate-mortgage.test.ts:53:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\rate-mortgage.test.ts:58:1
+✖ mortgage release requires a bank and reason, keeps failure atomic, then updates availability in one save (3.3652ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/rate-mortgage.test.ts:65:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\rate-mortgage.test.ts:71:1
+✖ revoking a bank release blocks stale quotes, and an allocated mortgage plot remains immutable (5.1382ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'Available'
+  - 'Restricted'
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/rate-mortgage.test.ts:75:53)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Available',
+    expected: 'Restricted',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\rate-mortgage.test.ts:80:1
+✖ unreleased mortgage allocation cannot be bypassed and invalid bank fields are rejected (4.0968ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/rate-mortgage.test.ts:82:122)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\site-plan.test.ts:41:1
+✖ R01 upgrade preserves old illustrative purchases without allocating them to real plan numbers (8.8656ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:19)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/site-plan.test.ts:43:13)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at tests\site-plan.test.ts:63:1
+✖ mapped booking, geometry and status survive reopening and block another profile (13.3135ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/site-plan.test.ts:68:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+
+test at tests\workspace.test.ts:30:1
+✖ D01 completed purchase migrates twice without losing accepted data, ownership or references (12.7666ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:19)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:32:24)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+
+test at tests\workspace.test.ts:67:1
+✖ venture patch updates text only and accepted purchase snapshots stay unchanged (13.7674ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:73:20)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+
+test at tests\workspace.test.ts:75:1
+✖ individual plot edits preserve stable IDs and geometry while deriving area and exact prices (3.5027ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:76:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:76:17)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\workspace.test.ts:103:1
+✖ seeded Booked and Sold records plus linked transactions remain protected despite Available flags (3.0769ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:107:58)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\workspace.test.ts:136:1
+✖ duplicate saves and uncertain acknowledgements produce one update and grouped history entry (2.5646ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:137:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:137:25)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\workspace.test.ts:144:1
+✖ unchanged and invalid saves do not consume a failure; failed save keeps business records unchanged and retries safely (3.8924ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:145:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:145:17)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\workspace.test.ts:152:1
+✖ real storage failure produces no optimistic success and a same-ID retry can persist (2.1489ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:153:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:153:25)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\workspace.test.ts:157:1
+✖ role switch away-and-back and customer profile change cancel a pending staff save (2.3111ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:158:52)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:158:52)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\workspace.test.ts:164:1
+✖ role change cancels a pending customer booking without changing ownership (2.315ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:166:94)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:166:94)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1325:25)
+  }
+
+test at tests\workspace.test.ts:168:1
+✖ staff save rechecks an unseen persisted customer change immediately before commit (2.1297ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:169:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:169:25)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\workspace.test.ts:176:1
+✖ reset invalidates pending staff reads and saves, including unseen changes from another local store (2.9348ms)
+  Error: Your browser cannot access saved demo data. Allow local storage, then reload this page.
+      at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:200:13)
+      at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:177:57)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    [cause]: Error: Saved source plot measurements could not be read. Existing data has been retained.
+        at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+        at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+        at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+        at Array.map (<anonymous>)
+        at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+        at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+        at DemoStore.update (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:189:38)
+        at setup (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:27:87)
+        at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:177:57)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+  }
+
+test at tests\workspace.test.ts:179:1
+✖ history is bounded to fifty grouped entries while old request replay remains idempotent (54.6453ms)
+  Error: Saved source plot measurements could not be read. Existing data has been retained.
+      at error (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:5:26)
+      at readSourceRecord (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/sourceStorage.ts:11:191)
+      at readPlot (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:50:59)
+      at Array.map (<anonymous>)
+      at readCatalog (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/catalogStorage.ts:108:31)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:54:113)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/workspace.test.ts:184:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)

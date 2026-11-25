@@ -1,0 +1,13 @@
+{
+  "version": "17.12",
+  "role": {
+    "role": "radiant_app",
+    "rolsuper": false
+  },
+  "counts": {
+    "accounts": 0,
+    "customers": 0,
+    "projects": 0,
+    "reservations": 0
+  }
+}

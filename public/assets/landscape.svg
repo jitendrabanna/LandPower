@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 350" fill="none">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#dce8df"/><stop offset="1" stop-color="#f3f1d9"/></linearGradient>
+<linearGradient id="ground" x2="0" y2="1"><stop stop-color="#aabb73"/><stop offset="1" stop-color="#526f40"/></linearGradient>
+<radialGradient id="tree"><stop stop-color="#6b8d45"/><stop offset="1" stop-color="#365a36"/></radialGradient>
+<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".75" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".08"/></feComponentTransfer><feBlend in="SourceGraphic" mode="multiply"/></filter>
+<g id="t"><path d="M-4 5 0-70 5 5" fill="#4b5135"/><path d="m0-36-22-20m23 7 20-18" stroke="#4b5135" stroke-width="4"/><path d="M-45-62C-64-88-43-112-24-106-30-137 8-146 21-120 47-132 64-110 49-91 73-66 49-47 28-55 12-35-15-45-20-57-30-45-45-49-45-62" fill="url(#tree)"/></g>
+</defs>
+<path fill="url(#sky)" d="M0 0h1400v350H0z"/>
+<circle cx="1065" cy="60" r="36" fill="#fff9d8" opacity=".8"/>
+<path d="M0 207 116 133 184 166 302 100 412 167 548 113 648 155 765 92 880 147 986 89 1130 165 1250 99 1400 145V350H0Z" fill="#aebfb0"/>
+<path d="m0 251 143-50 175 25 180-56 164 36 163-46 150 43 169-52 143 46 113-25v178H0Z" fill="#8fa485"/>
+<path d="M0 264c199-72 337-12 525-39s328-23 524-12 246-24 351-10v147H0Z" fill="url(#ground)"/>
+<path d="M0 303c184-10 364 21 577-11s513-39 823-10M0 325c224-15 353 17 581-12s514-36 819-9" stroke="#d4d59a" stroke-width="2" opacity=".55"/>
+<path d="M670 350c70-43 121-61 166-79s51-29 49-44c18 19-11 33-44 50s-76 49-96 73" fill="#e7dcb5"/>
+<g opacity=".85"><use href="#t" transform="translate(240 258) scale(.45)"/><use href="#t" transform="translate(480 258) scale(.6)"/><use href="#t" transform="translate(744 247) scale(.45)"/><use href="#t" transform="translate(1000 244) scale(.6)"/><use href="#t" transform="translate(1120 246) scale(.4)"/></g>
+<use href="#t" transform="translate(1250 310) scale(1.6)"/><use href="#t" transform="translate(1162 290) scale(.8)"/>
+<path d="m1360 350-5-150 8-120" stroke="#3c4e32" stroke-width="13"/><path d="m1358 215-72-79m71 35 43-67m-42 31-45-83" stroke="#3c4e32" stroke-width="7"/>
+<g fill="#426038"><circle cx="1290" cy="67" r="60"/><circle cx="1363" cy="34" r="82"/><circle cx="1415" cy="99" r="72"/><circle cx="1276" cy="118" r="43"/></g>
+<g fill="#617b40"><circle cx="1254" cy="37" r="32"/><circle cx="1312" cy="20" r="42"/><circle cx="1388" cy="9" r="43"/><circle cx="1425" cy="58" r="40"/></g>
+<path fill="#617f47" d="M0 338c104-17 150-6 238 12H0zm1060 12c150-51 230-31 340-47v47Z"/>
+<path fill="#fff" opacity=".12" filter="url(#grain)" d="M0 0h1400v350H0z"/>
+</svg>

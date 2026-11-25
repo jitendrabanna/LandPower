@@ -1,0 +1,349 @@
+
+> radiant-terra-demo@1.0.0 test
+> node --test tests/*.test.ts
+
+✔ one request commits payment, receipt, events and availability in one write; replay writes nothing (39.2003ms)
+✔ concurrent calls and a reopened store replay the same successful request (33.9276ms)
+✔ an uncertain write can be retried with the same ID without a second payment (20.5347ms)
+✔ a failed request stays failed on replay; a deliberate new attempt may succeed (50.6256ms)
+✔ a used request ID cannot be reassigned to another plot, customer, contact or funding (47.4991ms)
+✔ latest held, booked, sold and restricted inventory is checked after the async delay (66.7144ms)
+✔ another prepared customer cannot book a reserved plot with a new request ID (12.6014ms)
+✔ accepted snapshots survive changed prices, offers, property details and contacts after reopening (21.1111ms)
+✔ inconsistent accepted price or offer snapshots are rejected rather than repaired (22.0055ms)
+✔ request ledger corruption cannot detach or duplicate a successful transaction (19.5389ms)
+✔ pre-request-ID saves get stable linkage once without modifying accepted details (15.4985ms)
+✔ reset clears request IDs and rejects old retries without recreating transactions (9.2558ms)
+✔ required exact allocation fixtures and overflow-safe products reconcile to the original basis (2.8277ms)
+✔ percentages, row order, input precision, duplicate IDs, ranges and exact total are validated (0.3435ms)
+✔ IST dates, calendar offsets, leap/month/year rollover and representability (343.4234ms)
+✔ Finance saves incomplete Drafts but rejects invalid supplied fields and incomplete activation (23.4104ms)
+✔ only Finance can mutate/read configuration; Finance cannot alter inventory, marketing or Sales (50.1167ms)
+✔ revision copies latest published terms, reuses one Draft and atomically retires the old version (7.0298ms)
+✔ duplicate actions replay before lifecycle checks; changed contents conflict and competing revisions are stale (3.5746ms)
+✔ retiring affected defaults requires explicit replacements, or explicit clearing when none remain (10.5491ms)
+✔ eligibility reduction requires coherent default replacements and rechecks default revisions (6.9286ms)
+✔ default missing requires a choice; default or unrelated Draft edits do not invalidate a reviewed plan (5.9958ms)
+✔ Finance failure consumes only valid attempted writes, retains records, and retry creates one history event (5.9268ms)
+✔ unchanged Draft saves create no history and consume no Finance scenario (3.969ms)
+✔ successful booking commits exactly one immutable schedule with the original price, payment and receipt (10.3418ms)
+✔ failed payment, missing legacy terms and unselected choice create no accepted schedule (2.6809ms)
+✔ retired choices and no-plan becoming configured refresh before payment and never consume its failure scenario (2.3963ms)
+✔ positive balance without any eligible plan books explicitly without dates; zero sale balance needs no plan (10.7759ms)
+✔ IST midnight rollover refreshes preview before payment, while committed replay preserves original anchor (8.2301ms)
+✔ accepted schedules remain unchanged after publishing a revised template and changing defaults (9.198ms)
+✔ schedule status separates payment evidence from IST timing and counts deposit once (2.6732ms)
+✔ zero-rounded instalments are No amount due, excluded from overdue and next due, never Paid (3.8827ms)
+✔ invalid allocation relationships, overpayments and booking-deposit allocation are rejected rather than capped (2.6932ms)
+✔ valid payment evidence survives refresh and no allocation is inferred from amount paid (11.0905ms)
+✔ new quotation Draft selects default, explicit alternative is preserved when default changes, share uses Sales scenario (7.4729ms)
+✔ retirement blocks stale Draft share; explicit refresh/select and new share preserve historical versions (9.0524ms)
+✔ legacy Draft requires explicit refresh; reviewed no-plan Draft invalidates when an eligible plan appears (7.5814ms)
+✔ linked booking commits schedule and conversion together; retry after plan retirement returns original outcome (6.8092ms)
+✔ D04 migration preserves inventory, campaign, Sales records, accepted booking and shared quote; repeat is harmless (18.7339ms)
+✔ genuine existing accepted schedules and Shared documents remain byte-for-byte business snapshots after loading (9.2366ms)
+✔ unsupported saved Finance bytes are retained and retired or empty configuration is not recreated (11.8112ms)
+✔ customer schedule/print reads enforce ownership and parent relationships; public choices exclude Draft/history (51.9434ms)
+✔ retired shared plan receives a separate notice without rewriting the quotation (7.1316ms)
+✔ storage failure never reports optimistic success and a lost acknowledgement retries one saved outcome (17.972ms)
+✔ pending Finance reads/saves reject role switches away and back and reset without recreating data (18.3015ms)
+✔ competing same-family Finance actions cannot create two Active versions or consume rejected scenario (15.5074ms)
+✔ booking competing with retirement rechecks latest plan, and Reset cannot resurrect a pending schedule (26.4417ms)
+✔ bounded general history does not prune immutable schedule or quotation business records (79.5289ms)
+✔ reset restores one coherent seed, independent scenario settings and empty transactions (10.522ms)
+✔ committed booking replay compares material schedule contents independent of object key order (3.572ms)
+✔ fully paid rows and legacy zero outstanding purchases have no next due item or fabricated dates (2.7942ms)
+✔ D03 converts D02 once with edited inventory, history and accepted legacy references intact (60.869ms)
+✔ unsupported or unmappable campaign data retains original bytes without reset (47.7735ms)
+✔ new seeds and reset resolve the original offer through explicit converted campaigns (24.6083ms)
+✔ marketing and inventory view/mutation roles cannot be bypassed by direct services (25.5877ms)
+✔ incomplete drafts and paused edits require a title but accept missing activation requirements (16.9474ms)
+✔ percentage parser and supplied fields reject invalid values without partial writes or scenario consumption (7.3842ms)
+✔ exact lifecycle saves and activates new drafts atomically, pauses, edits, resumes and ends (11.2487ms)
+✔ Active configuration and invalid transitions are protected; Paused can End (5.8209ms)
+✔ activation requires an Available unallocated target; Held and Restricted targets can remain drafts (10.2844ms)
+✔ overlap checks include Held/Restricted targets and identify campaign names and plot numbers (7.7504ms)
+✔ disjoint active campaigns coexist, paused targets do not reserve scope and resume rechecks conflicts (11.5967ms)
+✔ target references remain explicit and active zero-availability campaigns are not automatically paused (5.8747ms)
+✔ booked references are retained but excluded from preview/coverage and cannot be newly selected (11.5248ms)
+✔ preview uses the candidate alone with exact base-only rounding and capped deposit, without side effects (3.9378ms)
+✔ activation rejects zero sale and unsafe monetary amounts without saving (5.0498ms)
+✔ Pause and End remove current discounts with no legacy fallback while protected seed values remain (5.5084ms)
+✔ campaign-only changes refresh stale quotes without transactions or payment scenario consumption (13.5188ms)
+✔ unrelated draft edits do not invalidate quote identity; resumed message/terms do (6.2319ms)
+✔ a committed booking replay returns its original snapshot after End, including service role round-trip (26.0515ms)
+✔ duplicate marketing requests replay the original result after later transitions, without history/scenario changes (6.2727ms)
+✔ unchanged saves and stale edits do not consume failures; reload can compare latest separately (7.7418ms)
+✔ failed saves, activation and resume consume only marketing scenario and preserve business data (32.2626ms)
+✔ real storage errors publish no optimistic success; uncertain acknowledged retries stay idempotent (28.183ms)
+✔ two competing activations recheck latest state after delay and only one overlapping campaign wins (17.6443ms)
+✔ activation rechecks a booking completed since draft selection and cannot target its allocation (5.8786ms)
+✔ role switching away/back, customer changes and reset cancel delayed marketing reads and mutations (29.8964ms)
+✔ pending marketing save rereads unseen persisted role/reset changes before committing (41.0996ms)
+✔ mixed grouped history is bounded and campaigns/history persist on repeat loading (80.7578ms)
+✔ inventory price and availability edits update campaign coverage without changing marketing configuration (9.6555ms)
+✔ operation IDs cannot be reused across inventory and marketing history (3.753ms)
+✔ concurrent duplicate marketing saves persist one campaign and one grouped event (9.605ms)
+✔ migration preserves distinct legacy venture offers and never substitutes the seed percentage (8.0201ms)
+✔ initial demo inventory has stable IDs and distinct real and fictional ventures (20.0423ms)
+✔ RO-012 calculates the exact reference price and excludes premium from the discount (0.9232ms)
+✔ all plot dimensions agree with their square-yard areas (0.8329ms)
+✔ bank success atomically creates matching references and reserves inventory (5.8802ms)
+✔ failure creates no purchase, payment, receipt, or loan and resets the next result (8.2071ms)
+✔ repeated confirmation cannot book the same plot twice (7.1521ms)
+✔ Held, Booked, Sold and mortgage-restricted plots all reject booking (3.5003ms)
+✔ mortgage restrictions and sold inventory have distinct labels and filters (5.5896ms)
+✔ success saves an ordered timeline with stable IDs and commit timestamps (4.6123ms)
+✔ saved activity cannot silently become a different milestone on refresh (8.8483ms)
+✔ prepared profiles share inventory and own their respective purchases (4.4881ms)
+✔ prepared bank assistance reuses form details without creating a saved loan (2.1029ms)
+✔ a captured purchase is rejected after customer context changes (3.6351ms)
+✔ saved pending loan identity and contact cannot diverge from its booking (7.9676ms)
+✔ accepted customer and price snapshots survive later profile changes (3.1956ms)
+✔ customer validation handles blank names, malformed emails and mobile numbers (2.2397ms)
+✔ invalid funding, bank and customer are rejected without consuming a payment result (2.3214ms)
+✔ a reset invalidates any pending request (3.5281ms)
+✔ storage round-trip preserves purchase, receipt, profile and pending loan (18.5412ms)
+✔ corrupt or incompatible storage is rejected (14.0599ms)
+✔ brand and project documentation use the shared specification (20.4127ms)
+✖ legacy v1 purchases retain ownership and prices, with activity backfilled once (96.9727ms)
+✔ a legacy third profile is retained only when it owns saved purchases (18.6087ms)
+✔ money units and fractional or mismatched stored values are rejected (22.5068ms)
+✔ a failed storage write cannot confirm a booking or reserve inventory (34.4829ms)
+✔ corrupt storage is preserved until an explicit Reset Demo (9.8987ms)
+✔ closing a booking aborts its delayed simulated payment (2.9072ms)
+✔ reset during processing prevents a stale request from creating a purchase (5.9709ms)
+✔ submission captures customer, venture, plot and funding before an async delay (9.8422ms)
+✔ changing customer during processing cancels the old request without consuming failure (9.3171ms)
+✔ switching away and back cannot revive an earlier pending response (8.6959ms)
+✔ latest persisted customer is respected even before another tab emits a storage event (15.1552ms)
+✔ a cancelled old plot response cannot overwrite a newer customer and venture booking (11.8464ms)
+✔ a second local store rereads the latest inventory before committing (21.6365ms)
+✔ failed payment is persisted once and a fresh store can retry it (18.7363ms)
+✔ malformed and duplicate profile records are rejected at the storage boundary (4.541ms)
+✔ catalog, totals, offers and bookings use the saved records rather than fixtures (23.3471ms)
+✔ malformed catalog relationships and dimensions are rejected without reseeding (10.4803ms)
+✔ dataset reads and payment simulations share the same short delay (9.6841ms)
+✔ delayed dataset reads return current saved records and isolated response snapshots (17.1156ms)
+✔ reset invalidates pending dataset reads, including another tab before its storage event (28.3507ms)
+✔ reset in another tab cannot resurrect old bookings before a storage event arrives (15.824ms)
+✔ one Failure scenario is consumed by only one of two pending payment attempts (18.7422ms)
+✖ Reset Demo clears linked transactions, corrected contacts and scenarios together (27.4461ms)
+✔ browser-cleared storage establishes one fresh dataset instead of a reload loop (21.9955ms)
+✔ unexpected storage exceptions never expose technical payloads to customer screens (4.6406ms)
+✔ booking feedback keeps known recovery guidance and hides unknown exception details (0.1791ms)
+✔ booking is capped at accepted sale price, with no negative balance (0.78ms)
+✔ base-only discount rounds half-up to a paise without discounting the premium (0.1547ms)
+✔ integer-paise formatting preserves fractional rupees and Indian grouping (0.9902ms)
+✔ invalid monetary inputs and overflow fail instead of losing precision (0.2465ms)
+✔ large safe amounts use exact intermediates for the discount (0.1021ms)
+✔ fresh/reset catalogues use INR 6500 for every River Oaks plot, including unavailable inventory (19.8909ms)
+✔ one-time repricing preserves accepted INR 18000 bookings, other inventory fields and ownership (63.1593ms)
+✔ repricing invalidates an open staff edit and customer quote without consuming a payment scenario (9.742ms)
+✔ mortgage bank names save and persist independently while unreleased plots remain restricted (11.6974ms)
+✔ mortgage release requires a bank and reason, keeps failure atomic, then updates availability in one save (10.3454ms)
+✔ revoking a bank release blocks stale quotes, and an allocated mortgage plot remains immutable (7.3168ms)
+✔ unreleased mortgage allocation cannot be bypassed and invalid bank fields are rejected (8.8801ms)
+✔ Phase II source has 141 unique plots and exact 100 Available, 5 Booked, 36 Registered counts (11.2169ms)
+✔ source customer, document, date and four side measurements survive storage without invented transactions (16.3694ms)
+✔ SUDA precision drives base, discount, premium and balance with exact paise half-up rounding (2.6494ms)
+✔ missing source records remain visible but cannot be booked or manually released (7.8408ms)
+✔ Registered and source Booked allocation cannot be bypassed by a false Available flag (6.0065ms)
+✔ source SUDA and four-sided geometry cannot be overwritten by conflicting rectangular edits (15.1573ms)
+✔ source refresh preserves old accepted purchases, corrected profiles, marketing and inventory history (28.809ms)
+✔ import invalidates an old open quote without consuming payment failure or creating records (6.3874ms)
+✔ four missing source shapes retain supplied side lengths and renderable null rather than invented polygons (5.4225ms)
+✔ invalid imported measurements and unknown source revisions retain original bytes without reseeding (13.3065ms)
+✔ D04 migration adds empty sales records and preserves edited D03 data and accepted bookings twice (48.5389ms)
+✔ customer enquiry snapshot corrections do not change identity or shared profile; no inventory/transactions (13.0045ms)
+✔ duplicate intake returns existing open reference without consuming failure or overwriting text; explicit messages append (9.0034ms)
+✔ committed intake replay survives close, but changed same request ID conflicts; closed interests permit a new enquiry (5.2323ms)
+✔ staff capture requires an explicit prepared customer and never becomes the owner; foreign fields and plot mismatch reject (9.5952ms)
+✔ sales role and customer ownership/allowed fields apply to direct mutations (6.8094ms)
+✔ only successful changed sales activity advances New; no-op/customer message/failure does not (8.7675ms)
+✔ IST input and display do not depend on host timezone; dates validate leap days and business date (3.9331ms)
+✔ one Planned visit, future scheduling and controlled completion timing with retained history (10.6311ms)
+✔ Close atomically cancels planned visit and clears tasks; Reopen restores neither and Converted cannot be selected (13.4872ms)
+✔ quotation uses canonical source SUDA price; no allocation or transactions, single Draft and immutable shared versions (15.8936ms)
+✔ stale draft share and unavailable plot block before failure consumption; explicit refresh allows later share (11.4562ms)
+✔ seeded and transaction-linked allocated plots cannot generate quotes despite false Available flag (10.7032ms)
+✔ venture-level quotations choose one belonging plot; plot-specific enquiries reject different plots (12.4984ms)
+✔ customer-safe services verify ownership, parent-child IDs, publication records and print access (60.9308ms)
+✔ source attribution is explicit, valid, stable and independent of later current offers (4.9374ms)
+✔ current-price linked booking atomically converts once while keeping a Planned visit and truthful stages (16.0397ms)
+✔ closed/superseded/invalid enquiry context rejects before payment; stale quote consumes no scenario (11.1584ms)
+✔ Converted planned visit can reschedule, complete or cancel; no new visits/reopen/close/follow-up/quote (11.5837ms)
+✔ manual linking requires an eligible payment-backed booking; both sides are exclusive, accepted amounts unchanged (9.476ms)
+✔ manual linking rejects different customer, venture, fixed plot, missing successful attempt and already claimed records (24.9557ms)
+✔ failed sales action only consumes sales flag, retry and duplicate save create one business result/history (5.9437ms)
+✔ share replay runs before current transition checks and never consumes a fresh failure (5.8812ms)
+✔ malformed sales state is retained rather than reset; business records outlive bounded history (72.2228ms)
+✔ concurrent generation and sharing recheck parent revision so only one Draft/current Shared commits (27.0107ms)
+✔ role/profile switches, reset and stale revision cancel delayed saves without resurrection (44.9328ms)
+✔ real storage error has no optimistic business change; lost acknowledgment safely replays same operation (18.6504ms)
+✔ reset invalidates pending linked booking and owned reads; all four failure controls restore independently (10.1913ms)
+✔ inventory, marketing and bootstrap reads do not expose sales notes or records (24.9459ms)
+✔ failed replacement sharing preserves previous publication and immutable snapshot, then retries exactly once (7.8248ms)
+✔ two enquiries cannot claim the same booking when manual links compete (22.7759ms)
+✔ failed linked payment leaves enquiry open and unlinked; fresh retry converts once (6.878ms)
+✔ quotation deposit cap and base-only discount use the exact canonical calculation (3.3452ms)
+✔ stale child revisions and parent changes do not consume sales failures or replace snapshots (7.394ms)
+✔ customer projection uses explicit nested fields rather than spreading unknown private fields (5.7886ms)
+✔ D04 linked records cannot be silently downgraded by removing sales collections (11.7836ms)
+✔ partial follow-up and reschedule mutations preserve unspecified fields (7.9329ms)
+✔ plan has one selectable geometry for each numbered parcel, in photograph coordinates (2.8784ms)
+✔ known photo landmarks, colours and frontage remain distinct from sample measurements (0.5815ms)
+✔ R01 upgrade preserves old illustrative purchases without allocating them to real plan numbers (39.8509ms)
+✔ mapped booking, geometry and status survive reopening and block another profile (13.6658ms)
+✔ malformed plan coordinates and mismatched parcel identity are rejected (15.5521ms)
+✔ D01 completed purchase migrates twice without losing accepted data, ownership or references (43.0051ms)
+✔ unreadable D02 state retains the original storage rather than resetting (6.4723ms)
+✔ a present but empty storage value is retained as unreadable, never treated as a new demo (5.1711ms)
+✔ malformed editor envelopes return typed validation outcomes without consuming scenarios (2.069ms)
+✔ role guarded reads and saves reject customer context and forged actors (2.148ms)
+✔ venture patch updates text only and accepted purchase snapshots stay unchanged (12.2318ms)
+✔ individual plot edits preserve stable IDs and geometry while deriving area and exact prices (21.3775ms)
+✔ validation rejects unknown fields, duplicate numbers, invalid dimensions and monetary values atomically (4.6337ms)
+✔ all permitted status transitions require a reason and update the same customer counts (18.6544ms)
+✔ seeded Booked and Sold records plus linked transactions remain protected despite Available flags (3.6981ms)
+✔ stale edits cannot overwrite newer fields and do not consume the Failure scenario (2.7805ms)
+✔ a completed booking protects a previously opened staff editor even with its earlier expected revision (4.9203ms)
+✔ changed quote refresh creates no transaction and consumes no payment scenario; a fresh confirmation succeeds (6.9904ms)
+✔ all material quote fields and venture text require re-review; unrelated plots do not (19.2875ms)
+✔ duplicate saves and uncertain acknowledgements produce one update and grouped history entry (31.8507ms)
+✔ unchanged and invalid saves do not consume a failure; failed save keeps business records unchanged and retries safely (29.3969ms)
+✔ real storage failure produces no optimistic success and a same-ID retry can persist (15.7592ms)
+✔ role switch away-and-back and customer profile change cancel a pending staff save (26.9063ms)
+✔ role change cancels a pending customer booking without changing ownership (6.0519ms)
+✔ staff save rechecks an unseen persisted customer change immediately before commit (18.1914ms)
+✔ reset invalidates pending staff reads and saves, including unseen changes from another local store (39.6554ms)
+✔ history is bounded to fifty grouped entries while old request replay remains idempotent (64.476ms)
+ℹ tests 216
+ℹ suites 0
+ℹ pass 214
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1085.1301
+
+✖ failing tests:
+
+test at tests\persistence-service.test.ts:36:1
+✖ legacy v1 purchases retain ownership and prices, with activity backfilled once (96.9727ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      attempts: [
+        {
+          createdAt: '2026-11-22T11:00:00.000Z',
+          outcome: 'success',
+  ...
+            checklist: null,
+  +         createdAt: '2026-11-23T15:02:42.019Z',
+  -         createdAt: '2026-11-23T15:02:41.982Z',
+            currentSubmissions: {},
+            currentSummaryId: null,
+            customerId: 'aarav',
+            id: 'DOC-RT-D01-0001',
+            origin: 'system-init',
+  ...
+          {
+  +         createdAt: '2026-11-23T15:02:42.019Z',
+  -         createdAt: '2026-11-23T15:02:41.982Z',
+            familyId: 'checklist-grove',
+            id: 'checklist-grove-v1',
+            introduction: 'Sample-only guidance for this demonstration. No real identity documents are collected.',
+            name: 'Fictional sample checklist',
+            number: 1,
+  +         publishedAt: '2026-11-23T15:02:42.019Z',
+  -         publishedAt: '2026-11-23T15:02:41.982Z',
+            requirements: [
+              {
+                category: 'customer',
+                id: 'grove-customer',
+                instructions: 'Select a bundled fictional sample for demonstration review only.',
+  ...
+          {
+  +         createdAt: '2026-11-23T15:02:42.019Z',
+  -         createdAt: '2026-11-23T15:02:41.982Z',
+            familyId: 'checklist-meadows',
+            id: 'checklist-meadows-v1',
+            introduction: 'Sample-only guidance for this demonstration. No real identity documents are collected.',
+            name: 'Fictional sample checklist',
+            number: 1,
+  +         publishedAt: '2026-11-23T15:02:42.019Z',
+  -         publishedAt: '2026-11-23T15:02:41.982Z',
+            requirements: [
+              {
+                category: 'customer',
+                id: 'meadows-customer',
+                instructions: 'Select a bundled fictional sample for demonstration review only.',
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:58:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { workspace: { staff: [Object], marketingStaff: [Object], context: [Object], nextSave: 'success', nextMarketing: 'success', history: [], saves: [], marketingSaves: [] }, version: 1, moneyUnit: 'paise', generation: 'legacy-v1-fixture', revision: 1, sequence: 1, profileId: 'aarav', nextPayment: 'success', profiles: [ [Object], [Object] ], catalog: { ventures: [Array], plots: [Array], campaigns: [Array], offers: [Array], banks: [Array], sourceRevision: 'river-oaks-source-2026-11-23', layoutRevision: 'river-oaks-photo-v1', rateRevision: 'river-oaks-6500-v1', marketing: [Object] }, attempts: [ [Object] ], purchases: [ [Object] ], finance: { version: 1, staff: [Object], families: [Array], versions: [Array], defaults: [Array], nextAction: 'success', operations: [] }, sales: { version: 1, staff: [Object], sequence: 0, quoteSequence: 0, nextAction: 'success', enquiries: [], visits: [], quotations: [], operations: [] }, documents: { version: 1, staff: [Object], families: [Array], checklists: [Array], cases: [Array], submissions: [], reviews: [], summaries: [], acknowledgements: [], events: [], nextAction: 'success', operations: [] } },
+    expected: { workspace: { staff: [Object], marketingStaff: [Object], context: [Object], nextSave: 'success', nextMarketing: 'success', history: [], saves: [], marketingSaves: [] }, version: 1, moneyUnit: 'paise', generation: 'legacy-v1-fixture', revision: 1, sequence: 1, profileId: 'aarav', nextPayment: 'success', profiles: [ [Object], [Object] ], catalog: { ventures: [Array], plots: [Array], campaigns: [Array], offers: [Array], banks: [Array], sourceRevision: 'river-oaks-source-2026-11-23', layoutRevision: 'river-oaks-photo-v1', rateRevision: 'river-oaks-6500-v1', marketing: [Object] }, attempts: [ [Object] ], purchases: [ [Object] ], finance: { version: 1, staff: [Object], families: [Array], versions: [Array], defaults: [Array], nextAction: 'success', operations: [] }, sales: { version: 1, staff: [Object], sequence: 0, quoteSequence: 0, nextAction: 'success', enquiries: [], visits: [], quotations: [], operations: [] }, documents: { version: 1, staff: [Object], families: [Array], checklists: [Array], cases: [Array], submissions: [], reviews: [], summaries: [], acknowledgements: [], events: [], nextAction: 'success', operations: [] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests\persistence-service.test.ts:321:1
+✖ Reset Demo clears linked transactions, corrected contacts and scenarios together (27.4461ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      attempts: [],
+      catalog: {
+        banks: [
+          'Demo Bank A',
+  ...
+          {
+  +         createdAt: '2026-11-23T15:02:42.391Z',
+  -         createdAt: '2026-11-23T15:02:42.380Z',
+            familyId: 'checklist-grove',
+            id: 'checklist-grove-v1',
+            introduction: 'Sample-only guidance for this demonstration. No real identity documents are collected.',
+            name: 'Fictional sample checklist',
+            number: 1,
+  +         publishedAt: '2026-11-23T15:02:42.391Z',
+  -         publishedAt: '2026-11-23T15:02:42.380Z',
+            requirements: [
+              {
+                category: 'customer',
+                id: 'grove-customer',
+                instructions: 'Select a bundled fictional sample for demonstration review only.',
+  ...
+          {
+  +         createdAt: '2026-11-23T15:02:42.391Z',
+  -         createdAt: '2026-11-23T15:02:42.380Z',
+            familyId: 'checklist-meadows',
+            id: 'checklist-meadows-v1',
+            introduction: 'Sample-only guidance for this demonstration. No real identity documents are collected.',
+            name: 'Fictional sample checklist',
+            number: 1,
+  +         publishedAt: '2026-11-23T15:02:42.391Z',
+  -         publishedAt: '2026-11-23T15:02:42.380Z',
+            requirements: [
+              {
+                category: 'customer',
+                id: 'meadows-customer',
+                instructions: 'Select a bundled fictional sample for demonstration review only.',
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/persistence-service.test.ts:331:10)
+      at async Test.run (node:internal/test_runner/test:1332:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { workspace: { staff: [Object], marketingStaff: [Object], context: [Object], nextSave: 'success', nextMarketing: 'success', history: [], saves: [], marketingSaves: [] }, version: 1, moneyUnit: 'paise', generation: '52d81c50-c114-4b13-9fb3-be3e1913b8b6', revision: 0, sequence: 0, profileId: 'aarav', nextPayment: 'success', profiles: [ [Object], [Object] ], catalog: { ventures: [Array], plots: [Array], campaigns: [Array], offers: [Array], banks: [Array], sourceRevision: 'river-oaks-source-2026-11-23', layoutRevision: 'river-oaks-photo-v1', rateRevision: 'river-oaks-6500-v1', marketing: [Object] }, attempts: [], purchases: [], finance: { version: 1, staff: [Object], families: [Array], versions: [Array], defaults: [Array], nextAction: 'success', operations: [] }, sales: { version: 1, staff: [Object], sequence: 0, quoteSequence: 0, nextAction: 'success', enquiries: [], visits: [], quotations: [], operations: [] }, documents: { version: 1, staff: [Object], families: [Array], checklists: [Array], cases: [], submissions: [], reviews: [], summaries: [], acknowledgements: [], events: [], nextAction: 'success', operations: [] } },
+    expected: { documents: { version: 1, staff: [Object], families: [Array], checklists: [Array], cases: [], submissions: [], reviews: [], summaries: [], acknowledgements: [], events: [], nextAction: 'success', operations: [] }, finance: { version: 1, staff: [Object], families: [Array], versions: [Array], defaults: [Array], nextAction: 'success', operations: [] }, sales: { version: 1, staff: [Object], sequence: 0, quoteSequence: 0, nextAction: 'success', enquiries: [], visits: [], quotations: [], operations: [] }, workspace: { staff: [Object], marketingStaff: [Object], context: [Object], nextSave: 'success', nextMarketing: 'success', history: [], saves: [], marketingSaves: [] }, version: 1, moneyUnit: 'paise', generation: '52d81c50-c114-4b13-9fb3-be3e1913b8b6', revision: 0, sequence: 0, profileId: 'aarav', nextPayment: 'success', profiles: [ [Object], [Object] ], catalog: { ventures: [Array], plots: [Array], campaigns: [Array], offers: [Array], banks: [Array], layoutRevision: 'river-oaks-photo-v1', rateRevision: 'river-oaks-6500-v1', marketing: [Object], sourceRevision: 'river-oaks-source-2026-11-23' }, attempts: [], purchases: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

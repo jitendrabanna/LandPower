@@ -1,0 +1,174 @@
+
+> radiant-terra-demo@1.0.0 check
+> npm run lint && npm test && npm run build
+
+
+> radiant-terra-demo@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> radiant-terra-demo@1.0.0 test
+> node --test tests/*.test.ts
+
+✔ one request commits payment, receipt, events and availability in one write; replay writes nothing (48.34ms)
+✔ concurrent calls and a reopened store replay the same successful request (38.5069ms)
+✔ an uncertain write can be retried with the same ID without a second payment (27.1196ms)
+✔ a failed request stays failed on replay; a deliberate new attempt may succeed (34.3657ms)
+✔ a used request ID cannot be reassigned to another plot, customer, contact or funding (26.2129ms)
+✔ latest held, booked, sold and restricted inventory is checked after the async delay (56.2641ms)
+✔ another prepared customer cannot book a reserved plot with a new request ID (9.537ms)
+✔ accepted snapshots survive changed prices, offers, property details and contacts after reopening (16.7911ms)
+✔ inconsistent accepted price or offer snapshots are rejected rather than repaired (18.7117ms)
+✔ request ledger corruption cannot detach or duplicate a successful transaction (15.9566ms)
+✔ pre-request-ID saves get stable linkage once without modifying accepted details (13.7569ms)
+✔ reset clears request IDs and rejects old retries without recreating transactions (6.4557ms)
+✔ D03 converts D02 once with edited inventory, history and accepted legacy references intact (37.6834ms)
+✔ unsupported or unmappable campaign data retains original bytes without reset (33.1393ms)
+✔ new seeds and reset resolve the original offer through explicit converted campaigns (22.5038ms)
+✔ marketing and inventory view/mutation roles cannot be bypassed by direct services (19.2014ms)
+✔ incomplete drafts and paused edits require a title but accept missing activation requirements (7.8625ms)
+✔ percentage parser and supplied fields reject invalid values without partial writes or scenario consumption (4.2443ms)
+✔ exact lifecycle saves and activates new drafts atomically, pauses, edits, resumes and ends (14.6521ms)
+✔ Active configuration and invalid transitions are protected; Paused can End (7.2467ms)
+✔ activation requires an Available unallocated target; Held and Restricted targets can remain drafts (11.1903ms)
+✔ overlap checks include Held/Restricted targets and identify campaign names and plot numbers (12.093ms)
+✔ disjoint active campaigns coexist, paused targets do not reserve scope and resume rechecks conflicts (8.8801ms)
+✔ target references remain explicit and active zero-availability campaigns are not automatically paused (5.4613ms)
+✔ booked references are retained but excluded from preview/coverage and cannot be newly selected (9.5378ms)
+✔ preview uses the candidate alone with exact base-only rounding and capped deposit, without side effects (2.292ms)
+✔ activation rejects zero sale and unsafe monetary amounts without saving (3.311ms)
+✔ Pause and End remove current discounts with no legacy fallback while protected seed values remain (4.8148ms)
+✔ campaign-only changes refresh stale quotes without transactions or payment scenario consumption (10.1219ms)
+✔ unrelated draft edits do not invalidate quote identity; resumed message/terms do (6.4659ms)
+✔ a committed booking replay returns its original snapshot after End, including service role round-trip (20.7308ms)
+✔ duplicate marketing requests replay the original result after later transitions, without history/scenario changes (4.6834ms)
+✔ unchanged saves and stale edits do not consume failures; reload can compare latest separately (5.5244ms)
+✔ failed saves, activation and resume consume only marketing scenario and preserve business data (23.2429ms)
+✔ real storage errors publish no optimistic success; uncertain acknowledged retries stay idempotent (16.798ms)
+✔ two competing activations recheck latest state after delay and only one overlapping campaign wins (12.4982ms)
+✔ activation rechecks a booking completed since draft selection and cannot target its allocation (6.447ms)
+✔ role switching away/back, customer changes and reset cancel delayed marketing reads and mutations (19.2416ms)
+✔ pending marketing save rereads unseen persisted role/reset changes before committing (29.9901ms)
+✔ mixed grouped history is bounded and campaigns/history persist on repeat loading (66.8368ms)
+✔ inventory price and availability edits update campaign coverage without changing marketing configuration (8.7979ms)
+✔ operation IDs cannot be reused across inventory and marketing history (4.7773ms)
+✔ concurrent duplicate marketing saves persist one campaign and one grouped event (10.0159ms)
+✔ migration preserves distinct legacy venture offers and never substitutes the seed percentage (6.488ms)
+✔ initial demo inventory has stable IDs and distinct real and fictional ventures (19.5628ms)
+✔ RO-012 calculates the exact reference price and excludes premium from the discount (1.3378ms)
+✔ all plot dimensions agree with their square-yard areas (1.0985ms)
+✔ bank success atomically creates matching references and reserves inventory (5.0327ms)
+✔ failure creates no purchase, payment, receipt, or loan and resets the next result (7.9907ms)
+✔ repeated confirmation cannot book the same plot twice (3.0363ms)
+✔ Held, Booked, Sold and mortgage-restricted plots all reject booking (2.8311ms)
+✔ mortgage restrictions and sold inventory have distinct labels and filters (5.3411ms)
+✔ success saves an ordered timeline with stable IDs and commit timestamps (6.199ms)
+✔ saved activity cannot silently become a different milestone on refresh (12.9872ms)
+✔ prepared profiles share inventory and own their respective purchases (6.1279ms)
+✔ prepared bank assistance reuses form details without creating a saved loan (2.9261ms)
+✔ a captured purchase is rejected after customer context changes (2.2266ms)
+✔ saved pending loan identity and contact cannot diverge from its booking (7.9453ms)
+✔ accepted customer and price snapshots survive later profile changes (4.435ms)
+✔ customer validation handles blank names, malformed emails and mobile numbers (2.2979ms)
+✔ invalid funding, bank and customer are rejected without consuming a payment result (2.588ms)
+✔ a reset invalidates any pending request (4.6053ms)
+✔ storage round-trip preserves purchase, receipt, profile and pending loan (8.6503ms)
+✔ corrupt or incompatible storage is rejected (12.4214ms)
+✔ brand and project documentation use the shared specification (11.7996ms)
+✔ legacy v1 purchases retain ownership and prices, with activity backfilled once (49.6329ms)
+✔ a legacy third profile is retained only when it owns saved purchases (19.0785ms)
+✔ money units and fractional or mismatched stored values are rejected (13.1674ms)
+✔ a failed storage write cannot confirm a booking or reserve inventory (9.7481ms)
+✔ corrupt storage is preserved until an explicit Reset Demo (13.9508ms)
+✔ closing a booking aborts its delayed simulated payment (3.1114ms)
+✔ reset during processing prevents a stale request from creating a purchase (5.3888ms)
+✔ submission captures customer, venture, plot and funding before an async delay (7.9161ms)
+✔ changing customer during processing cancels the old request without consuming failure (8.8653ms)
+✔ switching away and back cannot revive an earlier pending response (7.982ms)
+✔ latest persisted customer is respected even before another tab emits a storage event (14.8181ms)
+✔ a cancelled old plot response cannot overwrite a newer customer and venture booking (8.5689ms)
+✔ a second local store rereads the latest inventory before committing (13.7004ms)
+✔ failed payment is persisted once and a fresh store can retry it (17.2808ms)
+✔ malformed and duplicate profile records are rejected at the storage boundary (6.1494ms)
+✔ catalog, totals, offers and bookings use the saved records rather than fixtures (19.4452ms)
+✔ malformed catalog relationships and dimensions are rejected without reseeding (11.6035ms)
+✔ dataset reads and payment simulations share the same short delay (8.8337ms)
+✔ delayed dataset reads return current saved records and isolated response snapshots (14.6428ms)
+✔ reset invalidates pending dataset reads, including another tab before its storage event (22.1719ms)
+✔ reset in another tab cannot resurrect old bookings before a storage event arrives (12.0642ms)
+✔ one Failure scenario is consumed by only one of two pending payment attempts (9.7981ms)
+✔ Reset Demo clears linked transactions, corrected contacts and scenarios together (13.6407ms)
+✔ browser-cleared storage establishes one fresh dataset instead of a reload loop (17.9959ms)
+✔ unexpected storage exceptions never expose technical payloads to customer screens (4.3148ms)
+✔ booking feedback keeps known recovery guidance and hides unknown exception details (0.1794ms)
+✔ booking is capped at accepted sale price, with no negative balance (1.4627ms)
+✔ base-only discount rounds half-up to a paise without discounting the premium (0.355ms)
+✔ integer-paise formatting preserves fractional rupees and Indian grouping (1.0488ms)
+✔ invalid monetary inputs and overflow fail instead of losing precision (0.4178ms)
+✔ large safe amounts use exact intermediates for the discount (0.2491ms)
+✔ fresh/reset catalogues use INR 6500 for every River Oaks plot, including unavailable inventory (14.0408ms)
+✔ one-time repricing preserves accepted INR 18000 bookings, other inventory fields and ownership (43.7911ms)
+✔ repricing invalidates an open staff edit and customer quote without consuming a payment scenario (8.8647ms)
+✔ mortgage bank names save and persist independently while unreleased plots remain restricted (5.2179ms)
+✔ mortgage release requires a bank and reason, keeps failure atomic, then updates availability in one save (10.5004ms)
+✔ revoking a bank release blocks stale quotes, and an allocated mortgage plot remains immutable (4.5391ms)
+✔ unreleased mortgage allocation cannot be bypassed and invalid bank fields are rejected (5.2073ms)
+✔ Phase II source has 141 unique plots and exact 100 Available, 5 Booked, 36 Registered counts (15.0204ms)
+✔ source customer, document, date and four side measurements survive storage without invented transactions (11.031ms)
+✔ SUDA precision drives base, discount, premium and balance with exact paise half-up rounding (2.5847ms)
+✔ missing source records remain visible but cannot be booked or manually released (8.7207ms)
+✔ Registered and source Booked allocation cannot be bypassed by a false Available flag (5.1057ms)
+✔ source SUDA and four-sided geometry cannot be overwritten by conflicting rectangular edits (12.3669ms)
+✔ source refresh preserves old accepted purchases, corrected profiles, marketing and inventory history (24.6928ms)
+✔ import invalidates an old open quote without consuming payment failure or creating records (6.7054ms)
+✔ four missing source shapes retain supplied side lengths and renderable null rather than invented polygons (7.1063ms)
+✔ invalid imported measurements and unknown source revisions retain original bytes without reseeding (14.7222ms)
+✔ plan has one selectable geometry for each numbered parcel, in photograph coordinates (5.6767ms)
+✔ known photo landmarks, colours and frontage remain distinct from sample measurements (0.858ms)
+✔ R01 upgrade preserves old illustrative purchases without allocating them to real plan numbers (28.6016ms)
+✔ mapped booking, geometry and status survive reopening and block another profile (10.7997ms)
+✔ malformed plan coordinates and mismatched parcel identity are rejected (11.4117ms)
+✔ D01 completed purchase migrates twice without losing accepted data, ownership or references (36.8003ms)
+✔ unreadable D02 state retains the original storage rather than resetting (6.2569ms)
+✔ a present but empty storage value is retained as unreadable, never treated as a new demo (1.9771ms)
+✔ malformed editor envelopes return typed validation outcomes without consuming scenarios (3.5656ms)
+✔ role guarded reads and saves reject customer context and forged actors (3.1738ms)
+✔ venture patch updates text only and accepted purchase snapshots stay unchanged (10.8741ms)
+✔ individual plot edits preserve stable IDs and geometry while deriving area and exact prices (24.4169ms)
+✔ validation rejects unknown fields, duplicate numbers, invalid dimensions and monetary values atomically (4.4956ms)
+✔ all permitted status transitions require a reason and update the same customer counts (15.9786ms)
+✔ seeded Booked and Sold records plus linked transactions remain protected despite Available flags (2.8971ms)
+✔ stale edits cannot overwrite newer fields and do not consume the Failure scenario (3.3965ms)
+✔ a completed booking protects a previously opened staff editor even with its earlier expected revision (4.0497ms)
+✔ changed quote refresh creates no transaction and consumes no payment scenario; a fresh confirmation succeeds (4.3288ms)
+✔ all material quote fields and venture text require re-review; unrelated plots do not (13.8373ms)
+✔ duplicate saves and uncertain acknowledgements produce one update and grouped history entry (24.2024ms)
+✔ unchanged and invalid saves do not consume a failure; failed save keeps business records unchanged and retries safely (20.6347ms)
+✔ real storage failure produces no optimistic success and a same-ID retry can persist (12.5454ms)
+✔ role switch away-and-back and customer profile change cancel a pending staff save (18.5393ms)
+✔ role change cancels a pending customer booking without changing ownership (4.5485ms)
+✔ staff save rechecks an unseen persisted customer change immediately before commit (16.0719ms)
+✔ reset invalidates pending staff reads and saves, including unseen changes from another local store (29.945ms)
+✔ history is bounded to fifty grouped entries while old request replay remains idempotent (64.1839ms)
+ℹ tests 140
+ℹ suites 0
+ℹ pass 140
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 642.2871
+
+> radiant-terra-demo@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 73 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.83 kB │ gzip:   0.49 kB
+dist/assets/index-BmOOuAL5.css   93.99 kB │ gzip:  20.02 kB
+dist/assets/index-DYYUMnLS.js   416.31 kB │ gzip: 118.53 kB
+
+✓ built in 119ms

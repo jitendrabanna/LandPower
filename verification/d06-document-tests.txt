@@ -1,0 +1,58 @@
+✔ new booking atomically creates exactly one assigned case; replay keeps original snapshot (11.4377ms)
+✔ failed payment and seeded Booked inventory create no case; unassigned does not block booking (5.9495ms)
+✔ only actual payment-backed booking may create a case; ownership and duplicate links are data issues (6.0078ms)
+✔ checklist draft save permits incomplete rows; publish rejects empty/all-optional/duplicate/invalid data (14.3331ms)
+✔ publication snapshots remain fixed; new booking gets v2; existing unassigned case needs explicit assignment (11.3829ms)
+✔ retiring/revising and stale publication/assignment preserve single family draft and explicit version (8.9278ms)
+✔ submission rejects paths, URLs, unknown samples, mismatched categories and uploaded fields (8.7699ms)
+✔ required current acceptance derives readiness; optional missing does not block; replacement revokes readiness only (8.94ms)
+✔ correction requires public message; private note never enters public result; old correction stays with old version (7.3424ms)
+✔ delayed/competing review cannot accept replacement or review a version twice (9.105ms)
+✔ historical review replay returns its original decision and never accepts the new submission (5.8502ms)
+✔ unassigned/malformed/missing required pointers cannot claim readiness (4.7583ms)
+✔ summaries use accepted data despite current catalogue/offer/template changes; source inconsistency blocks share (14.4263ms)
+✔ legacy missing schedules and zero balance are distinct; corrupted finances block generation (15.2438ms)
+✔ draft generation is explicit and idempotent; published commercial contents are immutable (11.7114ms)
+✔ share v1, acknowledge, replace v2: old content and acknowledgement survive; new version unacknowledged (12.7269ms)
+✔ share versus acknowledge both orderings preserve exact-version semantics (12.2646ms)
+✔ committed share and acknowledgement replay after supersession do not reverse pointers or add events (11.2654ms)
+✔ already acknowledged current version returns existing record without scenario consumption (6.9786ms)
+✔ submit failure keeps every business record/pointer unchanged; retry succeeds once (7.2053ms)
+✔ review failure keeps every business record/pointer unchanged; retry succeeds once (8.0644ms)
+✔ summary-share failure keeps every business record/pointer unchanged; retry succeeds once (8.7654ms)
+✔ acknowledge failure keeps every business record/pointer unchanged; retry succeeds once (9.1868ms)
+✔ replacement share failure retains old Shared and new Draft (8.2897ms)
+✔ validation, no-op and previews never consume document failure (27.1729ms)
+✔ role boundaries and owning-customer projections apply to direct IDs, preview, print and replay (90.2076ms)
+✔ cross-case submission and summary IDs rejected even for same customer (18.7135ms)
+✖ representative D05 migration preserves business records; real-time unassigned shells; repeat harmless (6.43ms)
+✔ retirement and unassignment remain intentional on reload; corrupt original bytes retained (22.8722ms)
+✔ profile away-and-back and reset invalidate pending mutations and reads (19.8717ms)
+✔ real storage errors publish no success; lost acknowledgement replay avoids duplicate records (29.0292ms)
+✔ competing submission/review and checklist publications commit only one current version (28.6758ms)
+✔ reset pending successful booking cannot recreate its case (6.8816ms)
+✔ document operations never alter payment, schedule, loan, registration, allocation or sales conversion (9.5685ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 33
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 637.0569
+
+✖ failing tests:
+
+test at tests\documents.test.ts:139:1
+✖ representative D05 migration preserves business records; real-time unassigned shells; repeat harmless (6.43ms)
+  Error: Saved demo booking attempts could not be read. Use Reset Demo to start again.
+      at file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/attemptStorage.ts:46:260
+      at Array.map (<anonymous>)
+      at readAttempts (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/attemptStorage.ts:22:26)
+      at readState (file:///D:/Radiant%20Terra/radiant-terra-demo/src/persistence/demoStorage.ts:142:20)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/documents.test.ts:140:525)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)

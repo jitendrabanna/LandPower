@@ -1,0 +1,21 @@
+✔ handover generation requires recorded registration; read/preview and existing-Draft returns create nothing (25.5433ms)
+✔ only preparation fields are editable, bounded and patched; samples are exact allowlisted versions (15.4753ms)
+✔ family and Draft revisions reject competing edits without creating another editable version (14.0985ms)
+✔ Share freezes the exact saved Draft and advances publication and pointers together only (10.824ms)
+✔ replacement stays private until share; supersession preserves every prior published content and timestamp (19.8619ms)
+✔ Discard is explicit, private and retained; it preserves the current publication and never reuses version numbers (12.1044ms)
+✔ after staff handover every version mutation is blocked while the fixed Shared document stays readable (9.9559ms)
+✔ later Required replacement, live labels, templates and bank/financial controls do not rewrite or gate the summary (10.8847ms)
+✔ customer and print/detail projections exclude private data, Drafts, discarded records and another owner/case (17.6856ms)
+✔ pending profile/reset contexts and non-Documentation actors cannot prepare or publish (8.3089ms)
+✔ inconsistent pointers, multiple current versions and missing publication evidence preserve the original data (10.661ms)
+✔ changed frozen registration or content blocks sharing; malformed history is not rebuilt from live sources (9.3361ms)
+✔ preview/history is side-effect free and handover operations leave earlier modules and scenarios untouched (13.325ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 333.3057

@@ -1,0 +1,15 @@
+✔ enquiry conversion requires valid one-to-one source evidence and preserves enquiries without plots (24.6988ms)
+✔ acquisition A and accepted offer B stay distinct through later linking, missing/renamed/moved campaign (7.2068ms)
+✔ Unattributed acquisition, explicit no-offer and unknown historical offer evidence remain distinct (8.3528ms)
+✔ supported same-bank alias collision preserves two referrals, while unlinked enquiry is not missing purchase (11.2005ms)
+✔ required replacement changes current follow-up but retains registration, handover and acknowledgement evidence (27.9104ms)
+✔ missing checklist, invalid empty required set and unsupported completion flag never manufacture readiness (13.4466ms)
+✔ safe DTOs and every CSV exclude private conversations, contacts, documents, grants and technical payloads (23.6237ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 295.4344

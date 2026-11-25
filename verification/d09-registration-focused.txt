@@ -1,0 +1,19 @@
+✔ opaque synchronous content fingerprints match Node SHA-256 for empty, Unicode and multiblock evidence (5.348ms)
+✔ review returns a safe summary and opaque key; a completion proposal freezes exact accepted evidence without side effects (37.639ms)
+✔ a Required replacement accepted again still needs a fresh review despite passing readiness (15.7978ms)
+✔ optional submissions, private review text, unrelated profiles/templates/catalogue/bank settings and global revisions do not invalidate evidence (11.981ms)
+✔ unexpected assigned snapshot and coherent financial evidence changes invalidate review without relying on global revision (20.703ms)
+✔ registration and explicit appointment resolution are proposed together, with no partial changes on rejection (11.4029ms)
+✔ later Required replacement shows current follow-up without rewriting frozen registration identity or evidence (9.7979ms)
+✔ invalid confirmation fixtures, unconfirmed action and editable record timestamps are rejected (9.2663ms)
+✔ duplicate completion, changed case revision, profile switches and reset context cannot produce another record (7.9526ms)
+✔ registration authority and direct historical case/booking ownership are independent of hidden UI controls (7.5129ms)
+✔ corrupt historical content is rejected without consulting or manufacturing today’s acceptance evidence (18.7149ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 307.5336

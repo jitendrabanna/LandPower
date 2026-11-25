@@ -1,0 +1,12 @@
+node_modules/
+.DS_Store
+*.log
+coverage/
+dist/
+*.tsbuildinfo
+.npm-cache/
+.env*
+!.env.example
+server-data/
+*.dump
+verification/private-*/

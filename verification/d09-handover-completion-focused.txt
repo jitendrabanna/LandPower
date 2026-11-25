@@ -1,0 +1,36 @@
+✔ sharing alone records no handover or acknowledgement; recording pins the exact Shared content and event (30.0879ms)
+✔ registration, a current Shared version, no unresolved Draft and explicit confirmation are required (18.0265ms)
+✔ stale case/family/summary evidence requires explicit review of the exact current version (22.0185ms)
+✔ staff handover lock comes from completion evidence and blocks replacement mutations (14.6317ms)
+✔ only the owner explicitly acknowledges the pinned version after staff handover; reading is not acknowledgement (14.5918ms)
+✔ equal timestamps preserve causal event links; preceding system instants reject without clamping or backdating (14.8358ms)
+✔ later Required follow-up and unavailable current finances are displayed, not a second handover/acknowledgement gate (14.3149ms)
+✔ exact successful retries return original records before current revisions or a changed clock, with no additional event (12.4523ms)
+✔ request identity cannot be reused for changed targets, confirmation or a different operation (10.9148ms)
+✔ another version, including Superseded history or the same customer’s other purchase, cannot be acknowledged (22.8513ms)
+✔ role and ownership checks precede replay and direct read; staff never acknowledges as a customer (11.5485ms)
+✔ profile away-and-back and reset invalidate old invocations without permitting an old callback to regain validity (10.9737ms)
+✔ corrupt frozen registration, mismatched completion or contradictory acknowledgement is a preserved data issue (13.5038ms)
+✔ unknown fields and editable timestamps reject; safe projections exclude evidence and private notes (12.4651ms)
+✔ new and replayed completion proposals never mutate earlier modules, summaries, financial records or scenarios (17.0194ms)
+✔ handover generation requires recorded registration; read/preview and existing-Draft returns create nothing (23.9753ms)
+✔ only preparation fields are editable, bounded and patched; samples are exact allowlisted versions (16.1913ms)
+✔ family and Draft revisions reject competing edits without creating another editable version (11.0826ms)
+✔ Share freezes the exact saved Draft and advances publication and pointers together only (11.962ms)
+✔ replacement stays private until share; supersession preserves every prior published content and timestamp (12.7018ms)
+✔ Discard is explicit, private and retained; it preserves the current publication and never reuses version numbers (11.4578ms)
+✔ after staff handover every version mutation is blocked while the fixed Shared document stays readable (10.1842ms)
+✔ later Required replacement, live labels, templates and bank/financial controls do not rewrite or gate the summary (10.0984ms)
+✔ customer and print/detail projections exclude private data, Drafts, discarded records and another owner/case (16.47ms)
+✔ pending profile/reset contexts and non-Documentation actors cannot prepare or publish (7.9019ms)
+✔ inconsistent pointers, multiple current versions and missing publication evidence preserve the original data (10.3872ms)
+✔ changed frozen registration or content blocks sharing; malformed history is not rebuilt from live sources (8.9228ms)
+✔ preview/history is side-effect free and handover operations leave earlier modules and scenarios untouched (11.8558ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 398.4222

@@ -1,0 +1,25 @@
+# D11 browser verification — 25 November 2026 IST
+
+Local application: http://127.0.0.1:5183/#management . Chromium in-app browser, existing fictional review dataset retained. No Reset or source-module mutations were performed. Only profile selection and the independent Management refresh scenario changed during this walkthrough.
+
+## Observed passes
+
+- Management opens directly from its prepared profile. Exact approved Land Power wordmark/descriptor, Demo / Simulated marker and Inoficia credit remain. All ventures shows **113 bookable plots, 1 confirmed purchase, INR 10,34,251.30 collected, INR 0.00 outstanding**, coverage 1/1. Capture time is visible.
+- All ventures / River Oaks Phase-II / Radiant Meadows scope correctly. Meadows has zero purchases while its seeded Booked B-10 remains an inventory row. B-01 is bookable. The allocated River Oaks plot 12 has recorded Available but bookable No and an allocation/status conflict; detail is read-only. Fractional area display was corrected during verification and is covered by the fixture test.
+- Purchases & collections shows accepted price and complete verified financial evidence. Purchase progress shows **1/2 Required accepted, Pending items, Registration recorded, Handover recorded, Acknowledged by customer and Current follow-up needed** together. Earlier registration/handover/acknowledgement timestamps remain intact.
+- Bank report shows HDFC LP-REF-0001 Under review (Demo), last-known time and availability only. Support report shows the Closed original and New follow-up, with their accepted General label and public activity time; no conversation or private note. Empty enquiries show no fabricated rows. Marketing separates current configuration and accepted offer usage. Rich acquisition/later-link cases are isolated service fixtures, not inserted into the saved browser data.
+- Current/Period mode switches correctly. Period report shows original booking confirmation and three unique successful payments. Filtering Instalment selects two rows. An edited Start date disables Refresh/export until Apply dates; reversed dates reject. A date input event issue found during automation was corrected to use the input event and rechecked successfully.
+- Download **d11-browser-collections.csv** has the applied 24–25 November IST interval, two business rows of **492125.65 INR** each, eight fields per row, fixed metadata/separator/header, capture **08:54:02.528 IST** and export **08:54:58.705 IST**. Post-download parsing confirms row count and exact amounts.
+- Bookable card drill-down shows 113 rows with 10 per page. **d11-browser-inventory.csv** contains all **113** business rows, all bookable Yes. Pagination does not restrict export. Independent adversarial CSV parser tests cover quotes, newlines, Unicode and formula-like text; these downloads contain ordinary fictional data.
+- With Next management refresh = Failure, Refresh retained capture **08:53:08.343 IST**, original values and coverage, with failure attempt **08:54:01.421 IST**. Selecting Meadows derived its empty collection population from that same retained global snapshot. Retry succeeded at **08:54:02.528 IST**. Other scenario controls remained independent.
+- 390×844 responsive override: document client/scroll widths both 375 px (scrollbar accounted for); no page-wide horizontal overflow. Wide report table scrolls inside its labelled region. Cards and controls remain readable. Viewport restored afterward.
+- Keyboard Enter opens card drill-down and moves focus to report heading; Enter opens read-only detail; Escape closes the modal. No source write controls appear in Management.
+- Switching to Finance removes Management data and shows Payment Plans / Collections / Bank & Loans. Returning to Management captured a new snapshot at **08:55:16.655 IST**, with the same preserved business figures. No console errors were observed in the final browser session. Preview left on Management for review.
+
+## Evidence and limitations
+
+- [Overview](d11-overview.jpg), [period report](d11-period.jpg), [failed refresh](d11-refresh-failure.jpg), [mobile](d11-mobile.jpg).
+- [Actual downloaded collections CSV](d11-browser-collections.csv), [actual all-row inventory CSV](d11-browser-inventory.csv).
+- Browser tools restarted mid-check, ending the original tab and leaving a nonresponsive Vite listener. The verified project-only process was restarted; the same origin and saved dataset were recovered. Export/date/failure/mobile checks were completed afterward. No application reset or data replacement was used.
+- Controlled tests cover source changes between capture/detail/export, exact numeric fixture, A-B-A navigation, profile/reset races, storage exceptions, permissions and migration. Browser snapshots are evidence of rendered workflows, not proof of those controlled races by themselves.
+- Actual browser timezone switching to Dubai/UTC was unavailable and not run. Controlled Node timezone tests use Kolkata/Dubai/UTC. Native Excel/LibreOffice import, edit/save/reopen and OS print were not run. No live integration, production security or performance certification was attempted.

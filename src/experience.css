@@ -1,0 +1,75 @@
+/* Readable customer controls and predictable focus, without a second UI theme. */
+:root { --muted: #58665d; }
+html { scrollbar-gutter: stable; }
+body:has(dialog[open]) { overflow: hidden; }
+:is(button, a, input, select, [tabindex]):focus-visible {
+  outline: 3px solid #89611b;
+  outline-offset: 3px;
+}
+main:focus { outline: none; }
+.detail-heading h2 { scroll-margin-top: 24px; }
+.eyebrow, .fineprint, .secure-note, .filter-helper, .site-footer,
+.hero small, .field small:not(.field-error), .customer-select small,
+.funding-options > small, .payment-control > small, .modal-footer > small,
+.activity-card > small, .controls-modal .modal-body > p,
+.reset-modal .modal-body > p { color: #58664f; }
+.field-error { color: #a72f27; }
+.modal { scroll-padding-block: 20px 140px; }
+.booking-modal .modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+}
+.booking-modal .modal-body { padding-top: 20px; }
+.booking-modal { scroll-padding-top: 135px; }
+.modal-footer { z-index: 2; }
+.booking-payment-hint { flex-basis: 100%; margin: 0; font-size: .8125rem; color: #6d5125; text-align: center; }
+.icon-button { min-width: 44px; min-height: 44px; }
+.field input, .customer-select select { min-height: 44px; }
+.radio-choice { min-height: 44px; }
+.plot-link { min-height: 36px; min-width: 42px; }
+.plot-map-scroll { overflow-x: auto; border-radius: 8px; }
+.map-scroll-hint { display: none; }
+.booking-error { scroll-margin-block: 16px 140px; }
+.storage-warning { overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+  .header-inner { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 16px 16px 0; }
+  .wordmark { grid-column: 1; grid-row: 1; }
+  .header-actions { display: contents; }
+  .header-actions .demo-badge { grid-column: 2; grid-row: 1; }
+  .header-actions .controls-button { grid-column: 1; grid-row: 3; justify-self: start; min-height: 44px; gap: 7px; padding: 8px 0; }
+  .header-actions .controls-button span { display: inline; font-size: .875rem; }
+  .profile-control { position: static; grid-column: 2; grid-row: 3; justify-self: end; padding-left: 8px; }
+  .profile-control select { min-height: 44px; font-size: .875rem; }
+  .header-inner nav { grid-column: 1 / -1; grid-row: 2; margin: 0; padding: 0; gap: 0; min-height: 46px; justify-content: stretch; }
+  .header-inner nav a { flex: 1; justify-content: center; padding: 10px; font-size: .9375rem; }
+  .header-inner nav a > .icon { display: block; }
+  .explore-toolbar { flex-wrap: wrap; gap: 12px; }
+  .section-title { width: 100%; }
+  .section-title p { max-width: none; }
+  .view-switch { height: 44px; margin: 0; }
+  .view-switch button { font-size: .875rem; padding: 7px 14px; gap: 7px; min-width: 44px; }
+  .filter select, .filter:first-child select { min-height: 44px; }
+  .plot-map { min-width: 620px; }
+  .map-plot { height: 65px; }
+  .map-plot > span:not(.plot-selected-mark) { display: block; font-size: .75rem; }
+  .map-scroll-hint { display: block; padding: 8px 12px 0; font-size: .75rem; color: #58664f; }
+  .plot-link { min-height: 44px; }
+  .plots-table td { padding-block: 6px; }
+  .modal-body, .modal-header, .modal-footer { padding-left: 16px; padding-right: 16px; }
+  .field { grid-template-columns: 1fr; gap: 5px; }
+  .field > label { padding-top: 0; font-weight: 600; }
+  .field input { min-height: 46px; }
+  .modal-footer > .text-button { min-height: 44px; }
+  .booking-modal .modal-footer { display: grid; grid-template-columns: 1fr; gap: 6px; }
+  .booking-payment-hint { grid-row: 1; }
+  .booking-modal .modal-footer > .primary { grid-row: 2; }
+  .booking-modal .modal-footer > .text-button { grid-row: 3; }
+  .receipt-person p, .receipt-property p { overflow-wrap: anywhere; }
+}
+@media print {
+  html { scrollbar-gutter: auto; }
+}

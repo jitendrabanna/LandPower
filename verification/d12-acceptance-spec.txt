@@ -1,0 +1,51 @@
+14. FOCUSED ACCEPTANCE CHECKS
+
+Use focused automated checks for access, state transitions, replay, persistence, and stale-work risks; use manual review for layout and clarity. Reuse the existing test framework. Do not add cosmetic tests that mirror JSX or broaden unrelated testing without a concrete regression risk.
+
+Report each check as Pass, Fail, or Not run, with concise evidence. A listed requirement is not a completed test.
+
+1. The actual D01-D11 foundation is inspected; baseline commands/results and any prerequisite repairs or blockers are recorded.
+2. Exact Radiant Terra branding, descriptor, tagline, Inoficia credit, Demo badge, and existing customer/workspace navigation remain intact.
+3. Website Content appears for Marketing beside Campaigns, preserves the existing Campaigns landing behavior, and adds no broad staff-role inheritance.
+4. Before any publication, the real existing public presentation remains usable; opening CMS/public pages creates no family, version, event, or customer record.
+5. Only Homepage and existing-venture families are supported; family/venture identity is immutable, with at most one current Draft and one current Published version.
+6. Type/length/reference validation, incomplete Draft saves, publication completeness, and consistent text normalization behave as specified.
+7. FAQ limits, stable unique IDs, duplicate-question rejection, order, and intentional empty lists work without independent per-FAQ publishing.
+8. Publishing venture copy then changing D02 name/locality/short description updates public master fields without editing the CMS version or accepted purchase snapshots.
+9. Activating/pausing/ending D03 campaigns still updates valid public offers immediately, with correct target availability and no second CMS publish gate or obsolete hard-coded offer fallback.
+10. Current plot prices, status, allocation, discounts, and booking eligibility remain authoritative; no CMS version freezes or overwrites commercial/purchase evidence.
+11. Distinctive D10 project-update/support content remains purchase-gated and cannot be read, imported, or exposed through public CMS/history/asset paths.
+12. Plain text renders inertly; unknown/external/private assets and arbitrary URLs reject; approved optional image-load failure uses the documented safe display.
+13. A valid Published payload with empty highlights/FAQs/image/CTA suppresses those sections without reviving defaults or older values.
+14. First save and existing-Draft save use scoped revisions; duplicate clicks create one result, a concurrent Draft conflicts, and unchanged saves create no event or scenario consumption.
+15. Save & preview shows the exact canonical saved Draft/revision; plain Preview creates no write and never pulls in another family's Draft.
+16. Unsaved edits, changed Draft revisions, or changed publication pointers invalidate Publish review; the user must save/review the current content.
+17. Publish atomically freezes the reviewed version, supersedes the former publication, switches the pointer, clears Draft, and records one actual actor/time/outcome.
+18. Preparing/saving a correction preserves current public content; later publication preserves the older immutable payload and original publication evidence.
+19. Cancel local edits is read-only; confirmed discard affects only the current unpublished Draft, retains its internal record, and cannot delete a publication.
+20. Authorized history/detail shows genuine actions and historical copy with accurate times; current master context is not presented as historical evidence.
+21. Draft-only or Discarded-only never-published families still resolve defaults; absence of a current pointer alone does not prove never-published.
+22. Read errors, wrong-family/missing pointers, malformed current content, duplicate current publications, and publication history without a valid current pointer produce UNAVAILABLE, preserving usable core browsing.
+23. Homepage copy and its global FAQ list resolve from one version per render; different venture families remain independently scoped.
+24. Allowed CTAs navigate to the correct existing browse/enquiry flow; invalid actions, foreign venture targets, routes, customer IDs, or transaction payloads cannot bypass validation.
+25. Page reads, preview, publication, and CTA navigation create no enquiry, reservation, booking, payment, receipt, referral, acknowledgement, notification, or acquisition/conversion event.
+26. Preview CTAs are inert; deliberate View customer site follows existing customer restoration and cannot silently use a staff identity as a customer.
+27. A real enquiry submission from CMS navigation retains D04 ownership, contextual deduplication, typed-text recovery, and actual/unknown acquisition-source rules.
+28. A customer reaching transactions through CMS still encounters existing current-quote, offer, allocation/bookability, payment, and customer-ownership checks.
+29. Customers, public visitors, and non-Marketing staff cannot mutate CMS or obtain internal preview/history by direct calls, guessed IDs, or hidden routes.
+30. Public DTOs contain only approved current content; raw internal objects, Draft/Discarded/Superseded selectors, preview flags, staff identities, and technical outcomes are not exposed.
+31. PUBLIC and STAFF_PREVIEW state cannot cross-contaminate; leaving Marketing clears private buffers and public views never render retained Draft content.
+32. Only eligible new D12 mutations consume Next website content action; reads, no-ops, invalid/conflicting/obsolete requests, replays, and other modules consume none.
+33. Simulated failures during first save, correction save, publish, and discard preserve prior domain state/history and input, changing only the technical outcome and D12 scenario.
+34. Actual read/persistence failures show no fabricated success/defaults; uncertain committed responses recover by operation ID before any new mutation is attempted.
+35. Successful replay returns original evidence without duplicate events/timestamps, including recovery after leaving/returning to Marketing without a new preview of the now-published version; replaying an old publish after a later correction cannot restore the old publication.
+36. Failed first-create replay works without a created family; known failures consume no new scenario, changed material requests conflict, and deliberate retries use a new operation ID.
+37. Concurrent relevant Draft/publication changes reject stale work without overwriting it; unrelated source-module changes do not cause a global CMS publication conflict or get overwritten.
+38. Profile away/back, editor exit/reopen, scope A -> B -> A, customer-mode transition, and reset invalidate pending private writes/responses correctly.
+39. Overlapping public reads and publication cache invalidation prevent older results from replacing a newer accepted publication or another venture's current view.
+40. Repeated schema migration preserves all existing module data and D12 state; invalid already-upgraded data is not silently reseeded or given invented history.
+41. Reset follows existing seed rules, clears D12 to never-published defaults, invalidates old reviews/operations/responses, and prevents an old pending publication from reappearing.
+42. D01-D11 business records, permission scopes, reports/metrics, and independent scenarios remain unchanged by CMS operations except intentionally separate normal source actions used in demonstrations.
+43. The complete editing/customer walkthrough works on desktop and narrow screens with keyboard access, concise statuses/errors, and the short Save & preview -> Publish flow.
+44. Actual build/lint/focused-test results, the acceptance evidence, unrun checks, known limitations, and precise revision/checkpoint are reported honestly.
+

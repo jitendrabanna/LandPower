@@ -1,0 +1,13 @@
+✔ preparation cannot predate booking; exact committed replay still precedes current clock checks (21.772ms)
+✔ new case actions cannot predate preparation and do not consume a failure setting (10.2911ms)
+✔ appointment changes cannot predate their prior change even when preparation was earlier (17.6526ms)
+✔ registration cannot predate the exact assigned checklist or Required acceptance it records (31.131ms)
+✔ historical registration rejects impossible chronology even with a matching content fingerprint (9.3308ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 241.4378

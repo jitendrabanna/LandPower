@@ -1,0 +1,54 @@
+14. FOCUSED ACCEPTANCE CHECKS
+
+Use focused automated checks for authorization, access revisions, transitions, replay, durable commits, and migration. Use manual review for clarity, navigation, and responsive layout. Reuse the existing framework; avoid cosmetic tests that merely mirror markup.
+
+Report every check as Pass, Fail, or Not run, with concise evidence. Use controlled isolated fixtures for malformed data and competing-operation cases; do not claim real multi-user/server guarantees from a browser demo.
+
+1. The actual D01-D12 foundation and protection points are inspected; baseline results, necessary prerequisite repairs, and material blockers are recorded honestly.
+2. Exact Radiant Terra branding, descriptor, tagline, Inoficia credit, Demo badge, and existing customer/workspace labels remain intact.
+3. Administration opens Team Access; reassigned profiles use their current role's established landing view and tabs, with existing other-role navigation preserved.
+4. Administration can manage only its defined directory/settings/history scope and gains no implicit customer, finance, document, bank, support, CMS Draft, or Management-report access.
+5. The fixed role matrix agrees with service capabilities, including Finance's read-only collections, Sales' limited D08 access, and shared Documentation/Marketing responsibilities.
+6. Only existing staff are editable; customer/unknown IDs, custom roles, multiple roles, permissions arrays, extra fields, profile creation, and deletion cannot bypass the contract.
+7. Valid compound staff edits save name/role/status together against the expected revision; invalid fields leave all target values unchanged.
+8. A name-only edit preserves staff ID, access revision, business ownership, and earlier actor evidence while updating current labels without needless cancellation of unrelated work.
+9. Role reassignment changes effective permissions through the canonical registry, not a display name, original seed ID, or stale role object.
+10. Inactive staff cannot be selected, restored, or used through direct protected calls; the Administration directory still supports permitted inspection/reactivation.
+11. An administrator can rename themselves but cannot deactivate or demote themselves, including through direct service requests.
+12. The last valid Active Administration profile cannot be removed; competing changes evaluate the latest roster and retain the invariant within the commit boundary.
+13. A department may legitimately have no active profile after reassignment; no automatic replacement, activation, or business-record reassignment occurs.
+14. Caller-supplied role/actor claims, forged capabilities, guessed private IDs, and stale cached profile objects do not override current actor/context authorization.
+15. One successful compound save creates one D13 event with permitted before/after fields, stable actor/target identity, pre-change actor evidence, and actual time, including self-rename.
+16. Earlier recorded actor names/roles/times remain untouched; missing historical labels are not fabricated from current directory values or added to customer DTOs.
+17. Direct protected reads, writes, histories, previews, recovery, snapshots, and download/export preparation all enforce current Active status, capability, scope, and invocation access revision.
+18. Active -> Inactive -> Active invalidates the original delayed invocation despite the same final staff ID/status.
+19. Role A -> B -> A invalidates old protected work despite the same final role; a current name-only change does not cause the same broad invalidation.
+20. Revocation clears affected private editor/preview/cache state, invalidates D11 snapshots and pending exports, and prevents a private-data flash on re-entry.
+21. Work durably committed before revocation remains recorded; obsolete responses are suppressed, and fresh appropriately authorized recovery can discover the original result.
+22. A staff access change does not revoke another unaffected staff member, require staff access for public reads, or alter customer ownership/authorization.
+23. Contact field limits, basic formats, plain-text rendering, unknown-field rejection, and whitespace-to-null normalization work without external validation or messaging.
+24. One Save settings updates all three public values coherently and records one successful settings event against the expected revision.
+25. Clearing one or all contact fields survives refresh and repeated migration, with the specified empty state and no revival of defaults.
+26. Exactly one shared Contact information panel appears in the defined public position, with no mailto/tel actions, new enquiry flow, or duplicate venture copies.
+27. Public contact DTOs expose only current permitted fields/status/cache identity, without past values, staff metadata, administration history, or technical outcomes.
+28. Missing/corrupt upgraded settings and read failures produce UNAVAILABLE rather than empty/default/example contacts, while independent working public areas remain usable.
+29. D13 contact saves require no D12 publication and do not invalidate its unrelated review; D12 publication/correction/replay cannot freeze or overwrite contact settings.
+30. Contact changes leave accepted receipts/documents/agreements, customer/staff contacts, payment/bank configuration, and transaction snapshots unchanged.
+31. Relevant concurrent profile/settings edits reject stale saves; latest-state patches preserve unrelated module changes and avoid broad global-store conflicts.
+32. Valid no-op saves add no revision/successful event and consume no scenario; ordinary reads, filters, profile switching, and history create no administrative changes.
+33. Next administration action affects only eligible D13 saves; rejected/obsolete/replayed requests and every D01-D12 action leave it and unrelated controls appropriately isolated.
+34. Simulated failures of both staff and contact saves preserve target values, access revisions, effective permissions, public contact display, and successful history.
+35. Actual persistence failure creates no false success, optimistic access change, fabricated durable outcome, or automatic reseed; authorized editor input remains recoverable.
+36. Duplicate in-flight saves and lost-response retries create one durable change and one successful event; uncertain outcomes recover before a new request is created.
+37. Replaying an older successful staff/settings save returns original evidence and timestamps without restoring obsolete roles, statuses, names, or contact values.
+38. Known-failure replay consumes no new scenario; changed material use of an operation ID conflicts; deliberate retry uses a new identity and current validation.
+39. Current authority is required for recovery; fresh restored authorization can reuse the original operation with fresh access/view guards without reviving the old invocation.
+40. Target A -> B -> A, profile away/back, tab/editor exit/re-entry, and reset prevent obsolete private responses or uncommitted actions from affecting the current view.
+41. Slower old public-contact reads cannot replace a newer accepted settings revision or repopulate a page after reset.
+42. First migration preserves all existing identities/source records, adds only the necessary administrator/settings structures, and creates no fabricated change history or historical labels.
+43. Repeated startup/migration preserves deactivation, reassignment, contact edits/clears, and existing administrator identity without role-based reseeding or duplicate profiles.
+44. Reset clones original immutable seeds, restores original role/status/default rules, and invalidates old-generation operations, previews, recovery handles, exports, and public responses.
+45. D01-D12 business records, accepted evidence, domain histories, scenario controls, and reporting populations remain unchanged by D13 saves apart from explicitly authorized staff-access/current-label effects.
+46. The review walkthrough is usable on desktop/narrow screens with keyboard access and clear errors; actual build/lint/focused-test results, unrun checks, limitations, and revision/checkpoint are reported.
+
+

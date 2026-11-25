@@ -1,0 +1,11 @@
+D10-R01 package verification
+Archive: D:\Radiant Terra\land-power-D10-R01.zip
+SHA256: d626d0ba222075d497841673ea6bdb73d791d5e62ac98f5df4cc03c517a4bafd
+Archive bytes: 9831247
+Manifest files verified against archive entries: 390
+Total archive entries including checkpoint: 391
+Source/build/tests/docs/assets/screenshots included. node_modules/browser-local data excluded.
+No Git repository; CHECKPOINT-D10-R01.json is the precise file manifest.
+Final checks: lint/typecheck/build passed; 498 tests passed; 0 failed.
+Acceptance: 41 Passed, 0 Failed, 0 Blocked, 1 Not run in full.
+Archive verification: PASSED

@@ -1,0 +1,103 @@
+/* Reference key: white available, yellow sold, crossed mortgage.
+   A simulated booking remains Booked and never becomes Sold. */
+.map-plot.available,
+.map-plot.selected.available,
+.legend-swatch.available,
+.status-available {
+  background: #fff;
+  border-color: #98ab96;
+  color: #294f3b;
+}
+.status-available { border: 1px solid #c1cdbb; }
+.map-plot.sold,
+.map-plot.selected.sold,
+.legend-swatch.sold,
+.status-sold {
+  background: #f8df74;
+  border-color: #c6a73e;
+  color: #624c13;
+}
+.map-plot.sold strong,
+.map-plot.sold > span { color: #624c13; }
+.map-plot.held,
+.map-plot.selected.held,
+.legend-swatch.held,
+.status-held {
+  background: #e9e3f3;
+  border-color: #bcacce;
+  color: #665278;
+}
+.map-plot.held strong,
+.map-plot.held > span { color: #665278; }
+.map-plot.restricted,
+.map-plot.selected.restricted,
+.legend-swatch.restricted {
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1px), #a39168 50%, transparent calc(50% + 1px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1px), #a39168 50%, transparent calc(50% + 1px)),
+    #f6efd9;
+  border-color: #b3a47b;
+}
+.map-plot.restricted strong,
+.map-plot.restricted > span:not(.plot-selected-mark) {
+  background: #f6efd9e8;
+  color: #61573c;
+  padding: 0 3px;
+  border-radius: 2px;
+}
+.status-restricted { background: #f6efd9; color: #61573c; }
+.map-plot.selected { border-color: var(--green); }
+.reference-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  margin: -2px 0 15px;
+  color: #596958;
+  font-size: .75rem;
+}
+.reference-key > span { display: inline-flex; align-items: center; gap: 7px; }
+.reference-key .legend-swatch { width: 18px; height: 15px; }
+.detail-heading { gap: 12px; flex-wrap: wrap; }
+.map-legend > div { flex-wrap: wrap; }
+.timeline time { flex-shrink: 0; }
+.demo-loading { min-height: 75vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.demo-loading h1 { color: var(--green); }
+.demo-loading > div { display: flex; align-items: center; gap: 10px; margin-top: 15px; color: var(--green); }
+.demo-loading .spinner { border-color: #d4dfce; border-top-color: var(--green); }
+.loan-preview { display: flex; gap: 10px; align-items: flex-start; padding: 12px; background: #edf3e8; border: 1px solid #d9e4d1; border-radius: 7px; margin: 14px 0; }
+.loan-preview > .icon { color: var(--green); flex-shrink: 0; }
+.loan-preview p { margin: 0; font-size: .8rem; line-height: 1.5; }
+.loan-preview span { display: block; color: #5d6e55; margin-top: 2px; }
+.venture-reference {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  margin-top: 18px;
+  border: 1px solid #d8e1d2;
+  border-radius: 10px;
+  background: #fff;
+}
+.venture-reference > img { width: 62px; height: 60px; object-fit: cover; object-position: center 23%; border-radius: 5px; }
+.venture-reference > div { flex: 1; }
+.venture-reference strong { color: var(--green); font-size: .9rem; }
+.venture-reference p { margin: 3px 0 0; color: #687462; font-size: .8rem; line-height: 1.5; }
+.venture-reference .button { flex-shrink: 0; font-size: .8rem; }
+.plan-modal { width: min(780px, calc(100vw - 32px)); max-height: 90vh; padding: 0; }
+.plan-modal .modal-header { padding: 22px; }
+.plan-body { padding: 0 22px 22px; }
+.plan-body > p { font-size: .8rem; margin-bottom: 12px; }
+.reference-photo { margin: 0 0 16px; aspect-ratio: 899 / 1040; overflow: hidden; border-radius: 5px; background: #f1f0e8; }
+.reference-photo img { width: 100%; height: auto; display: block; }
+@media (max-width: 600px) {
+  .reference-key { gap: 8px 16px; font-size: .75rem; }
+  .plots-table .status-restricted { white-space: normal; max-width: 104px; }
+  .venture-reference { flex-wrap: wrap; gap: 10px; padding: 14px; }
+  .venture-reference > img { display: none; }
+  .venture-reference > div { flex-basis: 100%; }
+  .venture-reference .button { width: 100%; }
+  .plan-modal .modal-header { padding: 16px; }
+  .plan-modal .modal-header h2 { font-size: 1.15rem; }
+  .plan-body { padding: 0 16px 16px; }
+}

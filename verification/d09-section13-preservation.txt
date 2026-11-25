@@ -1,0 +1,28 @@
+✔ D09 migration preserves representative D01–D08 business content and independent scenarios exactly (116.2349ms)
+✔ full D09 evidence, timestamps, versions and acknowledged completion survive repeat loads without changing D01–D08 (145.8358ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registrationStatus (30.305ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registrationCompleted (27.8121ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registered (28.2988ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registration (26.9014ms)
+✔ unsupported legacy completion remains saved and visibly needs review: handoverStatus (27.4083ms)
+✔ unsupported legacy completion remains saved and visibly needs review: handoverComplete (30.3121ms)
+✔ unsupported legacy completion remains saved and visibly needs review: handoverAcknowledged (28.9097ms)
+✔ case-wide legacy completion is not treated as a recorded milestone, while neutral flags stay neutral (23.4222ms)
+✔ compatible extensions and genuine completed evidence coexist without being erased or replacing frozen terms (59.9439ms)
+✔ contradictory D09 evidence is preserved and quarantined in reads: duplicate-case (57.5984ms)
+✔ contradictory D09 evidence is preserved and quarantined in reads: wrong-owner (58.1865ms)
+✔ contradictory D09 evidence is preserved and quarantined in reads: wrong-plot (59.8373ms)
+✔ contradictory D09 evidence is preserved and quarantined in reads: orphan-registration (53.3714ms)
+✔ contradictory D09 evidence is preserved and quarantined in reads: cross-case (56.4846ms)
+✔ contradictory D09 evidence is preserved and quarantined in reads: corrupt-registration (56.6221ms)
+✔ legacy missing schedule and unassigned/retired checklist are never replaced to pass readiness (37.7468ms)
+✔ unreadable and unsupported saves retain their original bytes and expose a recoverable blocker (14.3424ms)
+✔ seeded Booked inventory and empty browsing never manufacture D09 coordination records (9.7285ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1144.3265

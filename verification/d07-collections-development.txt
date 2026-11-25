@@ -1,0 +1,33 @@
+✔ exact normal fixture, sequential full collections, early final row, failure, settlement and original replay (31.6895ms)
+✔ one success coherently links exactly one outcome, payment, allocation, receipt and public event (20.1744ms)
+✔ known failure replays without consuming scenario; deliberate retry is a fresh full-amount request (11.0906ms)
+✔ original zero balance and tiny one-paise residual do not fabricate payable zero rows (12.4466ms)
+✔ legacy missing schedule retains known outstanding with unknown dues and no new payment (7.4831ms)
+✔ genuine compatible prior partial allocation leaves exact residual for one new full payment (7.1988ms)
+✔ IST midnight changes timing only; a reviewed amount remains valid across boundary (6.3062ms)
+✔ unknown fields, unsafe amounts, editable amounts, wrong currency and skipped rows reject without attempt/scenario (3.9813ms)
+✔ changed request identity contents conflict both before and after terminal commit (7.6802ms)
+✔ accepted source or relevant collection change refreshes; unrelated configuration does not (7.9633ms)
+✔ inconsistent payment evidence exposes no confident aggregate and blocks payment without repairs (26.6526ms)
+✔ cross-owner, staff and cross-booking direct reads and payment submission are denied (134.7951ms)
+✔ safe projections exclude private notes, extra injected fields, recovery and scenario settings (17.5878ms)
+✔ duplicate concurrent identity returns one durable collection; different requests cannot collect same row twice (39.2075ms)
+✔ stale competing request never moves to next row or consumes the next failure scenario (5.9584ms)
+✔ failed competing attempt does not change reviewed financial amount or revision (8.1366ms)
+✔ lost commit acknowledgement recovers same receipt after reopen; no optimistic success before persistence (32.3132ms)
+✔ storage failure before commit retains recovery, scenario and money; resume uses original identity (33.0697ms)
+✔ reauthorised recovery may reuse original payload under current epoch; stale callback may not (22.0972ms)
+✔ profile change during reads and reset during confirmation invalidate callbacks and recovery (28.9195ms)
+✔ read, preview, print, replay and invalid requests do not consume independent scenarios (23.6887ms)
+✔ D06 migration preserves snapshots, cases, review privacy, published summaries and acknowledgements without fake collections (18.4888ms)
+✔ collections leave accepted purchase, original receipt source, documents, acknowledgements and other modules unchanged (14.2645ms)
+✔ compatible collections survive repeat loading; unsupported original bytes are retained (15.6828ms)
+✔ unrelated updates preserve pending owner recovery; outcome and print reads have no business side effects (24.8529ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 717.949

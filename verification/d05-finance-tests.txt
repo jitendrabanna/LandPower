@@ -1,0 +1,45 @@
+✔ required exact allocation fixtures and overflow-safe products reconcile to the original basis (1.6859ms)
+✔ percentages, row order, input precision, duplicate IDs, ranges and exact total are validated (0.2799ms)
+✔ IST dates, calendar offsets, leap/month/year rollover and representability (240.6697ms)
+✔ Finance saves incomplete Drafts but rejects invalid supplied fields and incomplete activation (20.7605ms)
+✔ only Finance can mutate/read configuration; Finance cannot alter inventory, marketing or Sales (38.502ms)
+✔ revision copies latest published terms, reuses one Draft and atomically retires the old version (6.3791ms)
+✔ duplicate actions replay before lifecycle checks; changed contents conflict and competing revisions are stale (3.7244ms)
+✔ retiring affected defaults requires explicit replacements, or explicit clearing when none remain (11.747ms)
+✔ eligibility reduction requires coherent default replacements and rechecks default revisions (7.1515ms)
+✔ default missing requires a choice; default or unrelated Draft edits do not invalidate a reviewed plan (4.6455ms)
+✔ Finance failure consumes only valid attempted writes, retains records, and retry creates one history event (4.6119ms)
+✔ unchanged Draft saves create no history and consume no Finance scenario (4.537ms)
+✔ successful booking commits exactly one immutable schedule with the original price, payment and receipt (8.5819ms)
+✔ failed payment, missing legacy terms and unselected choice create no accepted schedule (3.2319ms)
+✔ retired choices and no-plan becoming configured refresh before payment and never consume its failure scenario (2.3294ms)
+✔ positive balance without any eligible plan books explicitly without dates; zero sale balance needs no plan (9.0484ms)
+✔ IST midnight rollover refreshes preview before payment, while committed replay preserves original anchor (6.0146ms)
+✔ accepted schedules remain unchanged after publishing a revised template and changing defaults (9.4519ms)
+✔ schedule status separates payment evidence from IST timing and counts deposit once (3.1045ms)
+✔ zero-rounded instalments are No amount due, excluded from overdue and next due, never Paid (3.5259ms)
+✔ invalid allocation relationships, overpayments and booking-deposit allocation are rejected rather than capped (2.3123ms)
+✔ valid payment evidence survives refresh and no allocation is inferred from amount paid (8.9639ms)
+✔ new quotation Draft selects default, explicit alternative is preserved when default changes, share uses Sales scenario (7.1894ms)
+✔ retirement blocks stale Draft share; explicit refresh/select and new share preserve historical versions (8.9612ms)
+✔ legacy Draft requires explicit refresh; reviewed no-plan Draft invalidates when an eligible plan appears (8.018ms)
+✔ linked booking commits schedule and conversion together; retry after plan retirement returns original outcome (6.9622ms)
+✔ D04 migration preserves inventory, campaign, Sales records, accepted booking and shared quote; repeat is harmless (19.0111ms)
+✔ genuine existing accepted schedules and Shared documents remain byte-for-byte business snapshots after loading (8.2377ms)
+✔ unsupported saved Finance bytes are retained and retired or empty configuration is not recreated (11.976ms)
+✔ customer schedule/print reads enforce ownership and parent relationships; public choices exclude Draft/history (42.8581ms)
+✔ retired shared plan receives a separate notice without rewriting the quotation (6.3268ms)
+✔ storage failure never reports optimistic success and a lost acknowledgement retries one saved outcome (16.4002ms)
+✔ pending Finance reads/saves reject role switches away and back and reset without recreating data (18.5742ms)
+✔ competing same-family Finance actions cannot create two Active versions or consume rejected scenario (11.5833ms)
+✔ booking competing with retirement rechecks latest plan, and Reset cannot resurrect a pending schedule (17.0499ms)
+✔ bounded general history does not prune immutable schedule or quotation business records (66.2019ms)
+✔ reset restores one coherent seed, independent scenario settings and empty transactions (10.0489ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 815.4129

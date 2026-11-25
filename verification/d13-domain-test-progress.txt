@@ -1,0 +1,56 @@
+✔ canonical matrix and active choices contain eight fixed roles, minimal fields and stable IDs (10.623ms)
+✔ only Administration can read/edit directory/history; forged mode and customer targets reject (15.5093ms)
+✔ compound staff edits and immutable pre-change actor history; self rename keeps access (4.6393ms)
+✔ bad names/roles/types/extra fields reject atomically without scenario consumption (1.6208ms)
+✖ self-lockout and serialized competing administrator edits preserve an active administrator (2.4806ms)
+✔ reassignment/empty department persists, inactive selection fails, restoration advances access revision (14.0651ms)
+✖ reassigned Inventory and Marketing writes use current stable identity and frozen action-time names (2.4939ms)
+✔ contact canonicalization, limits and unknown-field rejection; no links or external validation (0.4382ms)
+✔ contact DTO has only current allowlisted fields; nulls survive repeated load and corrupt settings unavailable (22.1856ms)
+✔ scope revisions and no-op saves do not consume Failure; two stale edits cannot overwrite (5.8256ms)
+✔ independent simulated failures preserve both business targets and history; exact failures and changed-key conflicts (4.9799ms)
+✔ old successful operation replays original evidence without restoring earlier role/name/contacts (6.5215ms)
+✔ contact changes do not invalidate saved CMS review; publish/replay retains latest contacts and earlier publications (5.9577ms)
+✔ reassigned Marketing can author CMS; publication remains valid after publisher deactivation (8.0246ms)
+✔ supported first migration preserves identities and source evidence, repeated migration never reseeds roles or nulls (40.3841ms)
+✔ D13 actions preserve populated D01–D12 records and controls; reset seeds are independent immutable copies (16.4638ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 401.8653
+
+✖ failing tests:
+
+test at tests\administration.test.ts:34:1
+✖ self-lockout and serialized competing administrator edits preserve an active administrator (2.4806ms)
+  TypeError: Cannot read properties of null (reading 'accessRevision')
+      at apply (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/administrationFixture.ts:17:158)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/administration.test.ts:37:93)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7)
+
+test at tests\administration.test.ts:44:1
+✖ reassigned Inventory and Marketing writes use current stable identity and frozen action-time names (2.4939ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"validation","message":"This save contains invalid fields. Review the editor and try again."}
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/administration.test.ts:47:9)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

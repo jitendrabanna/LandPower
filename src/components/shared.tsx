@@ -1,0 +1,64 @@
+import { useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
+import { areaText, measurementLabel } from '../domain/measurements.ts';
+import { BRAND } from '../config/brand.ts';
+import { priceFor, offerDescription } from '../domain/pricing.ts';
+import type { Plot, Profile, ProfileId, SampleOffer } from '../domain/types.ts';
+import { money } from '../utils/format.ts';
+import { Icon } from './Icon.tsx';
+import type { IconName } from './Icon.tsx';
+
+export function Badge({ status, label = status }: { status: string; label?: string }) {
+  return <span className={`badge status-${status.toLowerCase().replaceAll(' ', '-')}`}>{label}</span>;
+}
+export function PlotFacts({ plot, compact = false }: { plot: Plot; compact?: boolean }) {
+  const facts: [IconName, string, string][] = [
+    ['layers', `${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':plot.sitePlan?'Dimensions · demo':'Dimensions'],
+    ['compass', plot.facing, plot.sitePlan?'Plan-facing*':'Facing'], ['road', `${plot.road} ft`, 'Road'],
+  ];
+  return <dl className={`plot-facts ${compact ? 'compact' : ''}`}>
+    {facts.map(([icon, value, label]) => <div key={label}><Icon name={icon} /><span><dt>{label}</dt><dd>{value}</dd></span></div>)}
+  </dl>;
+}
+export function PriceBreakdown({ plot, offer, label = 'Sale price', balance = false }: { plot: Plot; offer: SampleOffer; label?: string; balance?: boolean }) {
+  const p = priceFor(plot, offer);
+  return <div className="price-breakdown">
+    {offer.campaignId&&<p className="offer-context"><strong>{offer.title}</strong><span>{offer.scope}</span></p>}
+    <div><span>Base · {plot.area} sq yd × {money(plot.rate)}/sq yd</span><strong>{money(p.base)}</strong></div>
+    <div><span>Fixed premium</span><strong>+{money(p.premium)}</strong></div>
+    <div><span>{offer.discountBasisPoints?'Demo offer · '+offerDescription(offer):'No active campaign discount'}</span><strong className="discount">−{money(p.discount)}</strong></div>
+    <div className="total"><span>{label}</span><strong>{money(p.total)}</strong></div>
+    <div className="booking-price"><span>Booking amount{balance ? ' · Demo' : ''}</span><strong>{money(p.booking)}</strong></div>
+    {balance && <div><span>Balance after booking</span><strong>{money(p.balance)}</strong></div>}
+  </div>;
+}
+export function Exclusions() {
+  return <p className="fineprint"><Icon name="info" />{BRAND.exclusions}</p>;
+}
+export function ProfileSelect({ profiles, value, onChange, label, disabled = false }: {
+  profiles: Profile[]; value: ProfileId; onChange: (id: ProfileId) => void; label: string; disabled?: boolean;
+}) {
+  return <select aria-label={label} value={value} disabled={disabled} onChange={event => {
+    const profile = profiles.find(p => p.id === event.target.value);
+    if (profile) onChange(profile.id);
+  }}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>;
+}
+export function Modal({ type, onClose, children, labelId='dialog-title' }: { type: string; onClose: () => void; children: ReactNode; labelId?:string }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = ref.current;
+    const previous = document.activeElement;
+    dialog?.showModal();
+    return () => {
+      dialog?.close();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, []);
+  return <dialog ref={ref} className={`modal ${type}-modal`} aria-labelledby={labelId}
+    onCancel={event => { event.preventDefault(); onClose(); }}
+    onClick={event => {
+      if (event.target !== event.currentTarget) return;
+      const r = event.currentTarget.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) onClose();
+    }}>{children}</dialog>;
+}

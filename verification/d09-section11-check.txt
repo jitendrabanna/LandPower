@@ -1,0 +1,29 @@
+D09-P11 — 24 November 2026 IST
+Command: npm run check
+Working directory: D:\Radiant Terra\radiant-terra-demo
+Exit code: 0
+
+Lint: passed (--max-warnings 0)
+Test runner: node --test tests/*.test.ts
+Tests: 413; passed: 413; failed: 0; cancelled: 0; skipped: 0; todo: 0
+Duration: 2786.307 ms
+TypeScript: passed (tsc --noEmit as part of build)
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 135 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.85 kB │ gzip:   0.50 kB
+dist/assets/index-BD2RbeQ3.css  119.44 kB │ gzip:  24.84 kB
+dist/assets/index-Bz7XJj7V.js   811.39 kB │ gzip: 218.39 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 174ms
+
+The first command-output chunk was truncated by the tool output limit. This file records the observed final summary and full build output, not the omitted individual test lines.
+Focused preceding check: node --test tests/registration-recovery.test.ts tests/registration-service.test.ts — 26/26 passed.

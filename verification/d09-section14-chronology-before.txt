@@ -1,0 +1,107 @@
+✖ preparation cannot predate booking; exact committed replay still precedes current clock checks (22.8496ms)
+✖ new case actions cannot predate preparation and do not consume a failure setting (13.4131ms)
+✖ appointment changes cannot predate their prior change even when preparation was earlier (13.0997ms)
+✖ registration cannot predate the exact assigned checklist or Required acceptance it records (9.8695ms)
+✖ historical registration rejects impossible chronology even with a matching content fingerprint (11.0151ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 229.4359
+
+✖ failing tests:
+
+test at tests\registration-chronology.test.ts:31:1
+✖ preparation cannot predate booking; exact committed replay still precedes current clock checks (22.8496ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"simulated","message":"Demo save failed. No business records changed. Review current information and explicitly try again with a new request."}
+      at unchangedRejection (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:25:10)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:33:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\registration-chronology.test.ts:40:1
+✖ new case actions cannot predate preparation and do not consume a failure setting (13.4131ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"simulated","message":"Demo save failed. No business records changed. Review current information and explicitly try again with a new request."}
+      at unchangedRejection (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:25:10)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:42:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\registration-chronology.test.ts:45:1
+✖ appointment changes cannot predate their prior change even when preparation was earlier (13.0997ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"simulated","message":"Demo save failed. No business records changed. Review current information and explicitly try again with a new request."}
+      at unchangedRejection (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:25:10)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:49:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\registration-chronology.test.ts:55:1
+✖ registration cannot predate the exact assigned checklist or Required acceptance it records (9.8695ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"simulated","message":"Demo save failed. No business records changed. Review current information and explicitly try again with a new request."}
+      at unchangedRejection (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:25:10)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:62:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\registration-chronology.test.ts:66:1
+✖ historical registration rejects impossible chronology even with a matching content fingerprint (11.0151ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-chronology.test.ts:78:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /time|chronolog|precede/i,
+    operator: 'throws',
+    diff: 'simple'
+  }

@@ -1,0 +1,125 @@
+
+> radiant-terra-demo@1.0.0 check
+> npm run lint && npm test && npm run build
+
+
+> radiant-terra-demo@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+> radiant-terra-demo@1.0.0 test
+> node --test tests/*.test.ts
+
+✔ one request commits payment, receipt, events and availability in one write; replay writes nothing (21.9591ms)
+✔ concurrent calls and a reopened store replay the same successful request (8.7796ms)
+✔ an uncertain write can be retried with the same ID without a second payment (3.8603ms)
+✔ a failed request stays failed on replay; a deliberate new attempt may succeed (10.018ms)
+✔ a used request ID cannot be reassigned to another plot, customer, contact or funding (8.8972ms)
+✔ latest held, booked, sold and restricted inventory is checked after the async delay (15.1835ms)
+✔ another prepared customer cannot book a reserved plot with a new request ID (7.1173ms)
+✔ accepted snapshots survive changed prices, offers, property details and contacts after reopening (8.5752ms)
+✔ inconsistent accepted price or offer snapshots are rejected rather than repaired (9.114ms)
+✔ request ledger corruption cannot detach or duplicate a successful transaction (8.2224ms)
+✔ pre-request-ID saves get stable linkage once without modifying accepted details (5.762ms)
+✔ reset clears request IDs and rejects old retries without recreating transactions (2.6995ms)
+✔ initial demo inventory has stable IDs and distinct real and fictional ventures (11.1572ms)
+✔ RO-012 calculates the exact reference price and excludes premium from the discount (0.7437ms)
+✔ all plot dimensions agree with their square-yard areas (0.5863ms)
+✔ bank success atomically creates matching references and reserves inventory (1.9435ms)
+✔ failure creates no purchase, payment, receipt, or loan and resets the next result (3.2569ms)
+✔ repeated confirmation cannot book the same plot twice (1.3954ms)
+✔ Held, Booked, Sold and mortgage-restricted plots all reject booking (1.2274ms)
+✔ mortgage restrictions and sold inventory have distinct labels and filters (1.5286ms)
+✔ success saves an ordered timeline with stable IDs and commit timestamps (2.4591ms)
+✔ saved activity cannot silently become a different milestone on refresh (5.0661ms)
+✔ prepared profiles share inventory and own their respective purchases (4.0172ms)
+✔ prepared bank assistance reuses form details without creating a saved loan (2.5979ms)
+✔ saving a captured purchase never changes a newer active customer selection (2.9078ms)
+✔ saved pending loan identity and contact cannot diverge from its booking (3.7574ms)
+✔ accepted customer and price snapshots survive later profile changes (3.056ms)
+✔ customer validation handles blank names, malformed emails and mobile numbers (1.3267ms)
+✔ invalid funding, bank and customer are rejected without consuming a payment result (0.8665ms)
+✔ a reset invalidates any pending request (1.4273ms)
+✔ storage round-trip preserves purchase, receipt, profile and pending loan (3.3697ms)
+✔ corrupt or incompatible storage is rejected (5.1425ms)
+✔ brand and project documentation use the shared specification (10.214ms)
+✔ legacy v1 purchases retain ownership and prices, with activity backfilled once (26.0683ms)
+✔ a legacy third profile is retained only when it owns saved purchases (4.5858ms)
+✔ money units and fractional or mismatched stored values are rejected (6.0688ms)
+✔ a failed storage write cannot confirm a booking or reserve inventory (4.3492ms)
+✔ corrupt storage is preserved until an explicit Reset Demo (3.3805ms)
+✔ closing a booking aborts its delayed simulated payment (1.722ms)
+✔ reset during processing prevents a stale request from creating a purchase (2.8578ms)
+✔ submission captures customer, venture, plot and funding before an async delay (2.8605ms)
+✔ changing customer during processing cancels the old request without consuming failure (2.1834ms)
+✔ switching away and back cannot revive an earlier pending response (2.1363ms)
+✔ latest persisted customer is respected even before another tab emits a storage event (4.1422ms)
+✔ a cancelled old plot response cannot overwrite a newer customer and venture booking (4.0289ms)
+✔ a second local store rereads the latest inventory before committing (4.8379ms)
+✔ failed payment is persisted once and a fresh store can retry it (5.5714ms)
+✔ malformed and duplicate profile records are rejected at the storage boundary (2.0874ms)
+✔ catalog, totals, offers and bookings use the saved records rather than fixtures (6.461ms)
+✔ malformed catalog relationships and dimensions are rejected without reseeding (6.3972ms)
+✔ dataset reads and payment simulations share the same short delay (3.696ms)
+✔ delayed dataset reads return current saved records and isolated response snapshots (4.6496ms)
+✔ reset invalidates pending dataset reads, including another tab before its storage event (9.2668ms)
+✔ reset in another tab cannot resurrect old bookings before a storage event arrives (3.348ms)
+✔ one Failure scenario is consumed by only one of two pending payment attempts (3.6865ms)
+✔ Reset Demo clears linked transactions, corrected contacts and scenarios together (4.1508ms)
+✔ browser-cleared storage establishes one fresh dataset instead of a reload loop (4.7325ms)
+✔ unexpected storage exceptions never expose technical payloads to customer screens (1.8306ms)
+✔ booking feedback keeps known recovery guidance and hides unknown exception details (0.1303ms)
+✔ booking is capped at accepted sale price, with no negative balance (0.6701ms)
+✔ base-only discount rounds half-up to a paise without discounting the premium (0.1274ms)
+✔ integer-paise formatting preserves fractional rupees and Indian grouping (0.7773ms)
+✔ invalid monetary inputs and overflow fail instead of losing precision (0.2298ms)
+✔ large safe amounts use exact intermediates for the discount (0.1132ms)
+✔ plan has one selectable geometry for each numbered parcel, in photograph coordinates (1.9783ms)
+✔ known photo landmarks, colours and frontage remain distinct from sample measurements (0.5498ms)
+✔ R01 upgrade preserves old illustrative purchases without allocating them to real plan numbers (13.7794ms)
+✔ mapped booking, geometry and status survive reopening and block another profile (4.2074ms)
+✔ malformed plan coordinates and mismatched parcel identity are rejected (6.8976ms)
+✔ D01 completed purchase migrates twice without losing accepted data, ownership or references (17.5002ms)
+✔ unreadable D02 state retains the original storage rather than resetting (2.8053ms)
+✔ a present but empty storage value is retained as unreadable, never treated as a new demo (1.1539ms)
+✔ malformed editor envelopes return typed validation outcomes without consuming scenarios (2.3146ms)
+✔ role guarded reads and saves reject customer context and forged actors (1.4204ms)
+✔ venture patch updates text only and accepted purchase snapshots stay unchanged (5.8603ms)
+✔ individual plot edits preserve stable IDs and geometry while deriving area and exact prices (9.4266ms)
+✔ validation rejects unknown fields, duplicate numbers, invalid dimensions and monetary values atomically (3.4239ms)
+✔ all permitted status transitions require a reason and update the same customer counts (11.1624ms)
+✔ seeded Booked and Sold records plus linked transactions remain protected despite Available flags (2.0664ms)
+✔ stale edits cannot overwrite newer fields and do not consume the Failure scenario (1.9932ms)
+✔ a completed booking protects a previously opened staff editor even with its earlier expected revision (2.2838ms)
+✔ changed quote refresh creates no transaction and consumes no payment scenario; a fresh confirmation succeeds (2.5462ms)
+✔ all material quote fields and venture text require re-review; unrelated plots do not (8.4496ms)
+✔ duplicate saves and uncertain acknowledgements produce one update and grouped history entry (7.9012ms)
+✔ unchanged and invalid saves do not consume a failure; failed save keeps business records unchanged and retries safely (6.2724ms)
+✔ real storage failure produces no optimistic success and a same-ID retry can persist (3.3982ms)
+✔ role switch away-and-back and customer profile change cancel a pending staff save (5.3407ms)
+✔ role change cancels a pending customer booking without changing ownership (1.7613ms)
+✔ staff save rechecks an unseen persisted customer change immediately before commit (5.3908ms)
+✔ reset invalidates pending staff reads and saves, including unseen changes from another local store (10.0099ms)
+✔ history is bounded to fifty grouped entries while old request replay remains idempotent (29.5787ms)
+ℹ tests 91
+ℹ suites 0
+ℹ pass 91
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 360.2587
+
+> radiant-terra-demo@1.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.3.8 building client environment for production...
+transforming...
+✓ 57 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.84 kB │ gzip:   0.48 kB
+dist/assets/index-DaldmhG3.css   81.36 kB │ gzip:  17.30 kB
+dist/assets/index-mKl2cxY7.js   331.84 kB │ gzip: 101.21 kB
+
+✓ built in 115ms

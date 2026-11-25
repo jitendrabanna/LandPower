@@ -1,0 +1,15 @@
+
+> radiant-terra-demo@1.0.0 check
+> npm run lint && npm test && npm run build
+
+
+> radiant-terra-demo@1.0.0 lint
+> eslint . --max-warnings 0
+
+
+D:\Radiant Terra\radiant-terra-demo\src\components\PlotBrowser.tsx
+   85:88   error  React Hook "useCta" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function  react-hooks/rules-of-hooks
+  101:197  error  React Hook "useCta" cannot be called inside a callback. React Hooks must be called in a React function component or a custom React Hook function  react-hooks/rules-of-hooks
+
+✖ 2 problems (2 errors, 0 warnings)
+

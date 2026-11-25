@@ -1,0 +1,20 @@
+# D12 review walkthrough
+
+Use **http://127.0.0.1:5183/** and the existing prepared profiles. The current browser has actual authored review content; it is not seeded publication. To see never-published defaults use an isolated fresh browser origin/profile, or inspect the preserved baseline evidence. Do not reset the saved review data just to repeat step 1.
+
+1. **Before publication:** [baseline](D12-BASELINE.md) records the original intro, offers, browsing and protected allocated plot. A clean demo has no CMS families/history; optional FAQ/venture regions are absent. Fixed brand/tagline and live commercial widgets remain.
+2. **Marketing → Website Content → Homepage:** Edit content. Enter fictional supplementary copy, two or three concise FAQs and Explore Plots. No customer/property/commercial values are re-entered. Campaigns remains the Marketing landing view.
+3. **Save & preview:** inspect Staff preview - not published, exact version/revision and disabled CTA. Use View customer site deliberately: public content stays on the earlier publication/default. Return to Marketing and the saved Draft.
+4. **Preview saved Draft → Publish:** obtain a fresh review in this editor, then publish explicitly. Public heading/intro/FAQ order changes together. Prices/offers/availability still use their source components.
+5. **Venture presentation → Radiant Meadows:** inspect readonly D02 name/locality/region/description. Edit distinct Presentation heading/Additional introduction, optionally select the existing fictional landscape and alt text, choose Enquire. Save & preview → Publish. Homepage FAQs remain one global set.
+6. **Owning-team source changes:** Inventory → Meadows → Edit venture changed its short description through D02. Campaigns paused then resumed Meadows' existing 2% campaign through D03. Public description and offer responded without another CMS publication; venture v1 remained unchanged. The final campaign is Active with its original terms. Tests also cover names/localities, ending campaigns and accepted-purchase preservation.
+7. **Failed Publish:** save/preview a correction first. Set Next website content action to Failure in Demo Controls, then Publish. Observe the error, old current-public copy and unchanged exact saved Draft. Preview that saved Draft again and Publish with a fresh action. This was exercised on Homepage v5; [failure screenshot](verification/screenshots/d12-failed-publication.jpg) preserves both versions side by side.
+8. **History/discard:** expand Marketing-only History and inspect earlier publication text/original actor/time. Save another unpublished Draft, explicitly confirm Discard saved draft. Current public copy remains; Discarded identity/content remains internal. There is no unpublish/rollback.
+9. **Public CTA:** Explore Plots opens existing browsing; Meadows Enquire opens the normal D04 venture form, with prepared customer and no silently selected plot. Opening/closing it creates nothing. An actual Submit enquiry remains explicit and governed by D04 owner/dedup/attribution checks. Isolated tests demonstrate Unattributed acquisition and reject another customer.
+10. **Controlled evidence:** run `node --test tests/website-domain.test.ts tests/website-services.test.ts tests/website-preservation.test.ts`. These cover direct-role denial, malformed publication/default rules, exact replay, lost response, revision/profile/view/reset races, D10 privacy and unchanged D11 populations. Reset is verified in isolated stores, preserving the user's walkthrough evidence.
+
+Current saved review state: Homepage v5 Published with three FAQs; Meadows presentation v1 Published; earlier Homepage publications retained, unpublished drafts explicitly Discarded; River Oaks has only a Discarded literal-text verification Draft and still resolves default supplementary content. Fresh installations/reset start genuinely never published.
+
+Start commands and limitations are in [HANDOFF.md](HANDOFF.md); the complete [44-check report](ACCEPTANCE-D12.md) distinguishes Pass/Fail/Not run. No later module is implemented.
+
+Designed & developed by Inoficia.

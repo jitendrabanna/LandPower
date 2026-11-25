@@ -1,0 +1,39 @@
+✔ Administration has no implicit D02–D12 department read, preview or report permission (50.3077ms)
+✔ each reassigned identity gets only current department reads, not original seeded capabilities (64.2064ms)
+✔ all staff reads reject deactivated/stale access context and public contact remains independent (93.8817ms)
+✔ Active-Inactive-Active and role A-B-A cancel pending read even without a profile-counter change (35.6793ms)
+✔ name-only and another staff access edit leave an authorized pending read and identity usable (12.52ms)
+✔ D11 snapshot/export and protected print fail immediately on access revocation/restoration (26.3826ms)
+✔ D12 editor and delayed write invalidated by access ABA; fresh original recovery uses current guards (37.2014ms)
+✔ duplicate administration clicks share an invocation, one commit/event, exact replay after later change (25.3222ms)
+✔ lost response after persistence recovers the exact operation after refresh; no optimistic state on thrown save (28.0933ms)
+✔ save failure before durable commit preserves access/settings/history and resumes same identity (36.0236ms)
+✔ latest-state commits preserve unrelated module writes; stale target/settings requests reject without consuming Failure (25.1567ms)
+✔ target/editor exit/re-entry, profile ABA and reset invalidate uncommitted admin saves (43.0129ms)
+✔ fresh restored Administration can recover original result, inactive actor cannot use old key (27.4948ms)
+✔ commit preceding revocation survives while obsolete async response is suppressed (15.3571ms)
+✔ public read errors and stale reset results cannot manufacture contacts; read/preserved records have no side effects (25.8789ms)
+✔ canonical matrix and active choices contain eight fixed roles, minimal fields and stable IDs (7.0373ms)
+✔ only Administration can read/edit directory/history; forged mode and customer targets reject (15.6874ms)
+✔ compound staff edits and immutable pre-change actor history; self rename keeps access (4.5682ms)
+✔ bad names/roles/types/extra fields reject atomically without scenario consumption (2.1133ms)
+✔ self-lockout and serialized competing administrator edits preserve an active administrator (2.379ms)
+✔ reassignment/empty department persists, inactive selection fails, restoration advances access revision (12.9432ms)
+✔ reassigned Inventory and Marketing writes use current stable identity and frozen action-time names (9.9442ms)
+✔ contact canonicalization, limits and unknown-field rejection; no links or external validation (0.2874ms)
+✔ contact DTO has only current allowlisted fields; nulls survive repeated load and corrupt settings unavailable (23.6162ms)
+✔ scope revisions and no-op saves do not consume Failure; two stale edits cannot overwrite (5.358ms)
+✔ independent simulated failures preserve both business targets and history; exact failures and changed-key conflicts (3.21ms)
+✔ old successful operation replays original evidence without restoring earlier role/name/contacts (8.523ms)
+✔ contact changes do not invalidate saved CMS review; publish/replay retains latest contacts and earlier publications (6.2795ms)
+✔ reassigned Marketing can author CMS; publication remains valid after publisher deactivation (7.8033ms)
+✔ supported first migration preserves identities and source evidence, repeated migration never reseeds roles or nulls (40.3356ms)
+✔ D13 actions preserve populated D01–D12 records and controls; reset seeds are independent immutable copies (16.6308ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 886.3147

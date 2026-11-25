@@ -1,0 +1,82 @@
+✔ CSV includes all filtered sorted rows beyond the page with fixed-width context/header and no internal columns (12.0608ms)
+✔ CSV exact paise, unknown values and incomplete coverage survive serialization (21.5167ms)
+✔ Unicode, quotes, comma and embedded newline round trip without CSV cell breakout (0.5823ms)
+✔ export-only visible markers protect operator, full-width and control beginnings without changing source text (0.1188ms)
+✖ metadata uses the same protection; dangerous text cannot create extra rows or fields (6.3769ms)
+✔ empty valid export contains metadata/header and zero fabricated business records (3.8608ms)
+✔ D11 main fixture: independent purchase/value, identical financial cohort and narrower due coverage reconcile exactly (30.0425ms)
+✔ inventory counts recorded flags, protects allocated Available and never invents a seeded purchase (18.3358ms)
+✔ November period differs from current collected and excludes every payment of inconsistent C (16.3491ms)
+✖ two bank referrals and three support requests never multiply the confirmed purchase population (18.5621ms)
+✔ empty, fully unavailable and partial known zero remain distinct (3.037ms)
+✔ small fully paid sale, one paise and zero rows have evidence-based settlement and timing (12.3889ms)
+✔ captured immutable terms and snapshot survive source catalogue and accepted offer changes (13.8615ms)
+✔ invalid identity and duplicate plot allocations are quality issues, not extra purchases (27.8571ms)
+✔ unsupported inventory labels remain Needs review and unbookable (13.264ms)
+✔ undated activity is disclosed without fabricating dates or invalidating independently established current totals (16.5519ms)
+✔ strict IST boundaries and invalid ranges do not depend on the process timezone (0.5201ms)
+✔ future events are excluded with coverage; capture midnight changes timing only (14.488ms)
+✔ safe aggregate arithmetic never overflows or formats away a paise (0.2283ms)
+✔ filters, stable sort, page and exact-parent detail share one population (13.8283ms)
+✔ only Management can capture; all other roles reject before reading or consuming (99.4232ms)
+✔ capture reads saved state once; queries, detail and export never reread or mutate it (20.7228ms)
+✔ failure retains old snapshot/time; only explicit refresh consumes its setting; duplicate refresh shares result (24.2975ms)
+✔ source changes never mix newer cards, rows or export; a successful refresh replaces them (23.5105ms)
+✔ A-B-A view changes cancel obsolete refresh without consuming Failure and retain global snapshot (15.4171ms)
+✔ obsolete initial capture can restart normally without consuming the refresh scenario (13.0923ms)
+✔ profile away/back, reset and Management exit invalidate snapshots and pending downloads (41.2908ms)
+✔ successful intervening snapshot replacement and filter changes cancel prepared exports (14.8316ms)
+✔ wrong snapshot, row, scope and invalid period are denied without scenario consumption (15.2098ms)
+✔ read/write failures neither reseed nor publish success; no-prior capture stays unavailable (17.3475ms)
+✔ repeated migration adds only role/control and preserves D10 data and edited settings (16.2842ms)
+✔ all reporting operations preserve prior business records and independent controls (27.486ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 30
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 551.0339
+
+✖ failing tests:
+
+test at tests\management-csv.test.ts:23:1
+✖ metadata uses the same protection; dangerous text cannot create extra rows or fields (6.3769ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(rows.every(r=>r.length===7))
+  
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/management-csv.test.ts:24:340)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\management-projections.test.ts:32:1
+✖ two bank referrals and three support requests never multiply the confirmed purchase population (18.5621ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"validation","message":"The system action time precedes its prerequisite. Reload latest after checking the clock."}
+      at joinedFixture (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/managementFixture.ts:44:290)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/management-projections.test.ts:33:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,197 @@
+✖ D09 migration preserves representative D01–D08 business content and independent scenarios exactly (41.8311ms)
+✖ full D09 evidence, timestamps, versions and acknowledged completion survive repeat loads without changing D01–D08 (26.0488ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registrationStatus (44.2545ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registrationCompleted (34.0881ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registered (31.5965ms)
+✔ unsupported legacy completion remains saved and visibly needs review: registration (31.3451ms)
+✔ unsupported legacy completion remains saved and visibly needs review: handoverStatus (37.5286ms)
+✔ unsupported legacy completion remains saved and visibly needs review: handoverComplete (29.6034ms)
+✔ unsupported legacy completion remains saved and visibly needs review: handoverAcknowledged (28.9171ms)
+✔ case-wide legacy completion is not treated as a recorded milestone, while neutral flags stay neutral (30.7067ms)
+✖ compatible extensions and genuine completed evidence coexist without being erased or replacing frozen terms (48.9501ms)
+✖ contradictory D09 evidence is preserved and quarantined in reads: duplicate-case (41.001ms)
+✖ contradictory D09 evidence is preserved and quarantined in reads: wrong-owner (38.9988ms)
+✖ contradictory D09 evidence is preserved and quarantined in reads: wrong-plot (37.6089ms)
+✖ contradictory D09 evidence is preserved and quarantined in reads: orphan-registration (34.9935ms)
+✖ contradictory D09 evidence is preserved and quarantined in reads: cross-case (33.4136ms)
+✖ contradictory D09 evidence is preserved and quarantined in reads: corrupt-registration (33.218ms)
+✖ legacy missing schedule and unassigned/retired checklist are never replaced to pass readiness (20.9323ms)
+✔ unreadable and unsupported saves retain their original bytes and expose a recoverable blocker (15.0078ms)
+✔ seeded Booked inventory and empty browsing never manufacture D09 coordination records (8.4319ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 10
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 857.611
+
+✖ failing tests:
+
+test at tests\registration-preservation.test.ts:112:1
+✖ D09 migration preserves representative D01–D08 business content and independent scenarios exactly (41.8311ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"stale","message":"The reviewed attempt is not available. Check recovery before paying."}
+      at priorModules (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:103:12)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:113:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.start (node:internal/test_runner/test:1191:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\registration-preservation.test.ts:128:1
+✖ full D09 evidence, timestamps, versions and acknowledged completion survive repeat loads without changing D01–D08 (26.0488ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"stale","message":"The reviewed attempt is not available. Check recovery before paying."}
+      at priorModules (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:103:12)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:129:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests\registration-preservation.test.ts:165:1
+✖ compatible extensions and genuine completed evidence coexist without being erased or replacing frozen terms (48.9501ms)
+  Error: The coordination case needs review.
+      at check (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:21:21)
+      at access (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:37:3)
+      at relatedCompletions (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:80:13)
+      at completionSummaryScope (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:97:24)
+      at reviewStaffHandover (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:122:24)
+      at completed (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:57:38)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:166:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18) {
+    code: 'data'
+  }
+
+test at tests\registration-preservation.test.ts:175:3
+✖ contradictory D09 evidence is preserved and quarantined in reads: duplicate-case (41.001ms)
+  Error: The coordination case needs review.
+      at check (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:21:21)
+      at access (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:37:3)
+      at relatedCompletions (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:80:13)
+      at completionSummaryScope (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:97:24)
+      at reviewStaffHandover (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:122:24)
+      at completed (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:57:38)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:176:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18) {
+    code: 'data'
+  }
+
+test at tests\registration-preservation.test.ts:175:3
+✖ contradictory D09 evidence is preserved and quarantined in reads: wrong-owner (38.9988ms)
+  Error: The coordination case needs review.
+      at check (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:21:21)
+      at access (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:37:3)
+      at relatedCompletions (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:80:13)
+      at completionSummaryScope (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:97:24)
+      at reviewStaffHandover (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:122:24)
+      at completed (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:57:38)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:176:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18) {
+    code: 'data'
+  }
+
+test at tests\registration-preservation.test.ts:175:3
+✖ contradictory D09 evidence is preserved and quarantined in reads: wrong-plot (37.6089ms)
+  Error: The coordination case needs review.
+      at check (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:21:21)
+      at access (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:37:3)
+      at relatedCompletions (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:80:13)
+      at completionSummaryScope (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:97:24)
+      at reviewStaffHandover (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:122:24)
+      at completed (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:57:38)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:176:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18) {
+    code: 'data'
+  }
+
+test at tests\registration-preservation.test.ts:175:3
+✖ contradictory D09 evidence is preserved and quarantined in reads: orphan-registration (34.9935ms)
+  Error: The coordination case needs review.
+      at check (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:21:21)
+      at access (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:37:3)
+      at relatedCompletions (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:80:13)
+      at completionSummaryScope (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:97:24)
+      at reviewStaffHandover (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:122:24)
+      at completed (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:57:38)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:176:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18) {
+    code: 'data'
+  }
+
+test at tests\registration-preservation.test.ts:175:3
+✖ contradictory D09 evidence is preserved and quarantined in reads: cross-case (33.4136ms)
+  Error: The coordination case needs review.
+      at check (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:21:21)
+      at access (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:37:3)
+      at relatedCompletions (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:80:13)
+      at completionSummaryScope (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:97:24)
+      at reviewStaffHandover (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:122:24)
+      at completed (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:57:38)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:176:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18) {
+    code: 'data'
+  }
+
+test at tests\registration-preservation.test.ts:175:3
+✖ contradictory D09 evidence is preserved and quarantined in reads: corrupt-registration (33.218ms)
+  Error: The coordination case needs review.
+      at check (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:21:21)
+      at access (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:37:3)
+      at relatedCompletions (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:80:13)
+      at completionSummaryScope (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:97:24)
+      at reviewStaffHandover (file:///D:/Radiant%20Terra/radiant-terra-demo/src/domain/handoverCompletion.ts:122:24)
+      at completed (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:57:38)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:176:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18) {
+    code: 'data'
+  }
+
+test at tests\registration-preservation.test.ts:191:1
+✖ legacy missing schedule and unassigned/retired checklist are never replaced to pass readiness (20.9323ms)
+  AssertionError [ERR_ASSERTION]: {"ok":false,"code":"stale","message":"The reviewed attempt is not available. Check recovery before paying."}
+      at priorModules (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:103:12)
+      at TestContext.<anonymous> (file:///D:/Radiant%20Terra/radiant-terra-demo/tests/registration-preservation.test.ts:192:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1325:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:911:18)
+      at Test.postRun (node:internal/test_runner/test:1465:19)
+      at Test.run (node:internal/test_runner/test:1390:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:911:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
