@@ -19,6 +19,7 @@ export function simulatedDelay(milliseconds: number, signal: AbortSignal): Promi
 
 /** Shared local-only latency and cancellation for every async mock service. */
 export async function runMockRequest<T>(store: DemoStore, options: MockOptions, response: (signal: AbortSignal) => T | Promise<T>, context?: {generation:string; profileId:ProfileId; contextEpoch?:number}, publicRead=false): Promise<T> {
+  if(store.remote)await store.remote.refresh();
   const generation = context?.generation ?? store.getSnapshot().data.generation;
   const staff = publicRead ? null : staffInvocation(store.getSnapshot().data);
   const controller = new AbortController();
@@ -33,7 +34,7 @@ export async function runMockRequest<T>(store: DemoStore, options: MockOptions, 
   const unsubscribe = store.subscribe(checkContext);
   checkContext();
   try {
-    await (options.delay ?? simulatedDelay)(SIMULATED_DELAY_MS, controller.signal);
+    if(!store.remote)await (options.delay ?? simulatedDelay)(SIMULATED_DELAY_MS, controller.signal);
     if (controller.signal.aborted) throw new DOMException('Demo request cancelled because its context changed.', 'AbortError');
     const result = await response(controller.signal);
     checkContext();

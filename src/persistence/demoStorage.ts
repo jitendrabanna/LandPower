@@ -173,8 +173,15 @@ export function readState(raw: string | null): DemoState {
 }
 
 export interface DemoSnapshot { data: DemoState; error: string }
+export interface WorkspaceTransport {
+  call<T>(action:string,request:unknown,signal:AbortSignal):Promise<T>;
+  refresh():Promise<void>;
+  confirmed(request:unknown):boolean;
+}
 /** Browser-local persistence only. This is not a production concurrency mechanism. */
 export class DemoStore {
+  remote?:WorkspaceTransport;
+  viewState:Record<string,unknown>={};
   private storage: StorageAdapter;
   private snapshot: DemoSnapshot;
   private listeners = new Set<() => void>();
@@ -220,6 +227,7 @@ export class DemoStore {
     for (const listener of this.listeners) listener();
   }
   update(update: (state: DemoState) => DemoState, options?: {requireExisting?: boolean}): DemoState {
+    if(this.remote)throw Error('Use the authenticated workspace service to save changes.');
     try {
       const raw = this.storage.getItem(BRAND.storageKey);
       if(raw===null&&options?.requireExisting)throw new Error('Saved reporting source is unavailable. Restore the saved data or explicitly reset the demo.');
@@ -238,6 +246,7 @@ export class DemoStore {
     }
   }
   reset(): void {
+    if(this.remote)throw Error('Server records cannot be reset from Demo Controls.');
     const next = newState();
     try { this.storage.setItem(BRAND.storageKey, JSON.stringify(next)); }
     catch { this.publish({ ...this.snapshot, error: WRITE_FAILED }); throw new Error(WRITE_FAILED); }

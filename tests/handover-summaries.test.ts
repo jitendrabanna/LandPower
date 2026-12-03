@@ -1,4 +1,5 @@
 import { handoverFixture as fixture } from './handoverFixture.ts';
+import { BRAND } from '../src/config/brand.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequestId } from '../src/domain/attempts.ts';
@@ -36,8 +37,8 @@ test('handover generation requires recorded registration; read/preview and exist
   assert.equal(opened.outcome.unchanged, true); assert.equal(opened.audit, null);
   assert.deepEqual(opened.summaries, made.summaries);
   const read = view(f, made.summaries, made.outcome.versionId, false);
-  assert.equal(read.label, 'Draft - not shared'); assert.equal(read.content.brand, 'Radiant Terra');
-  assert.equal(read.content.credit, 'Designed & developed by Inoficia.');
+  assert.equal(read.label, 'Draft - not shared'); assert.equal(read.content.brand, BRAND.name);
+  assert.equal(read.content.credit, BRAND.credit);
   assert.equal(read.content.source.customerName, f.registrations[0].evidence.accepted.customer.name);
   assert.equal(read.content.source.registrationReference, f.registrations[0].reference);
   assert.deepEqual(data, empty()); assert.deepEqual(f, initial);

@@ -59,6 +59,7 @@ export const loadWebsiteOutcome = (store: DemoStore, intent: WebsiteIntent, opti
 
 const inFlight = new WeakMap<DemoStore, Map<string, { key: string; editor: WebsiteEditorSession; promise: Promise<WebsiteResult<WebsiteOutcome>> }>>();
 export function mutateWebsite(store: DemoStore, input: WebsiteInvocation, options: WebsiteStaffOptions): Promise<WebsiteResult<WebsiteOutcome>> {
+  if(store.remote){try{options.editor.assert(store,store.getSnapshot().data,input.scope);if(input.action==='publish'&&!options.editor.reviewed(input))return Promise.resolve({ok:false,code:'conflict',message:'Preview this exact saved Draft before publishing.'});return store.remote.call('website',input,options.signal);}catch(e){return Promise.resolve(error(e));}}
   let running = inFlight.get(store); if (!running) { running = new Map(); inFlight.set(store, running); }
   const key = websiteKey(input), old = running.get(input.operationId);
   if (old) {
@@ -104,7 +105,7 @@ async function executeWebsite(store: DemoStore, input: WebsiteInvocation, option
   } catch (e) { return store.getSnapshot().error ? unavailable() : error(e); }
 }
 export function releaseWebsiteRecovery(store: DemoStore, intent: WebsiteIntent, editor: WebsiteEditorSession): WebsiteResult<true> {
-  try { store.update(s => { editor.assert(store, s, intent.scope); return clearWebsiteRecovery(s, { ...intent, contextEpoch: s.workspace.context.epoch }); }, { requireExisting: true }); return { ok: true, value: true }; } catch (e) { return store.getSnapshot().error ? unavailable() : error(e); }
+  try { if(store.remote){editor.assert(store,store.getSnapshot().data,intent.scope);return websiteTerminal(store.getSnapshot().data,{...intent,contextEpoch:store.getSnapshot().data.workspace.context.epoch})||store.remote.confirmed(intent)?{ok:true,value:true}:unavailable();} store.update(s => { editor.assert(store, s, intent.scope); return clearWebsiteRecovery(s, { ...intent, contextEpoch: s.workspace.context.epoch }); }, { requireExisting: true }); return { ok: true, value: true }; } catch (e) { return store.getSnapshot().error ? unavailable() : error(e); }
 }
 
 /** No staff selectors, version IDs, preview flags or customer context are accepted. */

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { ApiError, canonical, customerInput, exact, fail, hash, paise, password, passwordHash, passwordMatches, protection, text, token, uuid } from './security.ts';
 
-type Actor = { id: string; role: 'admin'|'sales'|'customer'; name: string; customer_id: string|null; csrf: string; access_revision: number };
+type Actor = { id: string; role: 'admin'|'sales'|'customer'|'marketing'; name: string; customer_id: string|null; csrf: string; access_revision: number };
 type Secrets = ReturnType<typeof protection>;
 type Result = Record<string, unknown>;
 const customerColumns = 'id, name, email, mobile, aadhaar_last4 AS "aadhaarLast4", pan_last4 AS "panLast4"';
@@ -26,6 +26,8 @@ export class DatabaseService {
   staff(actor: Actor) { if (!['admin','sales'].includes(actor.role)) fail(403, 'Staff access is required.'); }
   admin(actor: Actor) { if (actor.role !== 'admin') fail(403, 'Project administration access is required.'); }
   permission(actor: Actor, action: string) {
+    if(actor.role==='marketing')fail(403,'Marketing access is limited to assigned galleries.');
+    if(action==='journey'){if(actor.role!=='customer')fail(403,'Customer access is required.');return;}
     if(['customer','invite'].includes(action))this.staff(actor);
     if(['project','plot'].includes(action))this.admin(actor);
     if(!['customer','invite','project','plot','reserve','cancelled'].includes(action))fail(404,'Action not found.');
@@ -118,7 +120,7 @@ export class DatabaseService {
     });
   }
   async reservations(session: string) {
-    return this.transaction(async db=> {const a=await this.actor(db,session); return (await db.query(`SELECT ${reservationColumns} FROM rt_reservations ${a.role==='customer'?'WHERE customer_id=$1':''} ORDER BY created_at DESC,id DESC`,a.role==='customer'?[a.customer_id]:[])).rows;});
+    return this.transaction(async db=> {const a=await this.actor(db,session); if(a.role==='marketing')fail(403,'Reservation access is not permitted.'); return (await db.query(`SELECT ${reservationColumns} FROM rt_reservations ${a.role==='customer'?'WHERE customer_id=$1':''} ORDER BY created_at DESC,id DESC`,a.role==='customer'?[a.customer_id]:[])).rows;});
   }
   async outcome(session: string, operationId: string) {
     return this.transaction(async db=> {const a=await this.actor(db,session); const {rows}=await db.query('SELECT action,result,created_at AS "createdAt" FROM rt_operations WHERE id=$1 AND actor_id=$2',[uuid(operationId),a.id]); if(!rows.length)fail(404,'No committed result was found for this account.'); this.permission(a,rows[0].action);return rows[0];});

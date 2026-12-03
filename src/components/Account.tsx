@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { GalleryImage, useGallery } from './VentureGallery.tsx';
+import { areaText } from '../domain/measurements.ts';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { PurchaseSupport } from './Support.tsx';
 import { PurchaseRegistration } from './Registration.tsx';
 import { SourceBankLinks } from './BankLoans.tsx';
@@ -43,6 +45,10 @@ export function Account({ profile, purchases, selectedId, onSelect,store,state,o
   store:DemoStore;state:DemoState;onGuard?:NavigationGuard;
   profile: Profile; purchases: Purchase[]; selectedId: string; onSelect: (id: string) => void;
 }) {
+  const destinations=['Overview','Payments & Receipts','Documents','Support & Enquiries','Registration & Handover','Assistance','Activity'];
+  const [section,setSection]=useState(()=>Math.max(0,Number(window.location.hash.split('/')[1])||0));
+  const {gallery}=useGallery();const photo=gallery?.media.find(m=>m.hero)??gallery?.media[0];
+  useEffect(()=>{const read=()=>setSection(Math.min(6,Math.max(0,Number(window.location.hash.split('/')[1])||0)));window.addEventListener('hashchange',read);return()=>window.removeEventListener('hashchange',read);},[]);
   const guards=useRef<Record<string,(proceed?:()=>void)=>boolean>>({});
   const canNavigate=useCallback((proceed?:()=>void)=>Object.values(guards.current).every(g=>g(proceed)),[]);
   const documentGuard=useCallback<NavigationGuard>(g=>{guards.current.documents=g;},[]);
@@ -58,6 +64,7 @@ export function Account({ profile, purchases, selectedId, onSelect,store,state,o
         {purchases.map(p => <option key={p.id} value={p.id}>{p.venture.name} · Plot {plotNumber(p.plot)}</option>)}
       </select></label>}
     </div>
+    <nav className="account-destination-nav" aria-label="Purchase sections">{destinations.map((label,i)=><button className="button secondary" aria-pressed={section===i} key={label} onClick={()=>{const go=()=>{setSection(i);window.location.hash='account/'+i;};if(canNavigate(go))go();}}>{label}</button>)}</nav>
     {!p ? <section className="empty-account">
       <div className="empty-illustration"><span className="empty-tree one" /><span className="empty-tree two" /><div className="empty-plot" /><Icon name="leaf" /></div>
       <span className="eyebrow">A NEW BEGINNING AWAITS</span><h2>No purchases yet</h2><p>Your saved demo purchases will appear here.<br />Find a plot and take the first step.</p>
@@ -66,28 +73,28 @@ export function Account({ profile, purchases, selectedId, onSelect,store,state,o
       <div className="confirmation-banner"><Icon name="checkCircle" /><strong>Demo booking confirmed</strong><span>{p.id}</span><small>Saved on this browser</small></div>
       {p.ventureId==='grove'&&!p.plot.sitePlan&&<p className="legacy-booking-note">Earlier illustrative booking · This A-series record is not linked to a numbered parcel on the supplied River Oaks plan.</p>}
       {p.plot.sitePlan&&<p className="plan-fact-caption">Plan location: {p.plot.sitePlan.section}. Boundaries and facing are approximate. {p.plot.sourceRecord?'Accepted measurements use the client-source snapshot; price and payment are simulated.':'Area, dimensions and prices are demo inputs.'}</p>}
-      <section className="purchase-overview"><img src="/assets/landscape.svg" alt="Illustrated green community landscape" />
+      <div hidden={section!==0}><section className="purchase-overview">{p.ventureId==='grove'&&photo?<GalleryImage media={photo}/>:<img src="/assets/landscape.svg" alt="Illustrated green community landscape" />}
         <div className="purchase-info"><span className="eyebrow">{ventureLabel(p.venture)}</span><h2>{p.venture.name}</h2><p>{p.venture.location} · {p.venture.region}</p>
-          <span className="property-chip">Plot {plotNumber(p.plot)} · {p.plot.area} sq yd{p.plot.sourceRecord?' SUDA':p.plot.sitePlan?' (demo)':''} · {p.plot.facing}-facing{p.plot.sitePlan?'*':''}</span>
+          <span className="property-chip">Plot {plotNumber(p.plot)} · {areaText(p.plot.area)} sq yd{p.plot.sourceRecord?' SUDA':p.plot.sitePlan?' (demo)':''} · {p.plot.facing}-facing{p.plot.sitePlan?'*':''}</span>
           {p.venture.description&&<p className="venture-description">{p.venture.description}</p>}
           <p className="reference">Booking reference <strong>{p.id}</strong><span>Booked by <b>{p.customer.name}</b></span></p>
         </div><PlotFacts plot={p.plot} compact /><AcceptedPrice purchase={p} />
       </section>
       <section className="balance-strip" aria-label="Payment summary"><div><span>Accepted price</span><strong>{money(p.price.total)}</strong></div><div><span>Total collected · Demo</span><strong>{balance?money(balance.amountPaid):'Amount unavailable'}</strong></div><div><span>Outstanding purchase balance</span><strong>{balance?money(balance.outstanding):'Payment records need review'}</strong></div><span className="demo-badge">Simulated</span></section>
-      <div id="purchase-payments"><PurchaseCollections key={state.workspace.context.epoch+':'+p.id} state={state} store={store} bookingId={p.id}/></div>
-      <Milestones purchase={p} />
-      <section className="purchase-schedule"><h2>Bank & Loans</h2><p>Review fictional referrals separately from your payments, documents and registration.</p><SourceBankLinks state={state} store={store} origin={{kind:'booking',id:p.id}}/></section>
-      <div id="purchase-documents"><PurchaseDocuments key={'documents:'+state.profileId+':'+p.id} state={state} store={store} bookingId={p.id} onGuard={documentGuard}/></div>
-      <PurchaseSupport key={state.generation+':'+state.workspace.context.epoch+':support:'+p.id} state={state} store={store} bookingId={p.id} ventureId={p.ventureId} onGuard={supportGuard}/>
-      <PurchaseRegistration key={state.generation+':'+state.workspace.context.epoch+':registration:'+p.id} state={state} store={store} bookingId={p.id} onGuard={registrationGuard}/>
-      <div className="purchase-bottom"><section className="activity-card"><div className="card-title"><h2>Saved activity</h2><span>{dateText(p.createdAt)}</span></div>
+</div>      <div id="purchase-payments" hidden={section!==1}><PurchaseCollections key={state.workspace.context.epoch+':'+p.id} state={state} store={store} bookingId={p.id}/></div>
+      {section===0&&<Milestones purchase={p} />}
+      <section hidden={section!==5} className="purchase-schedule"><h2>Bank & Loans</h2><p>Review fictional referrals separately from your payments, documents and registration.</p><SourceBankLinks state={state} store={store} origin={{kind:'booking',id:p.id}}/></section>
+      <div id="purchase-documents" hidden={section!==2}><PurchaseDocuments key={'documents:'+state.profileId+':'+p.id} state={state} store={store} bookingId={p.id} onGuard={documentGuard}/></div>
+      <div hidden={section!==3}><PurchaseSupport key={state.generation+':'+state.workspace.context.epoch+':support:'+p.id} state={state} store={store} bookingId={p.id} ventureId={p.ventureId} onGuard={supportGuard}/></div>
+      <div hidden={section!==4}><PurchaseRegistration key={state.generation+':'+state.workspace.context.epoch+':registration:'+p.id} state={state} store={store} bookingId={p.id} onGuard={registrationGuard}/></div>
+      <div hidden={section!==6}><div className="purchase-bottom"><section className="activity-card"><div className="card-title"><h2>Saved activity</h2><span>{dateText(p.createdAt)}</span></div>
         <ol className="timeline">{p.events.map(event =>
           <li key={event.id}><time dateTime={event.occurredAt}>{timeText(event.occurredAt)}</time><span>{activityLabel(event, p)}</span></li>)}</ol><small>Saved event times shown in India Standard Time.</small>
       </section><section className="next-step"><span className="eyebrow">WHAT HAPPENS NEXT</span><h2>Your journey continues</h2>
         <div className="notice warning"><Icon name="info" /><p>{p.funding === 'bank' ? 'Your original assistance interest remains separate from an authorised bank referral. See Bank & Loans for each current demo route.' : 'At booking, you selected self-funding. Later referrals are shown separately in Bank & Loans.'} The remaining balance and separate registration/handover tracking are shown above.</p></div>
         <div className="next-actions"><button className="button primary" onClick={() => navigate(p.id)}><Icon name="receipt" />View/Print Demo Receipt</button><button className="button secondary" onClick={() => navigate('explore')}>Back to Explore Plots</button></div>
         <p className="fineprint"><Icon name="checkCircle" />Saved demo purchase · {BRAND.exclusions}</p>
-      </section></div>
+      </section></div></div>
     </>}
   </main>;
 }

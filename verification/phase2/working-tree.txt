@@ -1,0 +1,64 @@
+ M README.md
+ M Start-Radiant-Terra.cmd
+ M index.html
+ M package-lock.json
+ M package.json
+ M server/http.ts
+ M server/migrate.ts
+ M server/permissions.ts
+ M server/service.ts
+ M server/tests/database.test.ts
+ M src/components/Account.tsx
+ M src/components/BrandLockup.tsx
+ M src/components/Campaigns.tsx
+ M src/components/DocumentSummary.tsx
+ M src/components/Header.tsx
+ M src/components/PlotBrowser.tsx
+ M src/components/PlotSourceDetails.tsx
+ M src/components/QuotationView.tsx
+ M src/components/Receipt.tsx
+ M src/components/RegistrationSummary.tsx
+ M src/components/RiverOaksMap.tsx
+ M src/components/SalesWorkspace.tsx
+ M src/components/Workspace.tsx
+ M src/components/shared.tsx
+ M src/config/brand.ts
+ M src/domain/measurements.ts
+ M src/hooks/useRoute.ts
+ M src/main.tsx
+ M src/portal/Portal.tsx
+ M src/portal/api.ts
+ M tests/handover-summaries.test.ts
+ M tests/river-source.test.ts
+ M vite.config.ts
+?? public/assets/land-power/
+?? scripts/install-startup.ps1
+?? scripts/local-login-origin.ts
+?? scripts/public-source.ts
+?? scripts/start-local.ps1
+?? server/gallery.ts
+?? server/journey.ts
+?? server/phase2.sql
+?? server/review-phase2.ts
+?? server/seed-gallery.ts
+?? src/DemoExperience.tsx
+?? src/Website.tsx
+?? src/components/MarketingPhoto.tsx
+?? src/components/PublicHomepage.tsx
+?? src/components/PublicSections.tsx
+?? src/components/VentureGallery.tsx
+?? src/components/VenturePage.tsx
+?? src/domain/gallery.ts
+?? src/domain/publicMarketing.ts
+?? src/phase2.css
+?? src/portal/CustomerJourney.tsx
+?? src/portal/GalleryManager.tsx
+?? src/public-homepage.css
+?? tests/local-login-origin.test.ts
+?? tests/phase2-display.test.ts
+?? tests/public-marketing.test.ts
+?? verification/land-power/
+?? verification/phase2/
+?? verification/startup-repair-check.txt
+?? verification/startup-repair.md
+?? verification/windows-autostart.md

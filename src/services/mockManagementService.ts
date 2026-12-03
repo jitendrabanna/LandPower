@@ -52,7 +52,7 @@ export class ManagementSession {
       return await runMockRequest(this.store,{...options,signal:this.controller.signal},()=>{
         this.current(view);let result:ManagementSnapshot|null=null;let simulated=false;
         const at=(options?.now??(()=>new Date().toISOString()))();
-        if(explicit){
+        if(explicit&&!this.store.remote){
           this.store.update(latest=>{
             this.assertContext(latest);this.current(view);if(this.accepted&&query)validateManagementQuery(this.accepted,query);
             const config=readManagement(latest.management);simulated=config.nextRefresh==='failure';

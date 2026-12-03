@@ -1,8 +1,16 @@
 # Radiant Terra — D13 + database booking extension
 
+## Land Power public homepage — 2 December 2026
+
+The root URL now presents the approved Land Power homepage. Current visible identity: **Land Power**, **Real Estate & Constructions**, headline **Real Estate Handled the Way It Always Should Be**, credit **Developed by INOFICIA TECH PVT LTD**. Client legal identity: **LAND POWER LLP**. Internal project `M_Inoficia_RL`, package `radiant-terra-demo` and storage key `radiant-terra-demo:v1` are unchanged. Historical descriptions below refer to the previous demonstration releases.
+
+Public browsing uses reviewed development overviews and category information, not synthetic inventory. Site-visit actions open a contact dialog; no public enquiry submission API is configured. Customer and employee links use `/portal?entry=customer` and `/portal?entry=employee`, sharing the existing server authentication and role enforcement. The simulation remains at `/#explore`, with all its existing deep links.
+
+Run `npm run dev` from this directory and open http://127.0.0.1:5183/. The existing Windows launcher additionally starts the database and API for login. No migration is needed for this homepage update. See [implementation and validation report](verification/land-power/IMPLEMENTATION.md).
+
 **Open in VS Code:** `D:\Radiant Terra\Radiant Terra.code-workspace`, or use File → Open Folder → `D:\Radiant Terra\radiant-terra-demo`. Application source is in `src/`; the Node/PostgreSQL backend is in `server/`. This TypeScript project uses `package.json`, not a Visual Studio `.sln`. Generated `node_modules/` and `dist/` are not source code. Previous release archives/checksums have been organised into `D:\Radiant Terra\releases`; older handoff paths refer to the same unchanged filenames there. See `D:\Radiant Terra\START-HERE.md`.
 
-**Windows dependency reinstall:** stop this project's Vite/API/watch tasks before `npm ci`; a running Vite process can lock Rolldown's native `.node` file and cause `EPERM`. Use `npm run dev` for ordinary startup—there is no need to reinstall each time. The 25 November reinstall repair passed dependency verification, lint, all 615 application tests, TypeScript and build; see `verification/dependency-repair-check.txt`.
+**Windows startup:** this PC now starts the website automatically when Jitendra signs in to Windows, using the current-user **Land Power Local Website** Startup shortcut. The launcher starts public browsing first, starts Docker Desktop if needed, waits for the database, and starts the login API. It reuses healthy services. For a manual retry, run `Start-Radiant-Terra.cmd`. See [automatic-start verification](verification/windows-autostart.md). There is no need to reinstall each time. Before `npm ci`, stop this project's Vite/API/watch processes; a running Vite process can lock Rolldown's native `.node` file and cause `EPERM`. The 25 November reinstall repair is recorded in `verification/dependency-repair-check.txt`; the 30 November startup repair passed lint, all 617 application tests, TypeScript and build in `verification/startup-repair-check.txt`.
 
 **D13-R02 · 25 November 2026 IST.** Administration adds existing demo staff access and three shared contact-display fields. See [handoff](HANDOFF.md), [46-check acceptance report](ACCEPTANCE-D13.md), [walkthrough](WALKTHROUGH-D13.md), [browser evidence](verification/d13-browser.md) and [baseline](D13-BASELINE.md). Stop after D13 for review and explicit approval before another increment. This is not a declaration that every planned capability is complete. Prior handoff: [HANDOFF-D12.md](HANDOFF-D12.md).
 
@@ -14,6 +22,8 @@ Client: **Radiant**. Developer: **Inoficia**. Internal project: **M_Inoficia_RL*
 
 The user-authorised **DB-R01** extension adds PostgreSQL customer accounts, new/existing customer booking, mandatory Aadhaar, optional PAN, dynamic projects/plots and transactional reservations at **http://127.0.0.1:5183/portal**. Both customers and staff sign in. See [database handoff and exact setup](SERVER-BOOKING-HANDOFF.md). Existing D01–D13 screens remain the separate simulated demo; this is not a completed server migration of all departments or a production-readiness declaration. Real identity data belongs only in the authenticated server path after launch controls are approved.
 
+There are no default server passwords. Customers use **New customer** to register their own account, or **Activate account** with the code issued for a staff-created record. Aarav/Meera are separate demo profiles. Local login navigation from `localhost:5183/portal` redirects to the configured `127.0.0.1` origin; API origin checks remain enforced, and the demo homepage's browser storage is not moved.
+
 ## Run the existing demo locally
 
 ```powershell
@@ -22,7 +32,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://127.0.0.1:5183/**. Existing dependencies are installed; `npm ci` is for a clean checkout/extraction. Node **24.12+** is required (verified with 24.18.0; npm 11.16.0). `Start-Radiant-Terra.cmd` runs the same dev command. The existing demo needs no backend. The new `/portal` path requires PostgreSQL, the API and server sign-in described in the database handoff. For the production build: `npm run build`, then `npm run preview -- --host 127.0.0.1 --port 5184`. Verification: `npm run check`; focused D13: `node --test tests/administration*.test.ts`.
+Open **http://127.0.0.1:5183/**. Existing dependencies are installed; `npm ci` is for a clean checkout/extraction. Node **24.12+** is required (verified with 24.18.0; npm 11.16.0). The commands above start only the demo frontend in that terminal. For the already-configured database installation, prefer `Start-Radiant-Terra.cmd`: it runs `scripts/start-local.ps1`, starts the existing PostgreSQL container and both Node processes in the background, and writes service logs to `verification/local-*.log`. It never automatically installs, migrates, seeds or resets; first setup is in the database handoff. Headless startup: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/start-local.ps1 -NoBrowser`. For the production build: `npm run build`, then `npm run preview -- --host 127.0.0.1 --port 5184`. Verification: `npm run check`; focused D13: `node --test tests/administration*.test.ts`.
 
 ## Layout-plan visual update (D13-R02)
 
@@ -416,3 +426,17 @@ General staff history is bounded to 50 grouped entries. Business messages, notes
 This is one browser's localStorage, not real authentication, cross-device coordination, production-safe multi-tab locking or a backend. Browser Web Locks are best effort. No real payments, identity, bank, government, messaging, calendar or advertising calls occur. No email/SMS/WhatsApp/social messages are sent. Source River Oaks inventory is a dated client-supplied snapshot, not a live inventory feed; graphical boundaries/facing remain approximate. Protected accepted purchase figures never follow later catalogue/offer changes.
 
 See [WALKTHROUGH-D08.md](WALKTHROUGH-D08.md), [ACCEPTANCE-D08.md](ACCEPTANCE-D08.md), [TECHNICAL-D08.md](TECHNICAL-D08.md) and [verification/d08-check.txt](verification/d08-check.txt). **311 tests**, lint, TypeScript and build passed. D08 browser evidence is recorded in [verification/d08-browser-check.md](verification/d08-browser-check.md). The inherited bundle-size advisory remains (about 703 kB minified JS). Actual printer/PDF output, a separately configured foreign-timezone browser and exhaustive assistive-technology checks were not rerun. That D08 checkpoint included no legal validation, bank-endorsed requirements, live integration, deployment or D09 work; current D09 progress is documented separately above. HDFC/IDBI are named demo routes only.
+
+## Land Power Phase 2 — local review
+
+River Oaks is available at `http://localhost:5183/#projects/river-oaks-phase-ii`, with the persistent gallery immediately below its mapped layout. Customer sign-in/booking uses `/portal?entry=customer`; assigned marketing staff use `/portal?entry=employee`.
+
+Run `npm run db:migrate`, then `npm run gallery:seed -- "D:\Radiant Terra\Land_Power_Phase2_reference\land-power-phase2-reference"` when initializing this existing local database. The generated marketing password is in ignored `server-data/local-marketing-login.txt`; routine seed reruns retain edits, archives and credentials. Do not regenerate existing environment configuration.
+
+Use `Start-Radiant-Terra.cmd` for normal local startup. The installed Windows Startup shortcut runs the same launcher after sign-in. It starts Vite, Docker/PostgreSQL and the API; records and gallery bytes persist in the existing database volume.
+
+Phase 2 validation: 624 application tests and 24 database/API tests passed, plus lint, TypeScript, production build and a zero-vulnerability dependency audit. Browser file selection for a new upload could not be verified because the automation picker failed; employee HTTP upload/publish and fresh anonymous access after service restart passed.
+
+Important boundary: new authenticated River Oaks customer transactions use server-owned simulated state. The existing browser-local department workspaces and historical browser records remain separate. A server-authorized department adapter is still needed for staff review/reply/registration actions on those new server records. No live payment, bank, notification or identity-verification connection was introduced.
+
+See [the Phase 2 implementation report](verification/phase2/IMPLEMENTATION.md) for changed files, routes, storage/seed/access checks, screenshots and precise remaining dependencies. No deployment, commit or push was performed.

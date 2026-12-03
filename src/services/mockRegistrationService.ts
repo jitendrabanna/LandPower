@@ -84,12 +84,14 @@ const uncertain = (): RegistrationResult<never> => ({ ok: false, code: 'uncertai
 
 export function dismissRegistrationRecovery(store: DemoStore, request: RegistrationRequest, cancelUncommitted = false): RegistrationResult<null> {
   try {
+    if(store.remote)return registrationTerminal(store.getSnapshot().data,request)||store.remote.confirmed(request)?{ok:true,value:null}:uncertain();
     let error: RegistrationResult<never> | null = null;
     store.update(s => { try { return clearRegistrationRecovery(s, request, cancelUncommitted); } catch (e) { error = registrationError(e); return s; } });
     return error ?? { ok: true, value: null };
   } catch { return uncertain(); }
 }
 export async function registrationMutation(store: DemoStore, request: RegistrationRequest, options: MockOptions): Promise<RegistrationResult<RegistrationOutcome>> {
+  if(store.remote)return store.remote.call('registration',request,options.signal);
   // Capture immutable business input now; the signal is this invocation's active case/view token.
   const captured = structuredClone(request), start = store.getSnapshot().data;
   if (options.signal.aborted) return { ok: false, code: 'cancelled', message: 'The active view closed.' };

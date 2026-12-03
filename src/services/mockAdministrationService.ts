@@ -25,9 +25,10 @@ export const loadAdminSettings=(store:DemoStore,o:AdminOptions)=>read(store,o,re
 export const loadAdminHistory=(store:DemoStore,id:string|undefined,o:AdminOptions)=>read(store,o,s=>readAdminHistory(s,id));
 export const loadAdminOutcome=(store:DemoStore,intent:AdministrationIntent,o:AdminOptions)=>read(store,o,s=>administrationTerminal(s,intent));
 export const loadAdminRecovery=(store:DemoStore,o:AdminOptions)=>read(store,o,s=>adminState(s).recovery.filter(i=>i.actorId===currentStaff(s)!.id&&i.generation===s.generation&&(i.action==='settings'?'settings':'staff:'+i.targetId)===o.session.scope).map(intent=>({intent:structuredClone(intent),result:administrationTerminal(s,intent)})));
-export function releaseAdminRecovery(store:DemoStore,i:AdministrationIntent,session:AdministrationSession){session.assert(store);store.update(s=>{session.assert(store,s);administrationTerminal(s,i);const d=adminState(s);return {...s,administration:{...d,recovery:d.recovery.filter(h=>h.operationId!==i.operationId)}};},{requireExisting:true});}
+export function releaseAdminRecovery(store:DemoStore,i:AdministrationIntent,session:AdministrationSession){session.assert(store);if(store.remote){if(!administrationTerminal(store.getSnapshot().data,i)&&!store.remote.confirmed(i))throw Error('Check or resume the original action before closing it.');return;}store.update(s=>{session.assert(store,s);administrationTerminal(s,i);const d=adminState(s);return {...s,administration:{...d,recovery:d.recovery.filter(h=>h.operationId!==i.operationId)}};},{requireExisting:true});}
 const flights=new WeakMap<DemoStore,Map<string,Promise<AdministrationResult<AdministrationOutcome>>>>();
 export function saveAdministration(store:DemoStore,input:AdministrationIntent,o:AdminOptions):Promise<AdministrationResult<AdministrationOutcome>> {
+  if(store.remote)return store.remote.call('administration',input,o.signal);
   let map=flights.get(store);if(!map){map=new Map();flights.set(store,map);}const key=o.session.id+':'+adminFingerprint(input);const existing=map.get(key);if(existing)return existing;
   const work=(async()=>{try{
     check(input&&Object.keys(input).every(k=>['operationId','generation','actorId','action','targetId','expectedRevision','values'].includes(k)),'validation','Unsupported Administration request fields.');const intent=adminIntent(input);o.session.request(store,intent);

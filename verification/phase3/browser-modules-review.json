@@ -1,0 +1,123 @@
+[
+  {
+    "module": "Marketing",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2253 heading Campaigns, Value: 1",
+      "\t\t\t\t2257 text Land Power Administrator · Review",
+      "\t\t\t\t\t2261 heading Your campaigns, Value: 2"
+    ]
+  },
+  {
+    "module": "Website content",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2249 heading Website Content, Value: 1",
+      "\t\t\t\t\t2267 heading Current public content, Value: 2",
+      "\t\t\t\t\t\t2271 heading Saved preview, Value: 2"
+    ]
+  },
+  {
+    "module": "Finance",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2253 heading Payment Plans, Value: 1",
+      "\t\t\t\t\t2276 heading Venture defaults, Value: 2"
+    ]
+  },
+  {
+    "module": "Collections",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2253 heading Collections, Value: 1",
+      "\t\t\t\t\t2278 heading No matching confirmed purchases, Value: 2"
+    ]
+  },
+  {
+    "module": "Bank & Loans",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2254 heading Bank & Loans, Value: 1",
+      "\t\t\t\t\t2282 heading No matching referrals, Value: 2"
+    ]
+  },
+  {
+    "module": "Documentation",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2249 heading Documents, Value: 1",
+      "\t\t\t\t\t2276 heading No matching document cases, Value: 2"
+    ]
+  },
+  {
+    "module": "Registration & handover",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2249 heading Registration & Handover, Value: 1",
+      "\t\t\t\t\t\t\t2276 Data unavailable - needs review",
+      "\t\t\t\t\t2279 heading No matching confirmed purchases, Value: 2"
+    ]
+  },
+  {
+    "module": "Customer Support",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2249 heading Customer Support, Value: 1",
+      "\t\t\t\t\t2259 heading Requests, Value: 3"
+    ]
+  },
+  {
+    "module": "Management",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2249 heading Management, Value: 1",
+      "\t\t\t\t\t2291 text Accepted sale value ₹0.00 No purchases Currently due ₹0.00 No purchases Overdue ₹0.00 No purchases Due today ₹0.00 No purchases Whole-sale balance includes future instalments. Unscheduled timing is unavailable. Same complete-financial cohort: accepted  ₹0.00  = collected  ₹0.00  + outstanding  ₹0.00  ( 0  purchases). Wider accepted-value coverage is shown separately above.",
+      "\t\t\t\t\t2293 heading Recorded inventory statuses, Value: 2",
+      "\t\t\t\t\t2326 heading Sales enquiries, Value: 2",
+      "\t\t\t\t\t2339 heading Purchase progress · overlapping, Value: 2",
+      "\t\t\t\t2366 heading Linked bank referrals, Value: 2",
+      "\t\t\t\t\t2369 heading Support, Value: 2",
+      "\t\t\t\t\t2389 heading Report · All ventures, Value: 2"
+    ]
+  },
+  {
+    "module": "Administration",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t2249 heading Administration, Value: 1",
+      "\t\t\t\t\t2255 text Land Power Administrator · Review  · Administration",
+      "\t\t\t\t\t2261 heading Team Access, Value: 2",
+      "\t\t\t\t\t\t\t\t2374 text Land Power Administrator · Review",
+      "\t\t\t\t\t\t\t\t2381 button Edit Land Power Administrator · Review",
+      "\t\t\t\t\t\t\t\t\t2383 text Land Power Administrator · Review"
+    ]
+  },
+  {
+    "module": "Marketing gallery",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t2247 heading Venture gallery, Value: 1",
+      "\t\t\t\t2250 text Land Power Administrator · Review  · Assigned media access"
+    ]
+  },
+  {
+    "module": "Customers & reservations",
+    "evidence": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t2246 heading Customer & booking workspace, Value: 1",
+      "\t\t\t2248 text Land Power Administrator · Review  ·  Project administration"
+    ]
+  }
+]

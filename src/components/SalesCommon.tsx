@@ -25,7 +25,7 @@ export function useSalesAction(store:DemoStore) {
       const current=store.getSnapshot().data;
       if(controller.signal.aborted||current.generation!==state.generation||current.workspace.context.epoch!==state.workspace.context.epoch||current.profileId!==state.profileId)return null;
       if(!result.ok){setError(result.message);return null;}
-      attempt.current=null;setSuccess(result.value.duplicate?'Existing open enquiry found. Your message is retained below.':result.value.unchanged?'No change was needed.':'Saved in this demo.');return result.value;
+      attempt.current=null;setSuccess(result.value.duplicate?'Existing open enquiry found. Your message is retained below.':result.value.unchanged?'No change was needed.':store.remote?'Saved to the server.':'Saved in this demo.');return result.value;
     } finally {pending.current=null;setBusy(false);}
   }
   return {run,busy,error,success,setError,setSuccess};
@@ -47,11 +47,11 @@ export function useDirtyGuard(dirty:boolean,onGuard?:NavigationGuard) {
   return {guard,prompt};
 }
 export function SalesFeedback({busy,error,success}:{busy:boolean;error:string;success:string}) {
-  return <>{busy&&<p role="status"><span className="spinner"/>Saving demo action…</p>}{error&&<div className="notice error" role="alert">{error}</div>}{success&&<div className="notice success" role="status">{success}</div>}</>;
+  return <>{busy&&<p role="status"><span className="spinner"/>Saving…</p>}{error&&<div className="notice error" role="alert">{error}</div>}{success&&<div className="notice success" role="status">{success}</div>}</>;
 }
-export function SalesModal({title,onClose,children}:{title:string;onClose:()=>void;children:React.ReactNode}) {
+export function SalesModal({title,onClose,children,context='DEMO / SIMULATED',kind='detail',footer,status}:{title:string;onClose:()=>void;children:React.ReactNode;context?:string;kind?:'detail'|'capture';footer?:React.ReactNode;status?:React.ReactNode}) {
   const titleId=useId();
-  return <Modal type="sales" onClose={onClose} labelId={titleId}><div className="modal-header"><div><span className="eyebrow">DEMO / SIMULATED</span><h2 id={titleId}>{title}</h2></div><button className="icon-button" aria-label="Close panel" onClick={onClose}><Icon name="close"/></button></div><div className="modal-body">{children}</div></Modal>;
+  return <Modal type="sales" onClose={onClose} labelId={titleId}><div className={'sales-dialog-layout '+kind}><div className="modal-header"><div><span className="eyebrow">{context}</span><h2 id={titleId}>{title}</h2>{status}</div><button className="icon-button" aria-label="Close panel" onClick={onClose}><Icon name="close"/></button></div><div className="modal-body">{children}</div>{footer&&<footer className="modal-footer">{footer}</footer>}</div></Modal>;
 }
 export function AccountTabs({enquiries=false}:{enquiries?:boolean}) {
   return <nav className="account-tabs" aria-label="My Account sections"><a href="#account" aria-current={!enquiries?'page':undefined}>My Purchase</a><a href="#enquiries" aria-current={enquiries?'page':undefined}>My Enquiries</a></nav>;

@@ -12,7 +12,7 @@ export async function api<T>(path:string,body?:unknown,csrf?:string):Promise<T>{
   return result as T;
 }
 export interface ServerCustomer {id:string;name:string;email:string;mobile:string;aadhaarLast4:string;panLast4:string|null}
-export interface Session {id:string;name:string;role:'admin'|'sales'|'customer';csrf:string;customer:ServerCustomer|null}
+export interface Session {id:string;name:string;role:'admin'|'sales'|'customer'|'marketing';csrf:string;customer:ServerCustomer|null}
 export interface Project {id:string;name:string;location:string;description:string;revision:number}
 export interface ServerPlot {id:string;projectId:string;number:string;area:string;pricePaise:string;status:string;revision:number}
 export interface Catalogue {projects:Project[];plots:ServerPlot[]}

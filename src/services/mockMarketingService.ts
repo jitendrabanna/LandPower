@@ -18,6 +18,7 @@ export async function readMarketingData(store:DemoStore,options:MockOptions):Pro
   },{generation:start.generation,profileId:start.profileId,contextEpoch:start.workspace.context.epoch});}catch{return {ok:false,code:'cancelled',message:'Loading was cancelled. Reopen Campaigns.'};}
 }
 export async function saveMarketing(store:DemoStore,request:MarketingRequest,options:MockOptions):Promise<MarketingResult<Campaign>> {
+  if(store.remote)return store.remote.call('marketing',request,options.signal);
   const submitted=structuredClone(request),start=store.getSnapshot().data;
   if(!hasStaffMode(start,'marketing'))return {ok:false,code:'permission',message:'Marketing Team mode is required. Nothing was saved.'};
   try {return await runMockRequest(store,options,async signal=>{

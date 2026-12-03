@@ -1,0 +1,125 @@
+[
+  {
+    "file": "plots-480.webp",
+    "size": [
+      480,
+      360
+    ],
+    "bytes": 51356
+  },
+  {
+    "file": "plots-800.webp",
+    "size": [
+      800,
+      600
+    ],
+    "bytes": 127504
+  },
+  {
+    "file": "plots-1400.webp",
+    "size": [
+      1400,
+      1050
+    ],
+    "bytes": 335576
+  },
+  {
+    "file": "villa-480.webp",
+    "size": [
+      480,
+      268
+    ],
+    "bytes": 30038
+  },
+  {
+    "file": "villa-800.webp",
+    "size": [
+      800,
+      447
+    ],
+    "bytes": 68422
+  },
+  {
+    "file": "villa-1400.webp",
+    "size": [
+      1400,
+      781
+    ],
+    "bytes": 163774
+  },
+  {
+    "file": "upcoming-480.webp",
+    "size": [
+      480,
+      360
+    ],
+    "bytes": 39748
+  },
+  {
+    "file": "upcoming-800.webp",
+    "size": [
+      800,
+      600
+    ],
+    "bytes": 93932
+  },
+  {
+    "file": "upcoming-1400.webp",
+    "size": [
+      1400,
+      1050
+    ],
+    "bytes": 238538
+  },
+  {
+    "file": "completed-480.webp",
+    "size": [
+      480,
+      360
+    ],
+    "bytes": 58966
+  },
+  {
+    "file": "completed-800.webp",
+    "size": [
+      800,
+      600
+    ],
+    "bytes": 135942
+  },
+  {
+    "file": "completed-1400.webp",
+    "size": [
+      1400,
+      1050
+    ],
+    "bytes": 342202
+  },
+  {
+    "file": "director.webp",
+    "size": [
+      600,
+      400
+    ],
+    "bytes": 16886
+  },
+  {
+    "file": "customer.webp",
+    "size": [
+      180,
+      169
+    ],
+    "bytes": 3330
+  },
+  {
+    "file": "logo-original.webp",
+    "bytes": 68442,
+    "sha256": "ffaa9facf5c7aec4ca3311f026df769aea527fa37d2e7cdf0cee2b3881a53dae",
+    "alpha_bounds": [
+      414,
+      447,
+      1634,
+      1552
+    ]
+  }
+]

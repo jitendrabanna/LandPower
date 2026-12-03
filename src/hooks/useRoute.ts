@@ -33,7 +33,7 @@ export function useRoute(canNavigate:(proceed?:()=>void)=>boolean=()=>true): Rou
     try { return { view: 'receipt', receiptId: decodeURIComponent(hash.slice(9)) }; }
     catch { return { view: 'receipt', receiptId: '' }; }
   }
-  return hash === '#account' ? { view: 'account' } : { view: 'explore', availableOnly: hash === '#explore/available' };
+  return (hash === '#account'||hash.startsWith('#account/')) ? { view: 'account' } : { view: 'explore', availableOnly: hash === '#explore/available' };
 }
 export function navigate(view: string): void {
   window.location.hash = ['campaigns','workspace','explore','explore/available','account','sales','enquiries','finance','documents','collections','registration','support','management','website-content','administration'].includes(view)||view.startsWith('bank-loans')||view.startsWith('quotation/')||view.startsWith('handover-summary/')||view.startsWith('document-summary/')||view.startsWith('instalment-receipt/') ? view : `receipt/${encodeURIComponent(view)}`;

@@ -1,0 +1,141 @@
+[
+  {
+    "module": "Inventory",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t48 heading Workspace, Value: 1",
+      "\t\t\t\t52 text Land Power Administrator",
+      "\t\t\t\t\t61 heading River Oaks Phase-II, Value: 2",
+      "\t\t\t\t\t80 heading Plot inventory, Value: 2"
+    ]
+  },
+  {
+    "module": "Marketing",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t51 heading Campaigns, Value: 1",
+      "\t\t\t\t55 text Land Power Administrator",
+      "\t\t\t\t\t59 heading Your campaigns, Value: 2"
+    ]
+  },
+  {
+    "module": "Website content",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Website Content, Value: 1",
+      "\t\t\t\t\t65 heading Current public content, Value: 2",
+      "\t\t\t\t\t\t69 heading Saved preview, Value: 2"
+    ]
+  },
+  {
+    "module": "Sales enquiries",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Enquiries, Value: 1",
+      "\t\t\t\t\t66 heading Start a customer conversation, Value: 2"
+    ]
+  },
+  {
+    "module": "Finance",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t51 heading Payment Plans, Value: 1",
+      "\t\t\t\t\t74 heading Venture defaults, Value: 2"
+    ]
+  },
+  {
+    "module": "Collections",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t51 heading Collections, Value: 1",
+      "\t\t\t\t\t76 heading No matching confirmed purchases, Value: 2"
+    ]
+  },
+  {
+    "module": "Bank & Loans",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t52 heading Bank & Loans, Value: 1",
+      "\t\t\t\t\t80 heading No matching referrals, Value: 2"
+    ]
+  },
+  {
+    "module": "Documentation",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Documents, Value: 1",
+      "\t\t\t\t\t74 heading No matching document cases, Value: 2"
+    ]
+  },
+  {
+    "module": "Registration & handover",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Registration & Handover, Value: 1",
+      "\t\t\t\t\t77 heading No matching confirmed purchases, Value: 2"
+    ]
+  },
+  {
+    "module": "Customer Support",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Customer Support, Value: 1",
+      "\t\t\t\t\t57 heading Requests, Value: 3"
+    ]
+  },
+  {
+    "module": "Management",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Management, Value: 1",
+      "\t\t\t\t\t91 heading Recorded inventory statuses, Value: 2",
+      "\t\t\t\t123 heading Sales enquiries, Value: 2",
+      "\t\t\t\t\t126 heading Purchase progress · overlapping, Value: 2",
+      "\t\t\t\t153 heading Linked bank referrals, Value: 2",
+      "\t\t\t\t\t156 heading Support, Value: 2",
+      "\t\t\t\t\t176 heading Report · All ventures, Value: 2"
+    ]
+  },
+  {
+    "module": "Administration",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Administration, Value: 1",
+      "\t\t\t\t\t53 text Land Power Administrator  · Administration",
+      "\t\t\t\t\t59 heading Team Access, Value: 2",
+      "\t\t\t\t\t\t\t\t172 text Land Power Administrator"
+    ]
+  },
+  {
+    "module": "Marketing gallery",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t45 heading Venture gallery, Value: 1",
+      "\t\t\t\t48 text Land Power Administrator  · Assigned media access"
+    ]
+  },
+  {
+    "module": "Customers & reservations",
+    "evidence": [
+      "\t\t\t27 container Administrator modules",
+      "\t\t\t42 text Land Power Administrator Administrator · authenticated account",
+      "\t\t\t\t47 heading Administration, Value: 1",
+      "\t\t\t\t\t53 text Land Power Administrator  · Administration",
+      "\t\t\t\t\t59 heading Team Access, Value: 2",
+      "\t\t\t\t\t\t\t\t172 text Land Power Administrator"
+    ]
+  }
+]

@@ -1,0 +1,29 @@
+
+> radiant-terra-demo@1.0.0 test:server
+> node --env-file=.env.server --test server/tests/*.test.ts
+
+✔ password hashes are salted; full identity encryption is randomized and bound to its customer/field (1126.2262ms)
+✔ mandatory Aadhaar and optional PAN validate server-side, with exact positive INR (0.6582ms)
+✔ customer signup, login and session return only owned masked identity; raw Aadhaar is absent from stored outcomes/audit (311.876ms)
+✔ staff creates more than two customers; duplicate Aadhaar/email cannot claim an existing account (469.0956ms)
+✔ activation code is encrypted, expires/consumes once, and creates only the selected customer account (313.4142ms)
+✔ staff can reserve for an existing customer and preserves accepted price/context without payment evidence (39.402ms)
+✔ customer cannot reserve for another owner or list their reservations; role/price injection is rejected (390.766ms)
+✔ two concurrent customers cannot reserve the same plot (399.5754ms)
+✔ same operation double-click produces one reservation; terminal replay ignores changed lifecycle but never overwrites (213.2913ms)
+✔ stale revisions and status/allocation conflicts block new reservations (38.9505ms)
+✔ a database save failure rolls back plot, reservation, audit and operation together (49.0462ms)
+✔ lost-response recovery returns committed result; uncommitted recovery tombstone stops a delayed original (22.7573ms)
+✔ deactivate/reactivate and role changes invalidate old sessions and outcome access (532.4524ms)
+✔ HTTP boundary rejects CSRF, cross-origin, anonymous access and request oversize; cookie is HttpOnly (226.0816ms)
+✔ public catalogue DTO contains no customer, credentials, identity or operation data; repeat reads are side effect free (8.6837ms)
+✔ server rate limiting persists across requests (7.7642ms)
+✔ runtime database role is not a superuser and cannot edit/delete immutable audit or outcomes (5.5089ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4865.1982

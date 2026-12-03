@@ -9,6 +9,7 @@ import { runMockRequest } from './mockRuntime.ts';
 import type { MockOptions } from './mockRuntime.ts';
 
 export async function documentMutation(store:DemoStore,request:DocumentRequest,options:MockOptions):Promise<DocumentResult<DocumentOutcome>> {
+  if(store.remote)return store.remote.call('documents',request,options.signal);
   const start=store.getSnapshot().data,r=structuredClone(request);
   try {return await runMockRequest(store,options,async signal=>{
     const commit=():DocumentResult<DocumentOutcome>=>{if(signal.aborted)return {ok:false,code:'cancelled',message:'The demo context changed.'};let result:DocumentResult<DocumentOutcome>={ok:false,code:'storage',message:'Nothing was saved.'};store.update(current=>{const out=applyDocument(current,r,options.now?.());result=out.result;return out.state;});return result;};

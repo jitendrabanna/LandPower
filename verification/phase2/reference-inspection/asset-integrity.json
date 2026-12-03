@@ -1,0 +1,244 @@
+[
+  {
+    "path": "assets/brand/land-power-logo-original.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 68442,
+      "sha256": "ffaa9facf5c7aec4ca3311f026df769aea527fa37d2e7cdf0cee2b3881a53dae",
+      "width": 2048,
+      "height": 2048,
+      "mode": "RGBA"
+    }
+  },
+  {
+    "path": "references/phase1-approved-homepage.png",
+    "matches": true,
+    "actual": {
+      "bytes": 2959300,
+      "sha256": "d11e63022b6a87ea9ea3f3e3ce947a0275654edb0083f9fa3771358dc8d7d265",
+      "width": 1162,
+      "height": 1353,
+      "mode": "RGBA"
+    }
+  },
+  {
+    "path": "assets/river-oaks/01-entrance-gate.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 21398,
+      "sha256": "e84f12d644b5763f111d574797d5aad0265262de05f07e7cdf966dfa8a4879bc",
+      "width": 927,
+      "height": 520,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/02-road-inside-entrance.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 29066,
+      "sha256": "90488e043a0a596e9d231a2f668bf6cac9116aee8e9b894e1030f2116a03bdd4",
+      "width": 926,
+      "height": 518,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/03-elevated-entrance-and-site.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 47720,
+      "sha256": "960e0378e89e7d44585a9f125dcf72912261b4478fdc99b45f466298d81dd419",
+      "width": 1606,
+      "height": 896,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/04-entrance-and-surroundings.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 36552,
+      "sha256": "c78bfff45cf326d4e7e64755330766e6a9f0ab85cdc2fc6da4624cb491d8289e",
+      "width": 1608,
+      "height": 917,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/05-avenue-toward-entrance.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 46702,
+      "sha256": "264caa3ea7a7ea64fa7208a52106e3902390328dbcc13282272d4f6d96719614",
+      "width": 1130,
+      "height": 630,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/06-internal-road-and-planting.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 45142,
+      "sha256": "05e8517e923a2fa26780b1313c8101aa16607fac4888c6e75563c6378cc1b9e3",
+      "width": 1130,
+      "height": 635,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/07-wide-site-view.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 72266,
+      "sha256": "752f1f26eca57d5b6733db51f37fc527fe16ee8be7f5cc8eea02e3bd30d7606c",
+      "width": 1131,
+      "height": 635,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/08-alternate-site-view.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 65298,
+      "sha256": "3fd63f3dbbbad8bc9cddd0fba20af3422c5e9a278fb44d46e61fd3549544f9bf",
+      "width": 1132,
+      "height": 632,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/09-entrance-from-inside.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 104518,
+      "sha256": "8f68cecde7d7be6a0208b4adb1468c77c1e3fd41ddb6f92c66b6d7180c53ab0d",
+      "width": 1633,
+      "height": 902,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "assets/river-oaks/10-road-beside-building.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 69684,
+      "sha256": "39148238306c4c745b8a3a03997191c419310f16263ed8f5a2cb17aa62af91ad",
+      "width": 1636,
+      "height": 910,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/01-venture-overview.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 70744,
+      "sha256": "48d95cc7eb2827c9084223fe08ac368a3e83c984b73625d350ac6cd43dbdbfc9",
+      "width": 1892,
+      "height": 931,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/02-layout-and-price-panel.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 61088,
+      "sha256": "23a8cffa7b2fb05291580ab3cd3c4ea2157812ec9fc557dd9345d313500fe726",
+      "width": 1901,
+      "height": 935,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/03-original-layout-viewer.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 67106,
+      "sha256": "4b80073d8ace9791697fa7f8b716a326aa1b14de713c1782107417999b4ac400",
+      "width": 1893,
+      "height": 935,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/04-plot-details-popup.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 83220,
+      "sha256": "d20ec32815ca4419d3041b115d8da6412c16c68fc51b9479867727d32122e65f",
+      "width": 1895,
+      "height": 935,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/05-booking-panel.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 45634,
+      "sha256": "f074fb74902b7bd3a25dba95367ed3cda68d271eaa7f4f73feef73852d06af97",
+      "width": 1887,
+      "height": 931,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/06-purchase-overview.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 61380,
+      "sha256": "7e2c6dfe865bceb89f8274f7849e5b14e54edd5accc1eda22d8172fa81cc8cf4",
+      "width": 1887,
+      "height": 927,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/07-payments-and-documents.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 54720,
+      "sha256": "fcc27fdbc44d94b1c76334539a185c395836d26a8f569cecfe7b5a232012080d",
+      "width": 1888,
+      "height": 926,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/08-documents-and-support.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 51122,
+      "sha256": "d5688721be04e4764d4dd5e978d1aae21dcae1efaa69281e09c37afa2edbf2f0",
+      "width": 1882,
+      "height": 927,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/09-support-and-registration.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 50634,
+      "sha256": "04da692628b50213612432fe4622fa7e560ddd56576292c3dbbe7fdc7ca89053",
+      "width": 1888,
+      "height": 931,
+      "mode": "RGB"
+    }
+  },
+  {
+    "path": "references/current-ui/10-handover-and-activity.webp",
+    "matches": true,
+    "actual": {
+      "bytes": 58430,
+      "sha256": "7aa214ba4e609c2ea5477e197966f6d859627598f665d5a1286171f9e722bcf3",
+      "width": 1890,
+      "height": 932,
+      "mode": "RGB"
+    }
+  }
+]

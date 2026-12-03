@@ -30,6 +30,7 @@ export async function readRecentChanges(store: DemoStore,entityId: string,option
   return read.ok?{ok:true,value:read.value.workspace.history.filter(h=>h.entityId===entityId)}:read;
 }
 export async function saveWorkspaceEntity(store: DemoStore,request: StaffSaveRequest,options: MockOptions): Promise<WorkspaceResult<Plot|Venture>> {
+  if(store.remote)return store.remote.call('inventory',request,options.signal);
   const submitted=structuredClone(request),initial=store.getSnapshot().data;
   if(!hasStaffMode(initial,'staff')) return {ok:false,code:'permission',message:'Inventory Team staff mode is required. Nothing was saved.'};
   try {

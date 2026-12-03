@@ -1,0 +1,13 @@
+
+> radiant-terra-demo@1.0.0 gallery:seed
+> node --env-file=.env.server server/seed-gallery.ts
+
+{
+  "employee": "reused",
+  "imported": 0,
+  "total": 10,
+  "published": 10,
+  "covers": 1,
+  "heroes": 1,
+  "credentials": "Existing credentials retained"
+}

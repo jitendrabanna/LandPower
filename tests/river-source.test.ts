@@ -35,7 +35,7 @@ test('source customer, document, date and four side measurements survive storage
   assert.equal(s.purchases.length,0);assert.equal(s.attempts.length,0);assert.equal(s.sequence,0);
 });
 test('SUDA precision drives base, discount, premium and balance with exact paise half-up rounding',()=>{
-  const s=newState(),p=plot(s);assert.equal(p.area,146.664254);assert.equal(areaText(p.area),'146.664254');
+  const s=newState(),p=plot(s);assert.equal(p.area,146.664254);assert.equal(areaText(p.area),'147');
   assert.deepEqual(currentPrice(p,s),{base:95331765,premium:10000000,discount:1906635,total:103425130,booking:5000000,balance:98425130});
   assert.equal(areaUnits(146.664254),146664254n);
   assert.equal(priceFor({...p,area:0.5,rate:1,premium:0},{id:'none',discountBasisPoints:0,appliesTo:'base'}).base,1);

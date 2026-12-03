@@ -1,3 +1,4 @@
+import { areaText } from '../domain/measurements.ts';
 import { printCurrentView } from '../services/protectedPrint.ts';
 import type { DemoStore } from '../persistence/demoStorage.ts';
 import type { DemoState } from '../domain/types.ts';
@@ -20,10 +21,10 @@ export function Receipt({store,state, purchase: p, finance=false }: {store:DemoS
       <div className="notice warning"><Icon name="info" /><strong>No real payment occurred. This is a sample receipt for demonstration.</strong></div>
       <dl className="receipt-refs">{[['Receipt', p.receiptId], ['Booking', p.id], ['Payment', p.paymentId], ['Date', dateText(p.createdAt)]].map(([key, value]) => <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
       <section className="receipt-person"><Icon name="user" /><div><span>Customer</span><h2>{p.customer.name}</h2><p>{p.customer.email}<br />Demo mobile: {p.customer.mobile}</p></div></section>
-      <section className="receipt-property"><Icon name="home" /><div><span>Property · {ventureLabel(p.venture)}</span><h2>{p.venture.name}</h2><p>{p.venture.location} · {p.venture.region}<br />{p.plot.sitePlan?'Plan':'Demo'} plot {plotNumber(p.plot)} · {p.plot.area} sq yd · {p.plot.dimensions}{p.plot.sourceRecord?'':' ft'} · {p.plot.facing}-facing · {p.plot.road} ft road</p>{p.plot.sitePlan&&<p className="plan-fact-caption">Location: {p.plot.sitePlan.section}. Photo-traced boundaries and facing are approximate. {p.plot.sourceRecord?'Measurements are the accepted client-source snapshot; prices and payment are simulated.':'Area, dimensions and price are demo inputs.'}</p>}{p.ventureId==='grove'&&!p.plot.sitePlan&&<p className="legacy-booking-note">Earlier illustrative A-series booking; not linked to a numbered parcel on the supplied plan.</p>}</div></section>
+      <section className="receipt-property"><Icon name="home" /><div><span>Property · {ventureLabel(p.venture)}</span><h2>{p.venture.name}</h2><p>{p.venture.location} · {p.venture.region}<br />{p.plot.sitePlan?'Plan':'Demo'} plot {plotNumber(p.plot)} · {areaText(p.plot.area)} sq yd · {p.plot.dimensions}{p.plot.sourceRecord?'':' ft'} · {p.plot.facing}-facing · {p.plot.road} ft road</p>{p.plot.sitePlan&&<p className="plan-fact-caption">Location: {p.plot.sitePlan.section}. Photo-traced boundaries and facing are approximate. {p.plot.sourceRecord?'Measurements are the accepted client-source snapshot; prices and payment are simulated.':'Area, dimensions and price are demo inputs.'}</p>}{p.ventureId==='grove'&&!p.plot.sitePlan&&<p className="legacy-booking-note">Earlier illustrative A-series booking; not linked to a numbered parcel on the supplied plan.</p>}</div></section>
       {p.venture.description&&<p className="venture-description">{p.venture.description}</p>}
       <table className="receipt-table"><thead><tr><th>Particulars</th><th>Amount</th></tr></thead><tbody>
-        <tr><td>Base amount · {p.plot.area} sq yd × {money(p.plot.rate)}</td><td>{money(p.price.base)}</td></tr>
+        <tr><td>Recorded base · Rate {money(p.plot.rate)}</td><td>{money(p.price.base)}</td></tr>
         <tr><td>Fixed sample premium</td><td>+{money(p.price.premium)}</td></tr>
         <tr><td>Sample offer · {offerDescription(p.offer)}</td><td>−{money(p.price.discount)}</td></tr>
         <tr className="receipt-total"><th>Accepted sale price</th><td>{money(p.price.total)}</td></tr>

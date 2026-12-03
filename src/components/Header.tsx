@@ -18,6 +18,7 @@ export function Header({ view, state, onProfile, onControls }: {
       <a href="#account" className={['account','receipt','enquiries','quotation','document-summary','instalment-receipt','handover-summary'].includes(view) ? 'active' : ''} aria-current={['account','receipt','enquiries','quotation','document-summary','instalment-receipt','handover-summary'].includes(view) ? 'page' : undefined}><Icon name="user" />My Account{count > 0 && <span className="nav-count">{count}</span>}</a></>}
     </nav>
     <div className="header-actions">
+      <a className="button secondary" href="/">Public website</a>
       <a className="button secondary" href="/portal">Customer / staff sign-in</a>
       <button className="button secondary controls-button" onClick={onControls} aria-label="Demo Controls"><Icon name="sliders" /><span>Demo Controls</span></button>
       {staff?<span className="staff-profile-label"><Icon name="user"/>{current?.name??'Access unavailable'}</span>:<label className="profile-control"><Icon name="user" /><ProfileSelect profiles={state.profiles} value={state.profileId} onChange={onProfile} label="Demo customer profile" /></label>}

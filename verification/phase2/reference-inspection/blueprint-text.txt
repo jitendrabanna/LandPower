@@ -1,0 +1,410 @@
+PAGE 1
+DIRECTION / 2 DECEMBER 2026
+River Oaks Phase-II
+Three connected journeys, one Land Power identity. A visual planning reference; the application has not been implemented by this package.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+01 / 08
+ 01
+Public discovery
+Explore the venture, inspect the existing plot
+plan, view site photos, and request a visit.
+ 02
+Customer self-service
+Continue the selected plot through sign-in, then
+manage the customer's own purchase and next
+action.
+ 03
+Marketing gallery
+Upload, curate and publish assigned-venture
+photos through the same persistent media
+service.
+Recommended cover: photo 07 / user image 17. Supplied site photography; embedded marks retained. Capture date
+is unknown.
+ PREPARED, NOT IMPLEMENTED
+Brand continuity
+Ivory/gold styling; unchanged logo; no separate Telugu
+tagline.
+Operational continuity
+Reuse the existing plan, inventory, accepted records
+and integrations.
+A complete gallery loop
+Employee publication must reach an independent
+public visitor.
+
+
+PAGE 2
+PUBLIC DISCOVERY
+A venture page centred on the plot
+Annotated wireframe - proposed structure, not an implementation screenshot. Gallery placement is an explicit requirement.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+02 / 08
+Projects    About    Gallery    Contact
+Customer Login  |  Employee Login
+Projects  /  River Oaks Phase-II
+River Oaks Phase-II
+ Ongoing
+Verified locality and concise venture facts
+ Explore Plots
+ Book a Site Visit
+Overview | Plots & Layout | Gallery | Amenities | Location | Documents
+Search plots   |   Supported filters   |   Layout / List
+Fit   +   -   Full screen
+ Reuse existing interactive plan
+ Existing geometry, parcel IDs and online status layer.
+ No plot boundaries are invented in this blueprint.
+Selected plot
+Status from record
+Whole-number sq yd
+Existing price breakdown
+ Book Plot
+Site gallery
+All photos (10)   |   View all
+Amenities / Location / Public documents / FAQs / Site visit
+ 01
+Recognisable entry
+Retain the shared brand and both login
+destinations. Public browsing stays open.
+ 02
+Useful information first
+Keep the introduction compact. Show only
+verified venture facts and supported actions.
+ 03
+Preserve the true plan
+Use search, a list alternative and stable
+selection. The existing status service governs
+bookability.
+ 04
+Gallery directly below
+Published photos follow the layout
+immediately. Open full originals in an
+accessible viewer.
+ 05
+Complete, without filler
+Include amenities, a map, documents and
+FAQs only when their content is available and
+correct.
+
+
+PAGE 3
+SELECTION / AUTHENTICATION / BOOKING
+Keep the plot selected through sign-in
+Proposed interaction structure. Reuse the existing quote, confirmation and payment behaviour; retain its demo/live boundary.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+03 / 08
+Selected plot
+ EXISTING RECORD
+Plot number
+Existing parcel ID
+Status
+Authoritative online state
+Area
+Whole-number sq yd
+Area basis
+Original label retained
+Facing / road
+Only when supported
+Existing price breakdown
+Recorded area, supported premiums and accepted
+pricing logic stay intact.
+ Book Plot
+If a plot is not bookable, explain its current state and offer an enquiry
+or a return to exploration.
+01  Select an eligible plot
+Preserve the venture and parcel IDs.
+02  Existing customer sign-in
+Only when needed; no customer switcher.
+03  Restore and revalidate
+Check current availability and quote.
+04  Review and confirm
+Use existing booking/payment rules.
+05  Own purchase overview
+Show the real outcome and next action.
+Sign-in cancelled
+Return to the same venture and
+selected plot.
+Plot unavailable or quote changed
+Keep context, explain the change, and
+request review or another selection.
+No silent acceptance.
+Failure stays a failure
+A cancelled or failed transaction
+creates no success receipt, booked
+status or duplicate operation.
+Selection and filtering remain read-only. Confirmation revalidates state and preserves accepted
+terms.
+
+
+PAGE 4
+CUSTOMER SELF-SERVICE
+An overview with clear destinations
+Proposed wireframe. Private records remain purchase-scoped and accessible only to their authenticated owner.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+04 / 08
+My purchases
+Select your purchase
+v
+Overview
+Payments & Receipts
+Documents
+Support & Enquiries
+Registration & Handover
+Assistance
+Activity
+River Oaks Phase-II
+Plot and booking reference
+from the selected purchase
+Accepted amount
+From record
+Collected total
+From record
+Balance
+From record
+Your next action
+Next due amount and date,
+or the appropriate existing task.
+ Continue
+Payment schedule
+ Separate state
+Document review
+ Separate state
+Registration / handover
+ Separate state
+Recent activity: chronological, purchase-scoped records. Opening a destination does not create a transaction or request.
+ 01
+Keep one purchase in view
+A safe purchase selector preserves
+context across every destination.
+ 02
+Separate financial meanings
+Accepted amount, collected total,
+remaining balance and currently due are
+distinct.
+ 03
+Keep independent statuses
+Payments, documents, loan assistance
+and registration are not one combined
+progress state.
+ 04
+Preserve accepted records
+Count the booking payment once. Retain
+schedule versions, dates and monetary
+precision.
+Mobile: show the purchase selector and next
+action first; expose the same destinations
+through a compact menu or tabs.
+
+
+PAGE 5
+MARKETING WORKSPACE
+A gallery employees can actually maintain
+Proposed wireframe. Draft and published media use durable storage and the same service as the public venture gallery.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+05 / 08
+Venture gallery
+ Upload Photos
+River Oaks Phase-II
+Assigned venture  |  Published / draft counts from data
+PHOTO
+CAPTION
+CATEGORY
+STATE
+ACTION
+Entrance gate
+ Entrance
+ Published
+Edit  ...
+Wide site view
+Initial cover / hero
+Site views
+ Published
+Edit  ...
+Road beside the building
+ Roads
+ Published
+Edit  ...
+Reorder  |  Set cover  |  Preview public gallery
+ 01
+Assigned-venture scope
+Media permissions do not grant customer,
+pricing, booking or payment access.
+ 02
+Honest attribution
+Employee identity comes from sign-in. Capture
+dates stay unknown unless supplied.
+ 03
+Reliable edits
+Captions, alt text, order and cover choices
+persist. Retry failed files individually.
+ 04
+Safe public visibility
+Draft URLs stay private. Unpublishing or
+removing a cover produces a valid fallback.
+A complete publishing loop
+ Upload
+ Per-file progress
+ Caption + alt text
+ Draft metadata
+ Preview
+ Inspect the full image
+ Publish
+ Save + refresh visibility
+ Public gallery
+ Independent visitor
+Seed target: one demo marketing employee and ten published photos; photo 07 is the initial cover and hero. The seed is prepared, not applied.
+
+
+PAGE 6
+SUPPLIED PHOTOGRAPHY / ASSET INDEX
+Ten photographs, one venture gallery
+Photos retain their supplied order and embedded marks. Captions describe visible scenes; no capture dates or progress chronology are inferred.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+06 / 08
+01 / User image 11
+Front view of the entrance gate
+and approach road.
+Entrance
+02 / User image 12
+Paved road viewed from beside
+the entrance gate, with a
+boundary wall and building.
+Roads
+03 / User image 13
+Elevated view of the entrance, a
+building, roads, and open land.
+Site views
+04 / User image 14
+Elevated view of the entrance
+gate and surrounding open land.
+Entrance
+05 / User image 15
+Road leading toward the entrance
+gate, with planting and a building
+alongside.
+Roads
+06 / User image 16
+Internal paved road with planted
+verges, open land, and boundary
+walls.
+Roads
+07 / User image 17
+Wide elevated view across the
+site, showing roads, open land,
+boundary walls, and surrounding
+buildings.
+ RECOMMENDED COVER
+08 / User image 18
+Elevated view across open land
+and roads from a different angle.
+Site views
+09 / User image 19
+View toward the entrance gate
+from inside the site, with the
+approach road and boundary
+walls.
+Entrance
+10 / User image 20
+View along a paved road beside a
+building, trees, and a boundary
+wall.
+Roads
+
+
+PAGE 7
+PRECISION / PRIVACY / PERSISTENCE
+Acceptance targets that protect the journey
+These are implementation and verification criteria, not results of tests performed on an application.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+07 / 08
+01  Area display, not data mutation
+Round customer-facing sq yd to the nearest whole number. Keep raw precision
+and original area-basis labels.
+200.005408
+200 sq yd
+146.664254
+147 sq yd
+Formatting examples only. Missing area is unavailable, not zero. Price uses
+recorded area; accepted money stays unchanged.
+02  Clear access boundaries
+Public
+Published media and permitted plot facts.
+Customer
+Only the owner's purchases, payments, receipts, documents
+and requests.
+Marketing
+Assigned-venture media only; no customer identity, booking
+or payment access.
+03  Prove durable publication
+ Employee upload
+ Publish
+ New visitor
+The uploaded photo survives reload/restart and appears in an independent
+logged-out session after publication.
+Draft metadata and original URLs stay protected. A routine seed rerun must not
+duplicate records or overwrite later marketing edits.
+04  Focused implementation checks
+Booking continuity
+Restore selection; revalidate state; prevent duplicate success.
+Gallery integrity
+Full originals, honest captions, working cover fallback.
+Responsive + accessible
+Mobile layout, list alternative, keyboard and focus return.
+Actual repository checks
+Run applicable build/lint/tests; report blocked checks honestly.
+
+
+PAGE 8
+RESEARCH / IMPLEMENTATION HANDOFF
+Borrow useful patterns; keep Land Power facts
+Official public-page research checked 2 December 2026. Sources inform organisation, not River Oaks claims or verified competitor functionality.
+M_INOFICIA_RL  /  PHASE 2  /  PROPOSED UX BLUEPRINT
+08 / 08
+R1  Shriram Pristine Estates
+https://www.shriramproperties.com/residential-property/bangalore/shriram-pristine-estates
+Local sections, location/map information, amenities, photo/walkthrough labels and brochures. Transfer: compact navigation and
+practical venture information together.
+R2  Godrej Verdania Estate - project page
+https://www.godrejproperties.com/indore/plotted/verdania-estate
+Project identity, local section links and a site-visit action. Transfer: identify the selected venture and offer a clear visit request.
+R3  Godrej Verdania Estate - dedicated page
+https://www.godrejproperties.com/landing-page/indore/plotted/verdania-estate/
+Separate master-plan imagery, location categories, gallery and enquiry fields. Transfer: distinguish the plan, site media, location
+and contact content.
+R4  Godrej Country Estate - gallery
+https://www.godrejproperties.com/mumbai/residential/godrej-country-estate/gallery
+Image/video categories and media with different purposes. Transfer: expose categories only when River Oaks has corresponding
+assets.
+R5  Subhagruha Tree Shades
+https://subhagruha.com/project/hyderabad/tree-shades-by-subhagruha
+Summary facts, features, layout/location images, documents, gallery and FAQs. Transfer: one complete venture page with real
+supporting resources.
+R6  Subhagruha Sukrithi Pride
+https://subhagruha.com/index.php/project/hyderabad/sukrithi-pride
+Phase-specific references and separate layout/certificate resources. Transfer: bind documents and repeated facts to the exact
+phase and shared source.
+R7  BBG TRUE EMPIRE COMMERICAL BLOCK
+https://www.bbgindia.com/project?id=39fd0e38-f85e-43f6-a50f-6f059bb31ce2
+Official indexed text exposes payment information, amenities, development images, location highlights and layout download.
+Transfer: make approved evidence discoverable.
+Run after Phase 1
+1
+Finish the Phase 1 homepage and use the same
+application repository.
+2
+Extract this package at the repository root. Keep
+reference screenshots and seed files out of
+public/static directories.
+3
+Ask Codex to read the complete Phase 2 prompt
+and inspect its referenced assets before
+implementation.
+4
+Review local screens, upload/publish persistence,
+permissions and actual validation results.
+Deployment is a separate step.
+Prepared, not applied
+This package has not changed the repository or
+created an employee account. The logical seed must be
+adapted to the actual schema.
+Research used public text and linked/indexed content. No
+competitor forms, mobile rendering, accessibility, portals
+or internal CMS were functionally tested.

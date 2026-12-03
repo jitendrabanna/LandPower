@@ -1,0 +1,45 @@
+Land Power Phase 3 reference inspection
+Date: 2026-12-02
+Scope: read-only reference/asset review; no application source, authentication or database changes.
+
+INPUTS READ COMPLETELY
+ASSET_MANIFEST.json and SOURCE_NOTES.txt in D:\Radiant Terra\Land_Power_Phase3_reference\land-power-phase3-reference.
+Land_Power_Phase3_UX_Blueprint.pdf: six landscape A4 pages, PDF 1.4, 696189 bytes. Text extracted with pypdf. Every page rendered at maximum 1500px and visually inspected.
+All four current-ui screenshots, retained Phase1 homepage preview and original company logo visually inspected at source paths.
+
+INTEGRITY CHECK
+All six assets match manifest SHA-256, byte size, width and height; detailed results are in asset-integrity.json.
+Original logo: 2048x2048 RGBA, 68442 bytes; SHA-256 ffaa9facf5c7aec4ca3311f026df769aea527fa37d2e7cdf0cee2b3881a53dae.
+Nontransparent logo bounds: left 414, top 447, right 1634, bottom 1552. Preserve bytes, gold artwork, transparent margins, English brand text and proportions. Do not crop artwork or add a separate Telugu tagline.
+
+VISUAL FINDINGS
+The retained Phase1 direction uses an ivory canvas, white panels, warm gold accents/borders, charcoal serif headings and clean readable body text. The source homepage has a plot-focused hero, gold primary actions, rounded panels and cards, and generous separation. It is a visual styling reference, not evidence of project facts or routes.
+
+Blueprint page 1: authenticated administrator hub with persistent actor identity, normal authorization, eight implemented module cards, visible admin identity and access to public/customer views without actor switching. Demo Administration is not a genuine administrator account.
+Page 2: wide Demo Controls panel (approximately 1000-1100 CSS px), distinct header/current identity/DEMO indicator/close button, equal three-column team grid, two columns on tablet and one on mobile. Keep customer-site action separate, simulations collapsible, one predictable body scroll, stable close/header and keyboard focus behavior.
+Page 3: full-width Sales Enquiries workspace with title/actor, primary New Enquiry, secondary public-site action, search/progress/count toolbar and legible reference/customer, venture/plot, progress/follow-up, visit/quotation columns. Opening a record must not mutate it.
+Page 4: New Enquiry grouped into customer and venture/optional-plot sections, full-width request area and stable Cancel/Submit footer. Mobile becomes one column. Explain contact corrections beside fields; do not change master customer data or force plot selection.
+Page 5: broad Existing Enquiry Details panel with reference/customer/progress header, section navigation, readable customer-visible conversation, distinct bank section and clearly labeled internal follow-up. Only show sections supported by existing behavior. Preserve authors/timestamps, customer authorization and Finance submission responsibility.
+Page 6: genuine admin and module matrix precede redesign; verify keyboard/focus, persisted edits, access guards and preservation of booking/payment/customer business behavior; capture final desktop/mobile evidence.
+
+SOURCE SCREENSHOT OBSERVATIONS AND LIMITATIONS
+01 Demo Controls: narrow tall modal wastes desktop width; eight stacked team buttons show Inventory, Marketing, Sales, Finance, Documentation, Customer Support, Management and Administration. Current identity is Sales Team (Demo). Capture ends immediately after Next website content Success/Failure controls. Existing controls below this crop must be discovered in source and retained.
+02 Sales Enquiries: wide unstructured old green workspace, no clear column headings, long progress strip, sparse row layout. The sole illustrated ENQ-0001 / Aarav Demo / River Oaks Phase-II / Plot 12 / New row is reference content only; do not seed it or infer unshown progress values. Screenshot shows no active follow-up, planned visit or shared quotation.
+03 New Enquiry: one long stacked form with excessive scrolling and actions near bottom. Explicit Plot optional and enquiry-does-not-reserve-inventory helper; customer correction affects enquiry only. Other field requiredness cannot be inferred from the screenshot; preserve actual validation.
+04 Enquiry Details: centered scrollable white panel with overview, two timestamped message examples, Customer-visible request message and Add message, Bank & Loans preparation action. Capture ends at Sales follow-up / Internal only heading; no lower forms are visible. Customer alone authorizes bank sharing; Finance coordinates submission; preparation or interest is not consent.
+
+REFERENCE BOUNDARIES
+The package contains references, not working credentials, source implementation or API verification. Preserve all hidden source controls and supported behavior. Original logo is authoritative; homepage is style-only. No external web research, app-source change, auth work or DB work was performed by this review.
+
+CHECKS ACTUALLY RUN
+pdfinfo on the blueprint.
+pdftoppm -scale-to 1500 -png "D:\Radiant Terra\Land_Power_Phase3_reference\land-power-phase3-reference\Land_Power_Phase3_UX_Blueprint.pdf" "D:\Radiant Terra\radiant-terra-demo\verification\phase3\reference-inspection\blueprint"
+Bundled Python with Pillow/hashlib: checked six image hashes, sizes, modes, dimensions and alpha bounds; wrote asset-integrity.json. Result: assets=6, all_match=true.
+Bundled Python with pypdf: extracted all six pages into blueprint-text.txt. Result: pdf_pages=6, rendered_pages=6.
+view_image: inspected blueprint-1.png through blueprint-6.png and all six manifest image files.
+
+OUTPUTS
+asset-integrity.json
+blueprint-text.txt
+blueprint-1.png through blueprint-6.png
+inspection.txt

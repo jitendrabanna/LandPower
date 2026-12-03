@@ -1,0 +1,80 @@
+{
+  "account": {
+    "id": "18b48dd1-fe28-43df-9932-f4497f012c56",
+    "name": "Land Power Administrator",
+    "role": "admin",
+    "signIn": 200
+  },
+  "modules": [
+    {
+      "module": "workspace",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "campaigns",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "website-content",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "sales",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "finance",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "collections",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "bank-loans",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "documents",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "registration",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "support",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "management",
+      "status": 200,
+      "actorRetained": true
+    },
+    {
+      "module": "administration",
+      "status": 200,
+      "actorRetained": true
+    }
+  ],
+  "gallery": {
+    "total": 10,
+    "published": 10
+  },
+  "applicationJourneyRows": 0,
+  "privateFileDevStatus": 403,
+  "privateFileBuildStatus": 404,
+  "publicHomepageStatus": 200,
+  "signOut": 200,
+  "disposableDatabasesRemoved": 0
+}

@@ -7,6 +7,7 @@ import { runMockRequest } from './mockRuntime.ts';
 import type { MockOptions } from './mockRuntime.ts';
 
 export async function salesMutation(store:DemoStore,request:SalesRequest,options:MockOptions):Promise<SalesResult<SalesOutcome>> {
+  if(store.remote)return store.remote.call('sales',request,options.signal);
   const submitted=structuredClone(request),start=store.getSnapshot().data;
   try{return await runMockRequest(store,options,async signal=>{
     const commit=():SalesResult<SalesOutcome>=>{

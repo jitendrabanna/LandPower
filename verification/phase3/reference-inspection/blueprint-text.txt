@@ -1,0 +1,289 @@
+PAGE 1
+ADMIN HUB / SETUP SCOPE
+One login. Every authorised workspace.
+Proposed UX and implementation reference. The application repository is absent; no screen, module or account has been implemented by this package.
+M_INOFICIA_RL  /  PHASE 3  /  PROPOSED UX BLUEPRINT
+01 / 06
+Administration hub
+Open implemented modules through existing routes
+ ADMIN ACTOR
+ 01
+Inventory
+Open authorised workspace
+ 02
+Marketing
+Open authorised workspace
+ 03
+Sales
+Open authorised workspace
+ 04
+Finance
+Open authorised workspace
+ 05
+Documentation
+Open authorised workspace
+ 06
+Customer Support
+Open authorised workspace
+ 07
+Management
+Open authorised workspace
+ 08
+Administration
+Open authorised workspace
+Navigation changes the workspace, not the authenticated actor. Enable destinations only when their routes and permissions
+exist.
+ 01
+A genuine sign-in
+Use the actual admin authentication and
+authorised setup mechanism. No invented
+account or password.
+ 02
+Keep the actor visible
+Retain the signed-in identity, environment
+and demo indicator while the administrator
+opens a module.
+ 03
+Keep normal guards
+Use existing route and API permissions. An
+admin hub is not a role switch,
+impersonation tool or access bypass.
+ 04
+Public and customer views
+Expose only implemented destinations
+through their normal authorised path. Never
+silently become a customer.
+Implementation scope: inspect the real repository first; wire only actual modules and preserve their existing business behaviour.
+
+
+PAGE 2
+DEMO CONTROLS
+A wider panel for demo team entry
+Proposed dialog layout. Recommended desktop width: 1000-1100 CSS px, bounded by the available viewport.
+M_INOFICIA_RL  /  PHASE 3  /  PROPOSED UX BLUEPRINT
+02 / 06
+Demo Controls
+ DEMO / SIMULATED
+x
+Current demo context: Sales Team (Demo)
+Inventory
+Enter demo
+Marketing
+Enter demo
+Sales
+Enter demo
+Finance
+Enter demo
+Documentation
+Enter demo
+Customer Support
+Enter demo
+Management
+Enter demo
+Administration
+Enter demo
+ View customer site
+Separate secondary action
+Simulation settings
+Expand / collapse
+Existing next-content-action options: Success / Failure
+ 01
+Use the width
+Three columns on wide screens; two
+on tablet; one on mobile. Avoid the
+existing narrow single stack.
+ 02
+Demo and admin
+Team entry deliberately uses
+existing demo switching. Genuine
+admin opens modules through
+Admin Overview and keeps the
+same identity.
+ 03
+Secondary simulation
+Keep existing simulation controls
+grouped below the team choices
+and clearly separate from real
+access.
+Dialog behaviour: clamp width and height to the viewport; keep the title and Close reachable; use one predictable scrolling body. Trap focus while open, support Escape and
+return focus to the launcher.
+
+
+PAGE 3
+SALES ENQUIRIES WORKSPACE
+A clear queue with a useful next step
+Proposed workspace structure. ENQ-0001 / Aarav Demo / Plot 12 is the source screenshot sample, not a live account or inventory assertion.
+M_INOFICIA_RL  /  PHASE 3  /  PROPOSED UX BLUEPRINT
+03 / 06
+Sales / Enquiries
+Enquiries
+Current actor remains visible in the shared shell
+ DEMO / SIMULATED
+ New enquiry
+ View public site
+Search
+Reference, customer or plot
+Progress
+All enquiries
+Count from
+filtered data
+REFERENCE / CUSTOMER
+VENTURE / PLOT
+PROGRESS / FOLLOW-UP
+VISIT / QUOTATION
+ENQ-0001
+Aarav Demo
+River Oaks Phase-II
+Plot 12
+ New
+No active follow-up
+No planned visit
+No shared quotation
+Sample source row. Opening a record does not alter its state.
+ 01
+Make each row scannable
+Keep reference, customer, venture, optional plot
+and current progress together. Counts and state
+labels come from real data.
+ 02
+Open without side effects
+Row click or keyboard activation opens the
+enquiry detail. It must not create a follow-up, visit,
+quotation, booking or referral.
+ 03
+Use supported controls
+Preserve source-backed search and progress
+filters. Add other filters only when the actual
+repository supports their data.
+
+
+PAGE 4
+NEW ENQUIRY
+A grouped form with reachable actions
+Proposed two-column dialog. Preserve the existing validation and enquiry creation endpoint; an enquiry never reserves or books inventory.
+M_INOFICIA_RL  /  PHASE 3  /  PROPOSED UX BLUEPRINT
+04 / 06
+New enquiry
+ DEMO / SIMULATED
+x
+Ask about a venture or plot. This action does not promise availability.
+01  Customer details
+02  Venture details
+Prepared demo customer
+Existing permitted selector
+Full name
+Prefill from selected source
+Email
+Existing enquiry contact value
+Demo mobile
+Existing enquiry contact value
+Venture
+River Oaks Phase-II
+Plot (optional)
+Venture enquiry - no plot selected
+Plot selection is optional
+Ask about the venture first. Select a plot only when it is
+relevant to this enquiry.
+Your request
+Enter the enquiry request
+Contact corrections are saved only on this enquiry.
+Sticky action area
+ Cancel
+ Submit enquiry
+ 01
+Group by purpose
+Customer details sit together. Venture,
+optional plot and request form a
+second coherent group.
+ 02
+Prefill safely
+Use permitted source data. Edited
+contact fields update this enquiry only,
+never the master customer profile.
+ 03
+Preserve optional plot
+A venture-level enquiry is valid. Do not
+require a parcel or fabricate a plot
+selection.
+ 04
+Reliable submission
+Keep actions reachable, show field
+errors, prevent duplicate submits and
+confirm only after a real save.
+
+
+PAGE 5
+EXISTING ENQUIRY DETAIL
+Keep customer messages and internal work distinct
+Proposed wide dialog with section navigation. Only sections confirmed in the repository should become functional destinations.
+M_INOFICIA_RL  /  PHASE 3  /  PROPOSED UX BLUEPRINT
+05 / 06
+ENQ-0001 / Aarav Demo
+ SOURCE DEMO RECORD
+x
+River Oaks Phase-II  |  Plot 12  |  New - sample source status
+Overview & Messages | Sales follow-up | Bank & Loans
+Customer-visible messages
+Existing request history
+Preserve timestamp, author and visibility from the record.
+Customer-visible request message
+ Add message
+Bank & Loans
+Only the customer authorises.
+Finance coordinates submission.
+Prepare or view the existing referral workflow from
+this enquiry.
+ Prepare / view referrals
+Interest or preparation is not a submitted referral.
+Sales follow-up - Internal only
+Map the existing controls after repository review. Internal notes never enter the customer-visible message stream.
+Confirmed by the screenshot: overview, request history, customer-visible message entry,
+Bank & Loans, and the Sales follow-up heading.
+Repository discovery required: the screenshot ends at Sales follow-up. Any later fields, tabs
+or actions must be mapped from existing code.
+
+
+PAGE 6
+IMPLEMENTATION / VERIFICATION ORDER
+Make the change concrete, then verify the boundaries
+Execution guidance for the existing application. This package is a design and implementation reference, not a deployed application or completed test
+report.
+M_INOFICIA_RL  /  PHASE 3  /  PROPOSED UX BLUEPRINT
+06 / 06
+ 01
+Inspect the actual repository
+Read repository instructions, routes, auth guards, role mapping, shared components and enquiry
+services. Preserve current work.
+ 02
+Establish genuine admin access
+Use the existing authorised setup or local seed mechanism. Keep the admin actor and enforce normal
+API permissions.
+ 03
+Apply shared navigation and dialog layout
+Reuse the approved Land Power shell. Open actual modules; widen Demo Controls and keep
+simulation settings secondary.
+ 04
+Refine the enquiry journey
+Group the form, retain optional plot and enquiry-only contact corrections, and separate customer
+messages from internal work.
+ 05
+Verify, capture and report
+Run applicable checks and exercise real supported paths. Report blocked or absent modules honestly;
+deployment stays separate.
+Completion evidence
+Actual scope
+Real files, routes and modules changed; list anything
+absent or blocked.
+Admin identity
+Show the supported local sign-in/setup method and
+retained actor; no passwords in source or UI.
+Enquiry behaviour
+Saved enquiry persists. No inventory hold, booking,
+payment or master-profile mutation.
+Message and referral boundaries
+Customer-visible and internal records stay separate.
+Customer consent and Finance coordination remain intact.
+Usability and checks
+Wide/mobile screenshots; keyboard/focus checks; actual
+build, typecheck, lint and targeted test results.
+Source screenshots: Demo Controls (141929), Enquiries (142551), New enquiry (142648), Existing detail (142742). All are user-provided references dated 2 December 2026.

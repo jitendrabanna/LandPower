@@ -13,7 +13,7 @@ export function Badge({ status, label = status }: { status: string; label?: stri
 }
 export function PlotFacts({ plot, compact = false }: { plot: Plot; compact?: boolean }) {
   const facts: [IconName, string, string][] = [
-    ['layers', `${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':plot.sitePlan?'Dimensions · demo':'Dimensions'],
+    ['layers', plot.sourceMissing?'Unavailable':`${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceMissing?'Unverified':plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':plot.sitePlan?'Dimensions · demo':'Dimensions'],
     ['compass', plot.facing, plot.sitePlan?'Plan-facing*':'Facing'], ['road', `${plot.road} ft`, 'Road'],
   ];
   return <dl className={`plot-facts ${compact ? 'compact' : ''}`}>
@@ -22,9 +22,9 @@ export function PlotFacts({ plot, compact = false }: { plot: Plot; compact?: boo
 }
 export function PriceBreakdown({ plot, offer, label = 'Sale price', balance = false }: { plot: Plot; offer: SampleOffer; label?: string; balance?: boolean }) {
   const p = priceFor(plot, offer);
-  return <div className="price-breakdown">
+  return <div className="price-breakdown"><p className="fineprint">Area rounded for display; price uses the recorded area.</p>
     {offer.campaignId&&<p className="offer-context"><strong>{offer.title}</strong><span>{offer.scope}</span></p>}
-    <div><span>Base · {plot.area} sq yd × {money(plot.rate)}/sq yd</span><strong>{money(p.base)}</strong></div>
+    <div><span>Recorded base · Rate {money(plot.rate)}/sq yd</span><strong>{money(p.base)}</strong></div>
     <div><span>Fixed premium</span><strong>+{money(p.premium)}</strong></div>
     <div><span>{offer.discountBasisPoints?'Demo offer · '+offerDescription(offer):'No active campaign discount'}</span><strong className="discount">−{money(p.discount)}</strong></div>
     <div className="total"><span>{label}</span><strong>{money(p.total)}</strong></div>

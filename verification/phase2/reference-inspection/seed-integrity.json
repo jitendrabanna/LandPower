@@ -1,0 +1,108 @@
+{
+  "count": 10,
+  "all_seed_checksums_match": true,
+  "categories": {
+    "Entrance": 3,
+    "Roads": 4,
+    "Site views": 3
+  },
+  "logo_alpha_bounds": [
+    414,
+    447,
+    1634,
+    1552
+  ],
+  "total_photo_bytes": 538346,
+  "rows": [
+    {
+      "seedKey": "river-oaks-phase-ii-photo-01",
+      "file": "assets/river-oaks/01-entrance-gate.webp",
+      "sha256_matches": true,
+      "category": "Entrance",
+      "order": 1,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-02",
+      "file": "assets/river-oaks/02-road-inside-entrance.webp",
+      "sha256_matches": true,
+      "category": "Roads",
+      "order": 2,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-03",
+      "file": "assets/river-oaks/03-elevated-entrance-and-site.webp",
+      "sha256_matches": true,
+      "category": "Site views",
+      "order": 3,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-04",
+      "file": "assets/river-oaks/04-entrance-and-surroundings.webp",
+      "sha256_matches": true,
+      "category": "Entrance",
+      "order": 4,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-05",
+      "file": "assets/river-oaks/05-avenue-toward-entrance.webp",
+      "sha256_matches": true,
+      "category": "Roads",
+      "order": 5,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-06",
+      "file": "assets/river-oaks/06-internal-road-and-planting.webp",
+      "sha256_matches": true,
+      "category": "Roads",
+      "order": 6,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-07",
+      "file": "assets/river-oaks/07-wide-site-view.webp",
+      "sha256_matches": true,
+      "category": "Site views",
+      "order": 7,
+      "isCover": true,
+      "isHero": true
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-08",
+      "file": "assets/river-oaks/08-alternate-site-view.webp",
+      "sha256_matches": true,
+      "category": "Site views",
+      "order": 8,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-09",
+      "file": "assets/river-oaks/09-entrance-from-inside.webp",
+      "sha256_matches": true,
+      "category": "Entrance",
+      "order": 9,
+      "isCover": false,
+      "isHero": false
+    },
+    {
+      "seedKey": "river-oaks-phase-ii-photo-10",
+      "file": "assets/river-oaks/10-road-beside-building.webp",
+      "sha256_matches": true,
+      "category": "Roads",
+      "order": 10,
+      "isCover": false,
+      "isHero": false
+    }
+  ]
+}

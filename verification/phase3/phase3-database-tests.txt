@@ -1,0 +1,13 @@
+✔ all 12 implemented workspaces retain the authenticated administrator and survive existing state validation (1525.6455ms)
+✔ assisted enquiry uses a real customer, preserves master data and creates no booking, visit or bank event (123.8238ms)
+✔ saved follow-up stays private while customer conversation reaches only its owner (251.1786ms)
+✔ actor, CSRF, module and prepared-profile escalation are rejected without bypassing customer consent (70.9717ms)
+✔ administrator contact-settings save uses its own identity and account revocation closes every module (71.5954ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2287.657

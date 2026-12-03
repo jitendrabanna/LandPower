@@ -1,0 +1,147 @@
+LAND POWER PHASE 3 — LOCAL HANDOFF
+2 December 2026
+Repository: D:\Radiant Terra\radiant-terra-demo
+
+ADMINISTRATOR ACCESS
+URL: http://127.0.0.1:5183/portal?entry=employee
+Username: admin@landpower.local
+Name: Land Power Administrator
+Persistent account ID: 18b48dd1-fe28-43df-9932-f4497f012c56
+Initial password: open D:\Radiant Terra\radiant-terra-demo\server-data\local-admin-login.txt.
+The generated password is private, ignored by Git, and absent from public/build assets.
+HTTP checks for this file: development 403; built server 404.
+Setup command: npm run admin:setup
+Already provisioned. Rerunning reuses this account without resetting its password or assignments.
+Disabled administrators are not automatically reactivated. No email service is required.
+Verified real Employee Login, HttpOnly session, reload restoration, sign-out and repeat sign-in.
+
+IMPLEMENTED
+Demo Controls: responsive 3/2/1 team cards, active context, separate customer action,
+collapsible simulation settings, all original below-crop controls and reset confirmation.
+Opening/closing does not switch roles. Escape and focus restoration were verified.
+Sales Enquiries: six structured desktop columns, labelled mobile cards, search/progress/reset,
+correct count grammar, truthful empty states and retained filters when opening/closing Details.
+New Enquiry: grouped customer/venture fields, optional plot, full-width request and stable
+Submit/Cancel footer. Real assistance uses authorised server customer lookup; prepared
+customers remain in the demo. Contact corrections stay on the enquiry, not the master profile.
+Details: Overview, Conversation, Follow-up, Visits & quotations, Bank & Loans and Activity.
+Original actions, timestamps/IST, quote versions and private notes are retained. Bank subflows
+return to the same enquiry/section. Portal messages are distinguished from external notifications.
+
+AUTHORITY AND DATA
+Twelve existing department UIs now use authenticated server operations and the PostgreSQL
+Phase 2 customer-journey dataset. Gallery and customer/project/reservation modules retain
+ their dedicated existing APIs/tables. Mutations are transactional and replayable.
+The server checks role, session, CSRF, actor, operation identity and module capability.
+Department capability projections retain the SAME administrator UUID/name. The actual account
+and session role remain admin; SQL audit records retain that UUID. No demo team impersonation.
+The demo staff registry cannot modify the genuine administrator account.
+Confirmed transaction recovery handles close server-side; immutable outcomes remain available.
+Normal marketing/sales/customer boundaries remain. Customer booking and bank consent are not
+manufactured by administrator access. Existing prices, stored area precision, payment math,
+inventory eligibility, ownership, documents and registration transitions remain enforced.
+
+MODULE ACCESS
+All 14 entries below were opened in the browser with the administrator identity retained.
+Routes are relative to /portal?entry=employee.
+PASS  #workspace          Inventory
+PASS  #campaigns          Marketing
+PASS  #website-content    Website content
+PASS  #sales              Sales enquiries
+PASS  #finance            Finance / Payment plans
+PASS  #collections        Collections
+PASS  #bank-loans         Bank & Loans
+PASS  #documents          Documentation
+PASS  #registration       Registration & handover
+PASS  #support            Customer Support
+PASS  #management         Management
+PASS  #administration     Administration
+PASS  #gallery            Marketing gallery
+PASS  #server-records     Customers, projects & reservations
+Existing quotation, receipt, document-summary and handover-summary routes remain scoped to
+their associated module and actual record availability. Public viewing does not impersonate
+customers; private customer self-service requires their own account.
+All twelve /api/workspace checks returned 200 with actorRetained=true.
+The real gallery still has 10 published photos and 0 drafts; none were modified.
+The actual journey database has no test enquiries/purchases. Populated UI review records were
+created only in disposable databases, which were removed after verification.
+
+CHECKS ACTUALLY RUN
+PASS: 624 application tests; 30 database tests (including six new Phase 3 tests).
+PASS: ESLint with zero warnings; TypeScript; production build; git diff --check.
+Build advisory: the existing shared workspace bundle is large (~794 KB minified).
+An initial regression run lacked the Phase 2 seed folder. After the user restored it, the
+complete final run passed, including gallery seed/idempotency and persistence checks.
+Commands were run from this repository with D:\DevTools\nodejs\node.exe:
+  node --env-file=.env.server server/admin-setup.ts
+  node node_modules/typescript/bin/tsc --noEmit
+  node node_modules/eslint/bin/eslint.js . --max-warnings 0
+  node --test tests/*.test.ts
+  node --env-file=.env.server --test server/tests/phase3.test.ts
+  node --env-file=.env.server --test server/tests/*.test.ts
+  node node_modules/vite/bin/vite.js build
+  node --env-file=.env.server server/review-phase3.ts
+  node --env-file=.env.server server/index.ts
+  git diff --check
+Additional local HTTP/SQL probes checked live sign-in, session/actor retention, private-file
+protection, public homepage HTTP 200, gallery counts and disposable database cleanup.
+Browser checks at 1440x1000 and 390x844 covered module access, customer lookup, untouched
+cancellation, dirty cancellation/Keep editing, successful venture-level enquiry creation,
+immediate list refresh, private follow-up saving, filters, bank subflow return, settings
+save/reload, demo outcome retention and Escape/focus restoration.
+
+PRESERVATION AND ENVIRONMENT
+Original logo SHA-256:
+ffaa9facf5c7aec4ca3311f026df769aea527fa37d2e7cdf0cee2b3881a53dae
+Phase 1/2 assets, map geometry, measurement precision and unrelated changes were preserved.
+Historical browser-only demo records remain in the separate browser simulation. They were
+not silently migrated or replaced. Signed-in workspaces use PostgreSQL. Approved Phase 1
+marketing copy remains its existing source; supplementary website-content/shared-contact
+authoring is retained within its existing workspace scope.
+Local frontend/API/PostgreSQL must run on ports 5183/5283/5483. The existing
+Start-Radiant-Terra.cmd and Windows sign-in startup configuration were preserved.
+No full Windows reboot was tested in Phase 3. The local site and API were left running.
+Payments, bank/provider events and registration/handover retain their labelled simulation
+behavior. No live bank/payment/email/SMS provider was added or assumed.
+No remaining dependency blocks local admin access or the four redesigns.
+No commit, push or deployment was performed. Deployment remains separate.
+
+PHASE 3 CHANGED / ADDED FILES (earlier Phase 1/2 changes excluded)
+package.json
+server/admin-setup.ts
+server/workspace.ts
+server/http.ts
+server/review-phase3.ts
+server/tests/phase3.test.ts
+src/main.tsx
+src/App.tsx
+src/phase3.css
+src/domain/workspaceModules.ts
+src/persistence/demoStorage.ts
+src/portal/Portal.tsx
+src/portal/AdminWorkspace.tsx
+src/portal/workspaceStore.ts
+src/components/Administration.tsx
+src/components/DemoControls.tsx
+src/components/EnquiryCapture.tsx
+src/components/CustomerLookup.tsx
+src/components/SalesCommon.tsx
+src/components/SalesWorkspace.tsx
+src/services/mockAdministrationService.ts
+src/services/mockBankService.ts
+src/services/mockDocumentService.ts
+src/services/mockFinanceService.ts
+src/services/mockManagementService.ts
+src/services/mockMarketingService.ts
+src/services/mockRegistrationService.ts
+src/services/mockRuntime.ts
+src/services/mockSalesService.ts
+src/services/mockSupportService.ts
+src/services/mockWebsiteService.ts
+src/services/mockWorkspaceService.ts
+
+Evidence: application-tests.txt, database-tests.txt, lint.txt, typecheck.txt, build.txt,
+diff-check.txt, live-verification.json, browser-modules-administrator.json,
+actual-navigation-final.json, navigation-checks.json, screenshot-metadata.json and
+reference-inspection/. Open screenshots.html for all final desktop/mobile screenshots.
+Admin Overview shows the actual administrator; populated enquiries show isolated review data.

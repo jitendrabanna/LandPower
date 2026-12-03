@@ -1,0 +1,31 @@
+/** Isolated, disposable browser-review server. Never writes the application database. */
+import { Pool } from 'pg';
+import { randomBytes, randomUUID } from 'node:crypto';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
+import { resolve } from 'node:path';
+import { grantRuntime } from './permissions.ts';
+import { passwordHash, protection } from './security.ts';
+import { DatabaseService } from './service.ts';
+import { application } from './http.ts';
+if(process.env.NODE_ENV==='production')throw new Error('Review is local only.');
+const name='radiant_phase2_review_'+randomBytes(8).toString('hex');
+const management=new Pool({connectionString:process.env.MIGRATION_DATABASE_URL});
+const owner=new URL(process.env.MIGRATION_DATABASE_URL!),runtime=new URL(process.env.DATABASE_URL!);owner.pathname=runtime.pathname='/'+name;
+if(!['localhost','127.0.0.1'].includes(owner.hostname))throw new Error('Review requires the local database.');
+await management.query(`CREATE DATABASE "${name}"`);
+const ownerPool=new Pool({connectionString:owner.toString()}),pool=new Pool({connectionString:runtime.toString()});
+await ownerPool.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));await ownerPool.query(await readFile(new URL('./phase2.sql',import.meta.url),'utf8'));
+const db=await ownerPool.connect();try{await grantRuntime(db);}finally{db.release();}
+const employeePassword=randomBytes(24).toString('base64url'),customerPassword=randomBytes(24).toString('base64url'),id=randomUUID();
+await ownerPool.query("INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,'marketing.demo@example.test',$2,'marketing','Land Power Marketing Demo')",[id,await passwordHash(employeePassword)]);
+await ownerPool.query("INSERT INTO rt_gallery_ventures(venture_id) VALUES('grove'),('meadows')");await ownerPool.query("INSERT INTO rt_gallery_assignments(account_id,venture_id) VALUES($1,'grove')",[id]);
+await promisify(execFile)(process.execPath,['server/seed-gallery.ts'],{cwd:process.cwd(),env:{...process.env,MIGRATION_DATABASE_URL:owner.toString(),APP_ORIGIN:'http://localhost:5284'}});
+const service=new DatabaseService(pool,protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex')));
+await service.signUp({customer:{name:'Phase Two Review Customer',email:'phase2.review@example.test',mobile:'+91 00000 00000',aadhaar:'200000000019',pan:''},password:customerPassword,acknowledge:true},'isolated-browser-review');
+await mkdir('server-data',{recursive:true});await writeFile('server-data/phase2-browser-check.json',JSON.stringify({database:name,employee:{login:'marketing.demo@example.test',password:employeePassword},customer:{login:'phase2.review@example.test',password:customerPassword}},null,2));
+const server=application(service,'http://localhost:5284',false,resolve('dist'));
+await new Promise<void>(r=>server.listen(5284,'127.0.0.1',r));process.stdout.write('Isolated review ready at http://localhost:5284/\n');
+let stopping=false;const stop=async()=>{if(stopping)return;stopping=true;await new Promise<void>(r=>server.close(()=>r()));await pool.end();await ownerPool.end();if(!/^radiant_phase2_review_[a-f0-9]{16}$/.test(name))throw new Error('Unsafe review database name.');await management.query(`DROP DATABASE "${name}"`);await management.end();process.exit(0);};
+process.once('SIGINT',()=>void stop());process.once('SIGTERM',()=>void stop());

@@ -11,5 +11,9 @@ export async function grantRuntime(db:PoolClient){
   await db.query('GRANT UPDATE(revision) ON rt_projects TO radiant_app');
   await db.query('GRANT UPDATE(csrf) ON rt_sessions TO radiant_app');
   await db.query('GRANT SELECT,INSERT,UPDATE,DELETE ON rt_invitations TO radiant_app');
+  if((await db.query("SELECT to_regclass('rt_gallery_media') AS present")).rows[0].present){
+    await db.query('GRANT SELECT,INSERT,UPDATE ON rt_gallery_ventures,rt_gallery_media,rt_demo_journey TO radiant_app');
+    await db.query('GRANT SELECT ON rt_gallery_assignments TO radiant_app');
+  }
   await db.query('GRANT USAGE,SELECT ON ALL SEQUENCES IN SCHEMA public TO radiant_app');
 }

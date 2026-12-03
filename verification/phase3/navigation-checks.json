@@ -1,0 +1,54 @@
+[
+  {
+    "module": "Marketing gallery",
+    "url": "http://localhost:5284/portal?entry=employee#gallery",
+    "headings": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t61 heading Venture gallery, Value: 1",
+      "\t\t\t\t64 text Land Power Administrator · Review  · Assigned media access"
+    ]
+  },
+  {
+    "module": "Customers & reservations",
+    "url": "http://localhost:5284/portal?entry=employee#server-records",
+    "headings": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t60 heading Customer & booking workspace, Value: 1",
+      "\t\t\t62 text Land Power Administrator · Review  ·  Project administration"
+    ]
+  },
+  {
+    "module": "Administration",
+    "url": "http://localhost:5284/portal?entry=employee#administration",
+    "headings": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t\t63 heading Administration, Value: 1",
+      "\t\t\t\t\t69 text Land Power Administrator · Review  · Administration",
+      "\t\t\t\t\t75 heading Team Access, Value: 2",
+      "\t\t\t\t\t\t\t\t188 text Land Power Administrator · Review"
+    ]
+  },
+  {
+    "module": "Marketing gallery",
+    "url": "http://localhost:5284/portal?entry=employee#gallery",
+    "headings": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t61 heading Venture gallery, Value: 1",
+      "\t\t\t\t64 text Land Power Administrator · Review  · Assigned media access"
+    ]
+  },
+  {
+    "module": "Customers & reservations",
+    "url": "http://localhost:5284/portal?entry=employee#server-records",
+    "headings": [
+      "\t\t\t12 container Administrator modules",
+      "\t\t\t27 text Land Power Administrator · Review Administrator · authenticated account",
+      "\t\t\t60 heading Customer & booking workspace, Value: 1",
+      "\t\t\t62 text Land Power Administrator · Review  ·  Project administration"
+    ]
+  }
+]

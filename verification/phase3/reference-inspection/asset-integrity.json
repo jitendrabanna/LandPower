@@ -1,0 +1,68 @@
+[
+  {
+    "path": "assets/brand/land-power-logo-original.webp",
+    "sha256": "ffaa9facf5c7aec4ca3311f026df769aea527fa37d2e7cdf0cee2b3881a53dae",
+    "bytes": 68442,
+    "width": 2048,
+    "height": 2048,
+    "image_mode": "RGBA",
+    "matches": true,
+    "alpha_bounds": [
+      414,
+      447,
+      1634,
+      1552
+    ]
+  },
+  {
+    "path": "references/phase1-approved-homepage.png",
+    "sha256": "d11e63022b6a87ea9ea3f3e3ce947a0275654edb0083f9fa3771358dc8d7d265",
+    "bytes": 2959300,
+    "width": 1162,
+    "height": 1353,
+    "image_mode": "RGBA",
+    "matches": true,
+    "alpha_bounds": [
+      0,
+      0,
+      1162,
+      1353
+    ]
+  },
+  {
+    "path": "references/current-ui/01-demo-controls.webp",
+    "sha256": "f51b43d9725eefb65032a5c2ff52e2eae7db242d8acba7df05cc6ace2d11ddd3",
+    "bytes": 47594,
+    "width": 1890,
+    "height": 897,
+    "image_mode": "RGB",
+    "matches": true
+  },
+  {
+    "path": "references/current-ui/02-sales-enquiries.webp",
+    "sha256": "cb0e9480305499fbe6266baa70b753d860e85fff6dfe70782992586ee13019b6",
+    "bytes": 30362,
+    "width": 1917,
+    "height": 906,
+    "image_mode": "RGB",
+    "matches": true
+  },
+  {
+    "path": "references/current-ui/03-new-enquiry.webp",
+    "sha256": "ebffc48d3ea95b16f1f2d6fa48d95d6d433a1ab259bb60c4b19e057e71a1f76e",
+    "bytes": 26848,
+    "width": 1888,
+    "height": 895,
+    "image_mode": "RGB",
+    "matches": true
+  },
+  {
+    "path": "references/current-ui/04-enquiry-details.webp",
+    "sha256": "d04b808442175e47d1481c5da0a48c564a7e44d4e5fe7f554e7db56edbc931ba",
+    "bytes": 36284,
+    "width": 1890,
+    "height": 896,
+    "image_mode": "RGB",
+    "matches": true
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "temporaryReviewDatabaseRemoved": true,
+  "gallery": {
+    "total": 10,
+    "published": 10,
+    "covers": 1,
+    "heroes": 1
+  },
+  "storage": {
+    "rows": 10,
+    "originalbytes": 538346
+  },
+  "realLocalJourneyRows": 0,
+  "siteStatus": 200,
+  "publicPhotos": 10,
+  "imageStatus": 200
+}

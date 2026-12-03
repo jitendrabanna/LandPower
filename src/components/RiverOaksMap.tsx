@@ -6,7 +6,7 @@ import { matchesFilters, plotStatusLabel, statusFor, STATUSES } from '../domain/
 import { plotNumber } from '../domain/catalog.ts';
 import { Icon } from './Icon.tsx';
 import { Modal, Badge } from './shared.tsx';
-import { PlotSourceDetails } from './PlotSourceDetails.tsx';
+import { areaText } from '../domain/measurements.ts';
 import { currentPrice } from '../domain/offers.ts';
 import { money } from '../utils/format.ts';
 import { SOURCE_URL, SOURCE_DATE } from '../domain/measurements.ts';
@@ -28,7 +28,7 @@ export function RiverOaksMap({venture,plots,state,filters,selected,onSelect,onFi
   const hideTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const keepHover=()=>{if(hideTimer.current)clearTimeout(hideTimer.current);};
   const closeHover=()=>{keepHover();hideTimer.current=setTimeout(()=>setHover(h=>h?.pinned?h:null),180);};
-  const showHover=(plot:Plot,element:Element,pinned=false)=>{keepHover();const r=element.getBoundingClientRect();setHover({id:plot.id,x:Math.max(12,Math.min(r.right+12,window.innerWidth-318)),y:Math.max(12,Math.min(r.top,window.innerHeight-650)),pinned});};
+  const showHover=(plot:Plot,element:Element,pinned=false)=>{keepHover();const r=element.getBoundingClientRect();setHover({id:plot.id,x:Math.max(12,Math.min(r.right+12,window.innerWidth-318)),y:Math.max(12,Math.min(r.top,window.innerHeight-260)),pinned});};
   useEffect(()=>{const close=(e:globalThis.KeyboardEvent)=>{if(e.key==='Escape')setHover(null);};window.addEventListener('keydown',close);return()=>{window.removeEventListener('keydown',close);if(hideTimer.current)clearTimeout(hideTimer.current);};},[]);
   const hovered=plots.find(p=>p.id===hover?.id);
   const [view,setView] = useState(INITIAL);
@@ -63,7 +63,7 @@ export function RiverOaksMap({venture,plots,state,filters,selected,onSelect,onFi
     setView(constrain({...drag.current.view,x:drag.current.view.x-dx/scale,y:drag.current.view.y-dy/scale}));
   };
   const endDrag = () => {drag.current=null;};
-  const pick = (plot:Plot,element:Element) => {if(!moved.current && matchesFilters(plot,filters,state)){onSelect(plot.id,false);showHover(plot,element,true);}};
+  const pick = (plot:Plot) => {if(!moved.current && matchesFilters(plot,filters,state)){if(window.matchMedia('(max-width:760px)').matches){setHover(null);flushSync(()=>setExpanded(false));onSelect(plot.id,true);}else{onSelect(plot.id,false);setHover(null);}}};
   const keyboardPick = (event:KeyboardEvent<SVGGElement>,plot:Plot,index:number) => {
     if(event.key==='Enter'||event.key===' ') {event.preventDefault();onSelect(plot.id,false);showHover(plot,event.currentTarget,true);return;}
     if(!['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(event.key)) return;
@@ -127,7 +127,7 @@ export function RiverOaksMap({venture,plots,state,filters,selected,onSelect,onFi
           return <g key={plot.id} ref={node=>{if(node)nodes.current.set(plot.id,node);else nodes.current.delete(plot.id);}}
             className={`site-parcel ${status.toLowerCase()} ${isSelected?'selected':''} ${included?'':'filtered'}`}
             role="button" aria-label={`Plot ${plotNumber(plot)}, ${plotStatusLabel(plot,state)}`} aria-pressed={isSelected} aria-disabled={!included}
-            tabIndex={included&&(isSelected||(!selected&&index===0))?0:-1} onClick={event=>pick(plot,event.currentTarget)} onKeyDown={event=>keyboardPick(event,plot,index)}
+            tabIndex={included&&(isSelected||(!selected&&index===0))?0:-1} onClick={()=>pick(plot)} onKeyDown={event=>keyboardPick(event,plot,index)}
             onPointerEnter={event=>{if(event.pointerType==='mouse'&&included&&!drag.current)showHover(plot,event.currentTarget);}} onPointerLeave={closeHover} onFocus={event=>showHover(plot,event.currentTarget)} onBlur={closeHover}>
             <title>{`Plot ${plotNumber(plot)} · Original plan ${plan.number} · ${plotStatusLabel(plot,state)} · ${plan.section}`}</title>
             <polygon points={plan.points.map(p=>p.join(',')).join(' ')} style={status==='Restricted'?{fill:`url(#${pattern})`}:undefined}/>
@@ -139,9 +139,9 @@ export function RiverOaksMap({venture,plots,state,filters,selected,onSelect,onFi
     <div className="plan-selection-strip">
       {selected?<><span><strong>Plot {plotNumber(selected)}</strong><span>{plotStatusLabel(selected,state)} · {selected.sitePlan?.section}</span></span><div><button className="text-button" onClick={()=>locate(selected)}>Locate selected</button><button className="button secondary" onClick={()=>{flushSync(()=>setExpanded(false));onSelect(selected.id,true);}}>View plot details</button></div></>:<span>No matching plots. Clear the filters to select a parcel.</span>}
     </div>
-    <p className="plan-help">Sharp vector plan at every zoom level. Hover a plot for measurements and customer details. Tap to keep its card open. Zoom and drag to explore; use arrow keys on the keyboard.</p>
-    <p className="plan-source">Graphical plan based on the supplied layout; boundaries and directions are approximate. Inventory and measurements: <a href={SOURCE_URL} target="_blank" rel="noreferrer">client-supplied source</a>, {SOURCE_DATE}. 141 source records; plots 142–143 await verification. Saved demo allocations remain protected.</p>
-    {hover&&hovered&&<div className={`plot-hover-card ${hover.pinned?'pinned':''}`} role={hover.pinned?'dialog':'tooltip'} onFocusCapture={()=>setHover(h=>h?{...h,pinned:true}:h)} aria-label={`Plot ${plotNumber(hovered)} information`} style={{left:hover.x,top:hover.y}} onPointerEnter={keepHover} onPointerLeave={closeHover}><header className="plot-hover-head"><div><span>RIVER OAKS · PHASE II</span><strong>Plot {plotNumber(hovered)}</strong></div><button className="icon-button" aria-label="Close plot information" onClick={()=>setHover(null)}><Icon name="close"/></button></header><div className="plot-hover-body"><Badge status={statusFor(hovered,state)} label={plotStatusLabel(hovered,state)}/><PlotSourceDetails plot={hovered} compact acceptedPlot={state.purchases.find(p=>p.plot.id===hovered.id)?.plot}/><div className="plot-hover-price"><span>{state.purchases.some(p=>p.plot.id===hovered.id)?'Accepted demo price':'Calculated demo price'}</span><strong>{money(currentPrice(hovered,state).total)}</strong></div><button className="button primary" onClick={()=>{setHover(null);flushSync(()=>setExpanded(false));onSelect(hovered.id,true);}}>View plot details</button></div></div>}
+    <p className="plan-help">Sharp vector plan at every zoom level. Hover a plot for a brief preview. Select it to review details. Zoom and drag to explore; use arrow keys on the keyboard.</p>
+    <p className="plan-source">Graphical plan based on the supplied layout; boundaries and directions are approximate. Inventory and measurements: <a href={SOURCE_URL} target="_blank" rel="noreferrer">client-supplied source</a>, {SOURCE_DATE}. {plots.filter(p=>p.sourceRecord).length} source records; unverified parcels remain restricted. Saved demo allocations remain protected.</p>
+    {hover&&hovered&&<div className={`plot-hover-card ${hover.pinned?'pinned':''}`} role={hover.pinned?'dialog':'tooltip'} onFocusCapture={()=>setHover(h=>h?{...h,pinned:true}:h)} aria-label={`Plot ${plotNumber(hovered)} information`} style={{left:hover.x,top:hover.y}} onPointerEnter={keepHover} onPointerLeave={closeHover}><header className="plot-hover-head"><div><span>RIVER OAKS · PHASE II</span><strong>Plot {plotNumber(hovered)}</strong></div><button className="icon-button" aria-label="Close plot information" onClick={()=>setHover(null)}><Icon name="close"/></button></header><div className="plot-hover-body"><Badge status={statusFor(hovered,state)} label={plotStatusLabel(hovered,state)}/><p>{hovered.sourceMissing?'Area unverified':areaText(hovered.area)+' sq yd · SUDA area'}</p><div className="plot-hover-price"><span>{state.purchases.some(p=>p.plot.id===hovered.id)?'Accepted demo price':'Calculated demo price'}</span><strong>{hovered.sourceMissing?'Unavailable':money(currentPrice(hovered,state).total)}</strong></div><button className="button primary" onClick={()=>{setHover(null);flushSync(()=>setExpanded(false));onSelect(hovered.id,true);}}>View plot details</button></div></div>}
     <p role="status" className={message?'plan-feedback':'sr-only'}>{message}</p>
   </>;
   return <section className="real-layout-card" aria-label="River Oaks layout selector">

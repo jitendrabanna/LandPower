@@ -1,0 +1,36 @@
+
+> radiant-terra-demo@1.0.0 test:server
+> node --env-file=.env.server --test server/tests/*.test.ts
+
+✔ password hashes are salted; full identity encryption is randomized and bound to its customer/field (956.5186ms)
+✔ mandatory Aadhaar and optional PAN validate server-side, with exact positive INR (0.7734ms)
+✔ customer signup, login and session return only owned masked identity; raw Aadhaar is absent from stored outcomes/audit (319.1217ms)
+✔ staff creates more than two customers; duplicate Aadhaar/email cannot claim an existing account (460.1148ms)
+✔ activation code is encrypted, expires/consumes once, and creates only the selected customer account (314.1722ms)
+✔ staff can reserve for an existing customer and preserves accepted price/context without payment evidence (38.1184ms)
+✔ customer cannot reserve for another owner or list their reservations; role/price injection is rejected (339.7879ms)
+✔ two concurrent customers cannot reserve the same plot (318.4182ms)
+✔ same operation double-click produces one reservation; terminal replay ignores changed lifecycle but never overwrites (203.6151ms)
+✔ stale revisions and status/allocation conflicts block new reservations (34.7842ms)
+✔ a database save failure rolls back plot, reservation, audit and operation together (38.9954ms)
+✔ lost-response recovery returns committed result; uncommitted recovery tombstone stops a delayed original (19.8188ms)
+✔ deactivate/reactivate and role changes invalidate old sessions and outcome access (510.2302ms)
+✔ HTTP boundary rejects CSRF, cross-origin, anonymous access and request oversize; cookie is HttpOnly (207.3688ms)
+✔ public catalogue DTO contains no customer, credentials, identity or operation data; repeat reads are side effect free (9.1375ms)
+✔ server rate limiting persists across requests (8.8438ms)
+✔ runtime database role is not a superuser and cannot edit/delete immutable audit or outcomes (4.3181ms)
+✔ Phase 2 seed uses durable bytes and stable keys, and reruns preserve edits, unpublication and archives (1638.256ms)
+✔ gallery mutations enforce assignment, identity, CSRF, safe decoding, conflict checks and protected bytes (440.2635ms)
+✔ public venture preserves source geometry and precision while excluding private source fields (8.9278ms)
+✔ customer booking is session-bound, atomic and idempotent; stale quotes and restricted plots create no purchase (535.073ms)
+✔ customer enquiries persist before purchase and reject another customer and stale replies (431.056ms)
+✔ employee HTTP login and upload publish to an independent anonymous session after service restart (268.153ms)
+✔ competing server-simulation bookings and storage failures preserve atomic allocations and accepted terms (416.6972ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7807.9282

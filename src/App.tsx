@@ -1,3 +1,4 @@
+import { SalesModal } from './components/SalesCommon.tsx';
 import { AdministrationWorkspace } from './components/Administration.tsx';
 import { setAdministrationScenario } from './services/mockAdministrationService.ts';
 import { currentStaff, activeStaffChoices, selectStaff, STAFF_ROLES, hasStaffMode } from './domain/staffAccess.ts';
@@ -48,6 +49,7 @@ import { collections } from './domain/collections.ts';
 import { DocumentSummaryView } from './components/DocumentSummary.tsx';
 import { readQuotation } from './services/mockSalesService.ts';
 
+const allowWorkspaceRoute=()=>true;
 type OpenModal = null | { type: 'controls' } | { type: 'reset'; fromControls: boolean } | { type: 'enquiry';ventureId:VentureId;plotId?:string;campaignId?:string } | { type: 'booking'; plot: Plot;salesContext?:BookingSalesContext;quotation?:Quotation };
 type BookingContinuation = {generation:string;epoch:number;profileId:ProfileId;plotId:string}|null;
 export function App({ store }: { store: DemoStore }) {
@@ -76,7 +78,7 @@ function CustomerDemo({ store, snapshot,bookingContinuation,onBookingContinuatio
   const navigationGuard=useRef<(proceed?:()=>void)=>boolean>(()=>true);
   const setNavigationGuard=useCallback((guard:(proceed?:()=>void)=>boolean)=>{navigationGuard.current=guard;},[]);
   const canNavigate=useCallback((proceed?:()=>void)=>navigationGuard.current(proceed),[]);
-  const route = useRoute(canNavigate);
+  const route = useRoute(store.remote?allowWorkspaceRoute:canNavigate);
   const [modal, setModal] = useState<OpenModal>(()=>{
     if(bookingContinuation&&state.workspace.context.mode==='customer'&&state.generation===bookingContinuation.generation&&state.profileId===bookingContinuation.profileId&&state.workspace.context.epoch===bookingContinuation.epoch){
       const plot=state.catalog.plots.find(p=>p.id===bookingContinuation.plotId);
@@ -91,7 +93,9 @@ function CustomerDemo({ store, snapshot,bookingContinuation,onBookingContinuatio
   const [documentsPreferences,setDocumentsPreferences]=useState<DocumentsPreferences>({tab:'cases',ventureId:'grove',search:'',readiness:'',caseId:'',versionId:''});
   const [collectionsPreferences,setCollectionsPreferences]=useState<CollectionsPreferences>({search:'',venture:'',status:'',selectedId:''});
   const [financePreferences,setFinancePreferences]=useState<FinancePreferences>({selectedId:'',status:''});
-  const [salesPreferences,setSalesPreferences]=useState<SalesPreferences>({ventureId:'grove',selectedId:'',search:'',progress:''});
+  const [salesPreferences,setSalesPreferences]=useState<SalesPreferences>(()=>(store.viewState.sales as SalesPreferences)??{ventureId:'grove',selectedId:'',search:'',progress:''});
+  useEffect(()=>{store.viewState.sales=salesPreferences;},[store,salesPreferences]);
+  useEffect(()=>{if(!store.remote)return;const leave=(e:Event)=>{if(!canNavigate())e.preventDefault();};const navigate=(e:Event)=>{if(!canNavigate((e as CustomEvent<()=>void>).detail))e.preventDefault();};window.addEventListener('radiant-portal-leave',leave);window.addEventListener('radiant-workspace-navigate',navigate);return()=>{window.removeEventListener('radiant-portal-leave',leave);window.removeEventListener('radiant-workspace-navigate',navigate);};},[store,canNavigate]);
   const [enquirySelection,setEnquirySelection]=useState<Partial<Record<ProfileId,string>>>({});
   const [enquiryMessage,setEnquiryMessage]=useState('');
   const [announcement, setAnnouncement] = useState('');
@@ -146,6 +150,7 @@ function CustomerDemo({ store, snapshot,bookingContinuation,onBookingContinuatio
     try { store.reset(); navigate('explore'); } catch { setModal(null); }
   };
   const commitMode=(mode:DemoMode)=>{
+    if(store.remote){window.open('/','_blank','noopener,noreferrer');return;}
     if(!update(s=>setDemoMode(s,mode))) return;
     setModal(null);
     if(mode==='administration'){navigate('administration');
@@ -182,7 +187,7 @@ function CustomerDemo({ store, snapshot,bookingContinuation,onBookingContinuatio
   };
   return <>
     <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); document.getElementById('main')?.focus(); }}>Skip to content</a>
-    <Header view={route.view} state={state} onProfile={changeProfile} onControls={() => setModal({ type: 'controls' })} />
+    {!store.remote&&<Header view={route.view} state={state} onProfile={changeProfile} onControls={() => setModal({ type: 'controls' })} />}
     {error && <div className="storage-warning" role="alert"><Icon name="warning" /><span>{error}</span><button className="text-button" onClick={() => setModal({ type: 'reset', fromControls: false })}>Reset Demo</button></div>}
     {routePermitted(state,route.view)?<>
     {route.view==='administration'&&<AdministrationWorkspace state={state} store={store} onGuard={setNavigationGuard} onCustomer={()=>changeMode('customer')} onControls={()=>setModal({type:'controls'})}/>}
@@ -206,13 +211,14 @@ function CustomerDemo({ store, snapshot,bookingContinuation,onBookingContinuatio
     {route.view === 'account' && <Account key={state.workspace.context.epoch} onGuard={setNavigationGuard} store={store} state={state} profile={profile} purchases={purchases} selectedId={selectedIds[state.profileId] ?? ''} onSelect={selectPurchase} />}
     {route.view === 'receipt' && <Receipt store={store} state={state} purchase={receipt} finance={state.workspace.context.mode==='finance'} />}
     </>:<main id="main" className="main"><h1>This workspace is unavailable to your current role.</h1><button className="button secondary" onClick={()=>setModal({type:'controls'})}>Choose a profile</button></main>}
-    <Footer />
+    {!store.remote&&<Footer />}
     {modal?.type==='enquiry'&&<EnquiryCapture key={state.profileId} state={state} store={store} ventureId={modal.ventureId} plotId={modal.plotId} sourceCampaignId={modal.campaignId} onClose={()=>setModal(null)} onCreated={(id,message)=>{setEnquirySelection(p=>({...p,[state.profileId]:id}));setEnquiryMessage(message??'');setModal(null);navigate('enquiries');}}/>}
     {modal?.type === 'booking' && <BookingDialog salesContext={modal.salesContext} sharedQuotation={modal.quotation} key={`${state.profileId}:${modal.plot.ventureId}:${modal.plot.id}`} state={state} plot={modal.plot} store={store} onProfile={changeBookingProfile} onClose={() => {onBookingContinuation(null);setModal(null);}} onSuccess={purchase => {
       if (store.getSnapshot().data.profileId !== purchase.profileId) return;
       selectPurchase(purchase.id); setModal(null); setAnnouncement(`Demo booking confirmed. Reference ${purchase.id}.`); navigate('account');
     }} />}
-    {modal?.type === 'controls' && <DemoControls choices={activeStaffChoices(state)} currentStaffId={currentStaff(state)?.id} onStaff={chooseStaff} administrationResult={hasStaffMode(state,'administration')?state.administration?.nextAction:undefined} onAdministrationResult={value=>update(s=>setAdministrationScenario(s,value))} websiteResult={state.websiteContent?.nextAction} onWebsiteResult={value=>update(s=>setWebsiteScenario(s,value))} managementResult={readManagement(state.management).nextRefresh} onManagementResult={nextRefresh=>update(s=>({...s,management:{...readManagement(s.management),nextRefresh}}))} supportResult={supportState(state).nextAction} onSupportResult={nextAction=>update(s=>({...s,revision:s.revision+1,support:{...supportState(s),nextAction}}))} registrationResult={registrationState(state).nextAction} onRegistrationResult={nextAction=>update(s=>({...s,revision:s.revision+1,registration:{...registrationState(s),nextAction}}))} bankControls={<BankDemoControls state={state} store={store}/>} instalmentResult={collections(state).nextPayment} onInstalmentResult={nextPayment=>update(s=>({...s,revision:s.revision+1,collections:{...collections(s),nextPayment}}))} documentResult={state.documents.nextAction} onDocumentResult={nextAction=>update(s=>({...s,revision:s.revision+1,documents:{...s.documents,nextAction}}))} financeResult={state.finance.nextAction} onFinanceResult={nextAction=>update(s=>({...s,revision:s.revision+1,finance:{...s.finance,nextAction}}))} salesResult={state.sales.nextAction} onSalesResult={nextAction=>update(s=>({...s,revision:s.revision+1,sales:{...s.sales,nextAction}}))} marketingResult={state.workspace.nextMarketing} onMarketingResult={nextMarketing=>update(s=>({...s,revision:s.revision+1,workspace:{...s.workspace,nextMarketing}}))} mode={state.workspace.context.mode} onMode={changeMode} saveResult={state.workspace.nextSave} onSaveResult={nextSave=>update(s=>({...s,revision:s.revision+1,workspace:{...s.workspace,nextSave}}))} result={state.nextPayment} onResult={changePayment} onClose={() => setModal(null)} onReset={() => setModal({ type: 'reset', fromControls: true })} />}
+    {modal?.type==='controls'&&store.remote&&<SalesModal title="Administrator workspace" context="AUTHENTICATED ACCOUNT" onClose={()=>setModal(null)}><p>{currentStaff(state)?.name} remains the actor in every workspace. Changes are saved through the server.</p><p>Demo settings belong to the separate browser simulation.</p><a href="/#explore" target="_blank" rel="noreferrer">Open browser simulation</a></SalesModal>}
+    {modal?.type === 'controls' && !store.remote && <DemoControls choices={activeStaffChoices(state)} currentStaffId={currentStaff(state)?.id} onStaff={chooseStaff} administrationResult={hasStaffMode(state,'administration')?state.administration?.nextAction:undefined} onAdministrationResult={value=>update(s=>setAdministrationScenario(s,value))} websiteResult={state.websiteContent?.nextAction} onWebsiteResult={value=>update(s=>setWebsiteScenario(s,value))} managementResult={readManagement(state.management).nextRefresh} onManagementResult={nextRefresh=>update(s=>({...s,management:{...readManagement(s.management),nextRefresh}}))} supportResult={supportState(state).nextAction} onSupportResult={nextAction=>update(s=>({...s,revision:s.revision+1,support:{...supportState(s),nextAction}}))} registrationResult={registrationState(state).nextAction} onRegistrationResult={nextAction=>update(s=>({...s,revision:s.revision+1,registration:{...registrationState(s),nextAction}}))} bankControls={<BankDemoControls state={state} store={store}/>} instalmentResult={collections(state).nextPayment} onInstalmentResult={nextPayment=>update(s=>({...s,revision:s.revision+1,collections:{...collections(s),nextPayment}}))} documentResult={state.documents.nextAction} onDocumentResult={nextAction=>update(s=>({...s,revision:s.revision+1,documents:{...s.documents,nextAction}}))} financeResult={state.finance.nextAction} onFinanceResult={nextAction=>update(s=>({...s,revision:s.revision+1,finance:{...s.finance,nextAction}}))} salesResult={state.sales.nextAction} onSalesResult={nextAction=>update(s=>({...s,revision:s.revision+1,sales:{...s.sales,nextAction}}))} marketingResult={state.workspace.nextMarketing} onMarketingResult={nextMarketing=>update(s=>({...s,revision:s.revision+1,workspace:{...s.workspace,nextMarketing}}))} mode={state.workspace.context.mode} onMode={changeMode} saveResult={state.workspace.nextSave} onSaveResult={nextSave=>update(s=>({...s,revision:s.revision+1,workspace:{...s.workspace,nextSave}}))} result={state.nextPayment} onResult={changePayment} onClose={() => setModal(null)} onReset={() => setModal({ type: 'reset', fromControls: true })} />}
     {modal?.type === 'reset' && <ResetDialog onCancel={() => setModal(modal.fromControls ? { type: 'controls' } : null)} onConfirm={reset} />}
     <div id="announcer" className="sr-only" aria-live="polite" aria-atomic="true">{announcement}</div>
   </>;

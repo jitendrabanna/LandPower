@@ -10,6 +10,7 @@ import { applyFinance } from '../domain/finance.ts';
 import { activePlans, defaultPlan } from '../domain/paymentPlans.ts';
 
 export async function financeMutation(store:DemoStore,request:FinanceRequest,options:MockOptions):Promise<FinanceResult<FinanceOutcome>> {
+  if(store.remote)return store.remote.call('finance',request,options.signal);
   const start=store.getSnapshot().data,submitted=structuredClone(request);
   try{return await runMockRequest(store,options,async signal=>{
     const commit=():FinanceResult<FinanceOutcome>=>{

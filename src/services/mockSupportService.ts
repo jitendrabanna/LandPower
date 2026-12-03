@@ -15,6 +15,7 @@ export async function readSupport<T>(store:DemoStore,options:MockOptions,select:
 }
 const uncertain=():SupportResult<never>=>({ok:false,code:'uncertain',message:'Result not confirmed — check this original action before another save. No external action occurs independently of the saved demo.'});
 export async function supportMutation(store:DemoStore,input:SupportInvocation,options:MockOptions):Promise<SupportResult<SupportOutcome>>{
+  if(store.remote)return store.remote.call('support',input,options.signal);
   const r=structuredClone(input),start=store.getSnapshot().data;
   try{
     check(!options.signal.aborted,'cancelled','This view is no longer current.');
@@ -42,7 +43,7 @@ export async function supportMutation(store:DemoStore,input:SupportInvocation,op
     },{generation:r.generation,profileId:start.profileId,contextEpoch:r.contextEpoch});
   }catch(e){if(e instanceof DOMException&&e.name==='AbortError')return {ok:false,code:'cancelled',message:'View changed. Check this original action when returning.'};if(store.getSnapshot().error)return uncertain();return supportError(e);}
 }
-export function dismissSupportRecovery(store:DemoStore,r:SupportInvocation,cancel=false):SupportResult<true>{try{store.update(s=>clearSupportRecovery(s,r,cancel));return {ok:true,value:true};}catch(e){return store.getSnapshot().error?uncertain():supportError(e);}}
+export function dismissSupportRecovery(store:DemoStore,r:SupportInvocation,cancel=false):SupportResult<true>{try{if(store.remote)return supportTerminal(store.getSnapshot().data,r)||store.remote.confirmed(r)?{ok:true,value:true}:uncertain();store.update(s=>clearSupportRecovery(s,r,cancel));return {ok:true,value:true};}catch(e){return store.getSnapshot().error?uncertain():supportError(e);}}
 export function supportRecovery(s:DemoState,scope:string){
   supportRole(s);const actor=supportActor(s),handles=supportState(s).recovery.filter(h=>h.actorId===actor.id&&h.role===actor.role&&h.generation===s.generation&&recoveryScope(h)===scope);
   check(handles.every(h=>supportKey(h)===supportKey(supportState(s).recovery.find(x=>x.operationId===h.operationId))),'unavailable','Recovery records need review.');

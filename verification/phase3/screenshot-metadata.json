@@ -1,0 +1,47 @@
+[
+  {
+    "file": "admin-overview-desktop.jpg",
+    "width": 1264,
+    "height": 1949
+  },
+  {
+    "file": "demo-controls-desktop.jpg",
+    "width": 1440,
+    "height": 1000
+  },
+  {
+    "file": "demo-controls-mobile.jpg",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "file": "enquiry-details-desktop.jpg",
+    "width": 1440,
+    "height": 1000
+  },
+  {
+    "file": "enquiry-details-mobile.jpg",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "file": "new-enquiry-desktop.jpg",
+    "width": 1440,
+    "height": 1000
+  },
+  {
+    "file": "new-enquiry-mobile.jpg",
+    "width": 390,
+    "height": 844
+  },
+  {
+    "file": "sales-desktop.jpg",
+    "width": 1424,
+    "height": 1034
+  },
+  {
+    "file": "sales-mobile.jpg",
+    "width": 374,
+    "height": 1535
+  }
+]
