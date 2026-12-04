@@ -1,0 +1,122 @@
+LAND POWER — LOCAL CONTENT AND LINK AUDIT
+Reviewed and implemented: 4 December 2026
+Repository: D:\Radiant Terra\radiant-terra-demo
+Local site: http://127.0.0.1:5183/
+
+RESULT
+Replaced all nine customer-facing HTTP links to landpower.in with local content.
+Eight distinct former external destinations are now served by local hash routes;
+the two About links have separate story and leadership entry points.
+No interstitial, external iframe or hotlink is needed. Local routes reuse the existing
+public application router and work when opened directly, refreshed or revisited.
+
+COMPLETE LINK MAP
+1. Homepage About section — Read our full story
+   Former: https://www.landpower.in/about
+   Local: http://127.0.0.1:5183/#company
+2. Homepage leadership — Meet the people behind Land Power
+   Former: https://www.landpower.in/about
+   Local: http://127.0.0.1:5183/#company/leadership
+3. Homepage customer perspective — Published customer feedback
+   Former: https://www.landpower.in/#testimonials
+   Local: http://127.0.0.1:5183/#testimonials
+4. Open Plots detail — Read the published service information
+   Former: https://www.landpower.in/services/open-plots
+   Local: http://127.0.0.1:5183/#services/open-plots
+5. Luxury Villas detail — Read the published service information
+   Former: https://www.landpower.in/services/luxury-villas
+   Local: http://127.0.0.1:5183/#services/luxury-villas
+6. Residential detail — Read the published service information
+   Former: https://www.landpower.in/services/residential-spaces
+   Local: http://127.0.0.1:5183/#services/residential
+7. Commercial detail — Read the published service information
+   Former: https://www.landpower.in/services/commercial-spaces
+   Local: http://127.0.0.1:5183/#services/commercial
+8. Shared public footer — Privacy Policy
+   Former: https://www.landpower.in/privacy-policy
+   Local: http://127.0.0.1:5183/#privacy-policy
+9. Shared public footer — Terms & Conditions
+   Former: https://www.landpower.in/terms-and-conditions
+   Local: http://127.0.0.1:5183/#terms-and-conditions
+
+The four existing service routes now contain the complete local service guides,
+replacing their old outbound "Read the published service information" action.
+Homepage category buttons, empty-filter suggestions and footer offerings use the
+same destinations. Shared footer changes also apply to the venture page.
+A tenth source-only URL, PUBLIC_CONTACT.source, was unused metadata, not a customer
+link; it was removed from the runtime data. Source attribution is retained here.
+
+CONTENT AND DESIGN
+Reviewed all eight source pages listed above (testimonials on the homepage).
+Copies are retained in sources/ for audit. Content is carefully paraphrased;
+the existing customer quotation remains attributed to Sri Mantri Rajasekhar Garu.
+No ratings, reviews, inventory, financial returns or project approvals were invented.
+The company page includes philosophy, values, Ramakrishna Rompivalasa and
+M. Jagannadha Rao. Service pages add clear features, questions, category navigation,
+property-filter handoff and the original site-visit dialog.
+Privacy and terms retain the meaning of the published policies, with clear sections.
+These are locally maintained content snapshots, not automatic synchronisation.
+
+Original ivory/gold styling, company logo and existing imagery are preserved.
+Two original assets were added without modification:
+  /assets/land-power/strategy-advisor.jpg
+  Source: https://www.landpower.in/assets/CUSTOMERS/JAGANNADHA%20RAO.jpg
+  /assets/land-power/commercial-original.png
+  Source: https://www.landpower.in/assets/services/commercial.png
+All new page images are served locally. The logo is byte-for-byte identical to HEAD.
+
+FUNCTIONALITY PRESERVED
+Customer and Employee Login continue to /portal?entry=customer and
+/portal?entry=employee. No authentication, business service, database, pricing,
+booking, payment, customer record or staff workspace code was changed.
+Phone, email, WhatsApp, Google Maps and the original client-supplied layout-source
+link retain their existing destinations. Mail addresses ending in landpower.in are
+contact addresses, not links that redirect to the external application.
+The site-visit flow still opens contact options; it does not claim a confirmed visit.
+No database record or customer enquiry was created during this task.
+
+CHECKS ACTUALLY RUN
+PASS: 624 existing application tests.
+PASS: TypeScript noEmit; ESLint on all touched TS/TSX files with zero warnings.
+PASS: Vite production build; git diff --check.
+PASS: Application-source scan: zero remaining HTTP(S) landpower.in references
+      across src, public, server and scripts.
+PASS: Original logo byte comparison and SHA-256.
+PASS: Clicked all three original homepage story/leadership/customer links.
+PASS: Nine content routes checked at 390px; all fit the viewport.
+PASS: Desktop navigation, policies, service guides, FAQ disclosure, page titles,
+      leadership scroll/focus, Back navigation, refresh and mobile menu/Escape.
+PASS: Open Plots site-visit dialog retains its selected category and contact actions.
+PASS: Open Plots → matching venture filter → River Oaks Phase-II. Existing map
+      shows 143 parcels and 141 source records; gallery shows 10 published photos.
+      No browser console errors were observed.
+No database regression suite was rerun because no server or database code changed.
+Build retains the existing advisory for the ~794 KB shared workspace chunk.
+
+Commands from the repository, using D:\DevTools\nodejs\node.exe:
+  node --test tests/*.test.ts
+  node node_modules/typescript/bin/tsc --noEmit
+  node node_modules/eslint/bin/eslint.js src/components/PublicContent.tsx src/components/PublicHomepage.tsx src/components/PublicSections.tsx src/domain/publicContent.ts src/domain/publicMarketing.ts src/main.tsx --max-warnings 0
+  node node_modules/vite/bin/vite.js build
+  git diff --check
+Additional Python source/link/asset audits and browser checks are saved beside this report.
+
+CHANGED / ADDED APPLICATION FILES
+src/components/PublicHomepage.tsx
+src/components/PublicSections.tsx
+src/components/PublicContent.tsx (new)
+src/domain/publicMarketing.ts
+src/domain/publicContent.ts (new)
+src/public-content.css (new)
+src/main.tsx
+public/assets/land-power/strategy-advisor.jpg (new original asset)
+public/assets/land-power/commercial-original.png (new original asset)
+
+EVIDENCE AND HANDOFF
+screenshots.html: desktop/mobile screenshot gallery
+browser-checks.json: actual routes, headings, viewport widths and link checks
+source-audit.json: remaining-link scan, logo hash and reviewed source pages
+venture-regression.txt: existing layout/gallery handoff result
+application-tests.txt, typecheck.txt, lint.txt, build.txt, diff-check.txt: check logs
+The existing local frontend/API/database remain running. No deployment or Git commit.
+No additional service connection is needed for these local content pages.

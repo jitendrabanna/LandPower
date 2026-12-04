@@ -10,6 +10,7 @@ import './land-power.css';
 import './sales.css';
 import './finance.css';
 import './public-homepage.css';
+import './public-content.css';
 import './phase2.css';
 import './phase3.css';
 

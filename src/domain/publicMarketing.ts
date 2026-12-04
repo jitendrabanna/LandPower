@@ -12,14 +12,13 @@ export const PUBLIC_CONTACT = Object.freeze({
   email: 'info@landpower.in',
   salesEmail: 'sales@landpower.in',
   address: 'No. 49-47-9, Flat Nos. 201 & 202, Prathapas Pride, Santhipuram, Akkayapalem, Visakhapatnam – 530016, Andhra Pradesh, India',
-  source: 'https://www.landpower.in/',
 });
 
 export const PROPERTY_CATEGORIES = [
-  { id: 'open-plots', name: 'Open Plots', icon: 'map', source: 'https://www.landpower.in/services/open-plots', description: 'Explore planned open-plot layouts with roads, landscaping and supporting infrastructure. Ask our team for the layout, location and documentation of the project that interests you.' },
-  { id: 'luxury-villas', name: 'Luxury Villas', icon: 'home', source: 'https://www.landpower.in/services/luxury-villas', description: 'Discover Land Power’s villa offering and speak with the team about the homes, designs and locations currently available.' },
-  { id: 'residential', name: 'Residential', icon: 'home', source: 'https://www.landpower.in/services/residential-spaces', description: 'Learn about residential spaces and gated communities. Request information about current developments and the amenities of a specific property.' },
-  { id: 'commercial', name: 'Commercial', icon: 'bank', source: 'https://www.landpower.in/services/commercial-spaces', description: 'Explore Land Power’s commercial property offering. Contact the team to discuss your space requirements and the locations available.' },
+  { id: 'open-plots', name: 'Open Plots', icon: 'map', href: '#services/open-plots', description: 'Explore planned open-plot layouts with roads, landscaping and supporting infrastructure. Ask our team for the layout, location and documentation of the project that interests you.' },
+  { id: 'luxury-villas', name: 'Luxury Villas', icon: 'home', href: '#services/luxury-villas', description: 'Discover Land Power’s villa offering and speak with the team about the homes, designs and locations currently available.' },
+  { id: 'residential', name: 'Residential', icon: 'home', href: '#services/residential', description: 'Learn about residential spaces and gated communities. Request information about current developments and the amenities of a specific property.' },
+  { id: 'commercial', name: 'Commercial', icon: 'bank', href: '#services/commercial', description: 'Explore Land Power’s commercial property offering. Contact the team to discuss your space requirements and the locations available.' },
 ] as const;
 export type PropertyType = typeof PROPERTY_CATEGORIES[number]['id'];
 export const DEVELOPMENT_STATUSES = ['ongoing', 'upcoming', 'completed'] as const;

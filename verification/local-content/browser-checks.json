@@ -1,0 +1,129 @@
+{
+  "desktop": [
+    {
+      "externalLandPower": [],
+      "h1": "A home with room for you.",
+      "hash": "#services/luxury-villas",
+      "loginLinks": [
+        "/portal?entry=customer",
+        "/portal?entry=employee"
+      ],
+      "overflow": false,
+      "title": "Luxury villas | Land Power"
+    },
+    {
+      "externalLandPower": [],
+      "h1": "Everyday life, well considered.",
+      "hash": "#services/residential",
+      "loginLinks": [
+        "/portal?entry=customer",
+        "/portal?entry=employee"
+      ],
+      "overflow": false,
+      "title": "Residential spaces | Land Power"
+    },
+    {
+      "externalLandPower": [],
+      "h1": "A place for your next chapter.",
+      "hash": "#services/commercial",
+      "loginLinks": [
+        "/portal?entry=customer",
+        "/portal?entry=employee"
+      ],
+      "overflow": false,
+      "title": "Commercial spaces | Land Power"
+    },
+    {
+      "externalLandPower": [],
+      "h1": "Privacy Policy",
+      "hash": "#privacy-policy",
+      "loginLinks": [
+        "/portal?entry=customer",
+        "/portal?entry=employee"
+      ],
+      "overflow": false,
+      "title": "Privacy Policy | Land Power"
+    },
+    {
+      "externalLandPower": [],
+      "h1": "Terms & Conditions",
+      "hash": "#terms-and-conditions",
+      "loginLinks": [
+        "/portal?entry=customer",
+        "/portal?entry=employee"
+      ],
+      "overflow": false,
+      "title": "Terms & Conditions | Land Power"
+    }
+  ],
+  "mobile": [
+    {
+      "externalLandPower": 0,
+      "h1": "Good places beginwith good principles.",
+      "hash": "#company",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "Good places beginwith good principles.",
+      "hash": "#company/leadership",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "A place means morewhen it feels right.",
+      "hash": "#testimonials",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "Room to build your future.",
+      "hash": "#services/open-plots",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "A home with room for you.",
+      "hash": "#services/luxury-villas",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "Everyday life, well considered.",
+      "hash": "#services/residential",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "A place for your next chapter.",
+      "hash": "#services/commercial",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "Privacy Policy",
+      "hash": "#privacy-policy",
+      "scrollWidth": 375,
+      "width": 390
+    },
+    {
+      "externalLandPower": 0,
+      "h1": "Terms & Conditions",
+      "hash": "#terms-and-conditions",
+      "scrollWidth": 375,
+      "width": 390
+    }
+  ],
+  "originalHomepageLinks": "All three clicked successfully; local story, leadership focus and customer perspective confirmed.",
+  "siteVisit": "Open Plots context retained; WhatsApp/phone/email options unchanged.",
+  "faq": "Expanded the plot exploration answer successfully.",
+  "refresh": "Terms page retained after browser reload.",
+  "mobileMenu": "Opened and closed with Escape."
+}

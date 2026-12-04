@@ -1,0 +1,1 @@
+Opened River Oaks Phase-II from the Open Plots local service page via the existing property filter. Rendered 143 mapped parcels, 141 source records, interactive layout and 10 published gallery photos. No browser console errors. No records changed.
