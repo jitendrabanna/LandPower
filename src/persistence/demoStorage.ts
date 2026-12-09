@@ -174,6 +174,8 @@ export function readState(raw: string | null): DemoState {
 
 export interface DemoSnapshot { data: DemoState; error: string }
 export interface WorkspaceTransport {
+  read<T>(action:string,args:unknown,signal?:AbortSignal):Promise<T>;
+  authorize():Promise<void>;
   call<T>(action:string,request:unknown,signal:AbortSignal):Promise<T>;
   refresh():Promise<void>;
   confirmed(request:unknown):boolean;
@@ -185,13 +187,15 @@ export class DemoStore {
   private storage: StorageAdapter;
   private snapshot: DemoSnapshot;
   private listeners = new Set<() => void>();
+  private projected=false;
 
-  constructor(storage: StorageAdapter) {
+  constructor(storage: StorageAdapter, projected=false) {
+    this.projected=projected;
     this.storage = storage;
     this.snapshot = { data: newState(), error: '' };
     try {
       const raw = storage.getItem(BRAND.storageKey);
-      const data = raw !== null ? readState(raw) : this.snapshot.data;
+      const data = raw !== null ? (projected?JSON.parse(raw) as DemoState:readState(raw)) : this.snapshot.data;
       // Persist the normalized v1 snapshot, including activity backfilled from saved records.
       const normalized = JSON.stringify(data);
       if (raw !== normalized) storage.setItem(BRAND.storageKey, normalized);
@@ -204,7 +208,7 @@ export class DemoStore {
   readForReport(): DemoState {
     const raw=this.storage.getItem(BRAND.storageKey);
     if(raw===null)throw new Error('Saved data is unavailable. Reopen after restoring the demo.');
-    return readState(raw);
+    return this.projected?JSON.parse(raw) as DemoState:readState(raw);
   }
   /** Reread the one saved dataset, including changes awaiting a storage event. */
   refresh(): DemoSnapshot {
@@ -253,7 +257,7 @@ export class DemoStore {
     this.publish({ data: next, error: '' });
   }
   synchronize(raw: string | null): void {
-    try { this.publish({ data: readState(raw), error: '' }); }
+    try { this.publish({ data: this.projected&&raw?JSON.parse(raw) as DemoState:readState(raw), error: '' }); }
     catch (error) { this.publish({ ...this.snapshot, error: storageMessage(error) }); }
   }
 }

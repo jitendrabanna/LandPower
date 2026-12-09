@@ -23,7 +23,7 @@ export function MyEnquiries({state,store,selectedId,onSelect,onContinue,onPurcha
   const e=items.find(e=>e.id===selectedId)??items.at(-1);
   return <main id="main" tabIndex={-1} className="main enquiries-main"><AccountTabs enquiries/><div className="sales-heading"><div><span className="eyebrow">MY ACCOUNT</span><h1>My Enquiries</h1><p>Your conversations, visits and indicative quotations.</p></div>{items.length>0&&<label>Choose an enquiry<select value={e?.id??''} onChange={v=>onSelect(v.target.value)}>{items.map(e=><option key={e.id} value={e.id}>{e.reference} · {e.context.venture}{e.context.plot?' · '+e.context.plot:''}</option>)}</select></label>}</div>
     {loading&&<p role="status">Updating saved enquiries…</p>}{error&&<p className="notice error" role="alert">{error}</p>}
-    {!e&&!loading&&<section className="empty-account"><h2>No enquiries yet</h2><p>Ask about a venture or plot from Explore Plots. You can also book directly.</p><a className="button primary" href="#explore">Explore Plots</a></section>}
+    {!e&&!loading&&<section className="empty-account"><h2>No enquiries yet</h2><p>Ask about a venture or plot from Explore Plots. You can also book directly.</p><a className="button primary" href="#explore?mode=local">Explore Plots</a></section>}
     {e&&<CustomerEnquiryDetail key={e.id} enquiry={e} state={state} store={store} onContinue={onContinue} onPurchase={onPurchase} onGuard={onGuard} initialMessage={initialMessage}/>}
   </main>;
 }

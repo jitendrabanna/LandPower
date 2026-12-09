@@ -1,3 +1,4 @@
+import { validWebsiteRequest } from './siteVisitRequest.ts';
 import type { DemoState, Purchase } from './types.ts';
 import type { ManagementSnapshot, ReportKey, ReportRow, Cell } from './managementTypes.ts';
 import { REPORTS } from './managementDefinitions.ts';
@@ -25,7 +26,7 @@ export function buildManagementSnapshot(s:DemoState,at:string,id:string):Managem
   if(eventInstant(at)===null)throw new ManagementError('unavailable','The capture clock is unavailable.');
   const reports=Object.fromEntries(REPORTS.map(d=>[d.key,[]])) as unknown as Record<ReportKey,ReportRow[]>;
   const snap:ManagementSnapshot={id,capturedAt:at,istDate:businessDate(at),sourceRevision:s.revision,ventures:s.catalog.ventures.filter(v=>s.catalog.ventures.filter(x=>x.id===v.id).length===1).map(v=>({id:v.id,name:text(v.name,v.id)})),reports,issues:[],definitions:structuredClone(REPORTS)};
-  const scope=(v:string)=>snap.ventures.some(x=>x.id===v)?v:null;
+  const scope=(v:string|null)=>snap.ventures.some(x=>x.id===v)?v:null;
   const quality=(key:string,ventureId:string|null,report:ReportKey,label:string)=>{if(!snap.issues.some(x=>x.key===key&&x.report===report&&x.label===label))snap.issues.push({key,ventureId,report,label});};
   const add=(report:ReportKey,key:string,ventureId:string|null,cells:Record<string,Cell>,predicates:string[]=[],extra:Partial<Pick<ReportRow,'eventAt'|'groupId'>>={})=>{
     const issue=text(cells.issue,'');
@@ -93,15 +94,15 @@ export function buildManagementSnapshot(s:DemoState,at:string,id:string):Managem
   for(const e of s.sales.enquiries){
     if(reports.enquiries.some(r=>r.key===e.id))continue;
     const v=scope(e.ventureId);let issue='',linked:string|null=null;
-    try{if(s.sales.enquiries.filter(x=>x.id===e.id).length!==1||!s.profiles.some(p=>p.id===e.customerId)||!v||!['New','In progress','Closed','Converted'].includes(e.progress))throw Error();sourceOwner(s,{kind:'enquiry',id:e.id});
+    try{if(s.sales.enquiries.filter(x=>x.id===e.id).length!==1||(e.customerId===null?!validWebsiteRequest(e):!s.profiles.some(p=>p.id===e.customerId))||(e.ventureId===null?!validWebsiteRequest(e):!v)||!['New','In progress','Closed','Converted'].includes(e.progress))throw Error();if(!validWebsiteRequest(e))sourceOwner(s,{kind:'enquiry',id:e.id});
       if(e.linkedPurchaseId){if(!valid.has(e.linkedPurchaseId)||s.sales.enquiries.filter(x=>x.linkedPurchaseId===e.linkedPurchaseId).length!==1||e.progress!=='Converted')throw Error();linked=e.linkedPurchaseId;}
       else if(s.purchases.some(p=>p.enquiryId===e.id))throw Error();
     }catch{issue='Enquiry source or conversion link needs review';}
     const source=e.source?.campaign?`${text(e.source.channel,'Unattributed')} · ${text(e.source.campaign.title,'Captured campaign')} · revision ${e.source.campaign.revision}`:text(e.source?.channel,'Unattributed')+' · Unattributed';
-    const rowScope=s.profiles.some(p=>p.id===e.customerId)&&s.sales.enquiries.filter(x=>x.id===e.id).length===1?v:null;
-    add('enquiries',e.id,rowScope,{reference:e.reference,customer:text(e.contact?.name),venture:text(e.context?.venture,e.ventureId),plot:e.context?.plot??'No plot selected',status:issue?'Needs review':e.progress,source,booking:linked,created:e.createdAt??null,linked:e.linkedAt??null,issue},linked&&!issue?['converted']:[]);
+    const rowScope=(validWebsiteRequest(e)||s.profiles.some(p=>p.id===e.customerId))&&s.sales.enquiries.filter(x=>x.id===e.id).length===1?v:null;
+    add('enquiries',e.id,rowScope,{reference:e.reference,customer:text(e.contact?.name),venture:text(e.context?.venture,e.ventureId??undefined),plot:e.context?.plot??'No plot selected',status:issue?'Needs review':e.progress,source,booking:linked,created:e.createdAt??null,linked:e.linkedAt??null,issue},linked&&!issue?['converted']:[]);
     if(issue)quality(e.id,rowScope,'enquiries',issue);
-    add('marketing','acquisition:'+e.id,rowScope,{kind:'Enquiry acquisition',source,venture:text(e.context?.venture,e.ventureId),reference:e.reference,status:issue?'Needs review':e.progress,count:1,linked:linked&&!issue?1:0,issue},[],{groupId:e.source?.campaign?.id??'unattributed:'+text(e.source?.channel,'unknown')});
+    add('marketing','acquisition:'+e.id,rowScope,{kind:'Enquiry acquisition',source,venture:text(e.context?.venture,e.ventureId??undefined),reference:e.reference,status:issue?'Needs review':e.progress,count:1,linked:linked&&!issue?1:0,issue},[],{groupId:e.source?.campaign?.id??'unattributed:'+text(e.source?.channel,'unknown')});
   }
   for(const r of bankState(s).referrals){if(reports.banks.some(row=>row.key===r.id))continue;try{const owner=sourceOwner(s,r.origin),p=linkedPurchase(s,r);if(owner.customerId!==r.customerId||owner.ventureId!==r.ventureId||owner.plotId!==r.plotId||!s.profiles.some(x=>x.id===owner.customerId)||!scope(owner.ventureId)||bankState(s).referrals.filter(x=>x.id===r.id).length!==1||p&&!valid.has(p.id))throw Error();if(p)quality(r.id,scope(p.ventureId),'banks','Linked referral evidence unavailable');}catch{quality(r.id,null,'banks','Invalid bank source or purchase link');}}
   for(const r of supportState(s).requests){if(reports.support.some(row=>row.key===r.id))continue;const p=valid.get(r.bookingId);let issue='';try{
@@ -113,6 +114,20 @@ export function buildManagementSnapshot(s:DemoState,at:string,id:string):Managem
   }
   for(const c of campaignsIn(s.catalog)){if(reports.marketing.some(r=>r.key==='campaign:'+c.id))continue;const duplicate=campaignsIn(s.catalog).filter(x=>x.id===c.id).length!==1;add('marketing','campaign:'+c.id,duplicate?null:c.ventureId?scope(c.ventureId):null,{kind:'Current campaign configuration',source:duplicate?'Campaign identity needs review':c.title,venture:duplicate?'Unscoped':snap.ventures.find(v=>v.id===c.ventureId)?.name??'Not configured',reference:null,status:duplicate?'Needs review':c.status,count:1,linked:null,issue:duplicate?'Duplicate campaign identity':''},[],{groupId:c.id});if(duplicate)quality(c.id,null,'marketing','Duplicate campaign identity');}
   for(const key of ['bookings','collections'] as const)for(const r of reports[key]){const instant=eventInstant(r.eventAt);if(instant===null||instant>Date.parse(at)){r.issue=instant===null?'Activity timestamp unavailable':'Unsupported future event time';r.cells.issue=[r.cells.issue,r.issue].filter(Boolean).join('; ');quality(r.key,r.ventureId,key,r.issue);}}
+  for(const visit of s.sales.visits){
+    if(reports.visits.some(r=>r.key===visit.id))continue;
+    const e=s.sales.enquiries.find(e=>e.id===visit.enquiryId),parent=reports.enquiries.find(r=>r.key===visit.enquiryId);
+    const identity=s.sales.visits.filter(v=>v.id===visit.id).length===1&&!!e&&!!parent&&!parent.issue&&!!e.customerId&&visit.customerId===e.customerId&&visit.ventureId===e.ventureId&&visit.plotId===e.plotId;
+    const v=identity?scope(visit.ventureId):null;
+    const planned=Array.isArray(visit.history)?visit.history.filter(h=>h.action==='Planned'):[];
+    const created=planned.length===1?planned[0].at:null,instant=eventInstant(created);
+    const supported=['Planned','Completed','Cancelled'].includes(visit.status);
+    const latest=Array.isArray(visit.history)?visit.history.at(-1):null;
+    const lifecycle=latest&&eventInstant(latest.at)!==null&&Date.parse(latest.at)<=Date.parse(at)&&(visit.status==='Planned'?['Planned','Rescheduled'].includes(latest.action):visit.status==='Completed'?latest.action==='Completed':['Cancelled','Cancelled on closure'].includes(latest.action));
+    const issue=!identity?'Invalid visit identity or enquiry link':!supported||!lifecycle?'Visit lifecycle needs review':instant===null?'Original planning timestamp unavailable':instant>Date.parse(at)?'Unsupported future planning event':eventInstant(visit.scheduledAt)===null?'Scheduled time unavailable':visit.status==='Completed'&&Date.parse(visit.scheduledAt)>Date.parse(at)?'Unsupported future visit completion':'';
+    add('visits',visit.id,v,{reference:visit.id,enquiry:identity?e!.reference:null,venture:v?(snap.ventures.find(x=>x.id===v)?.name??'Unscoped'):'Unscoped',plot:identity?e!.context.plot??'No plot selected':null,status:issue?'Needs review':visit.status,scheduled:visit.scheduledAt,created,issue});
+    if(issue)quality(visit.id,v,'visits',issue);
+  }
   for(const d of REPORTS)reports[d.key].sort((a,b)=>a.key.localeCompare(b.key,'en'));
   return deepFreeze(snap);
 }

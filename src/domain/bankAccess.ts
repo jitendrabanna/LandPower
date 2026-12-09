@@ -33,7 +33,8 @@ export function sourceSnapshot(s:DemoState,o:ReferralOrigin,bookingId?:string|nu
     requireBank(Object.values(p.price).every(x=>Number.isSafeInteger(x)&&x>=0)&&bankMoney(p.price.total)&&bankMoney(p.price.booking)&&p.price.booking<=p.price.total&&p.price.balance===p.price.total-p.price.booking,'Essential accepted amounts need review.','data');if(p.schedule)readAcceptedSchedule(p.schedule,p);
     return {origin:structuredClone(o),customerId:p.profileId,customer:{name:p.customer.name,email:p.customer.email,mobile:p.customer.mobile},ventureId:p.ventureId,ventureName:p.venture.name,location:p.venture.location,plotId:p.plot.id,plotNumber:plotNumber(p.plot),area:p.plot.area,dimensions:p.plot.dimensions,bookingId:p.id,confirmedAt:p.createdAt,assistanceId:p.loanRequest?.id??null,quotationId:null,commercial:{kind:'accepted',saleAmount:p.price.total,bookingAmount:p.price.booking,balanceAtBooking:p.price.balance,label:'Accepted sale amount · Balance at booking'}};
   }
-  requireBank(e,'Source information is unavailable.','data');let q=quotationId?s.sales.quotations.find(q=>q.id===quotationId):undefined;
+  requireBank(e,'Source information is unavailable.','data');
+  requireBank(e.customerId&&e.ventureId,'A linked customer and specific venture are required for bank coordination.','data');let q=quotationId?s.sales.quotations.find(q=>q.id===quotationId):undefined;
   if(quotationId)requireBank(q&&q.enquiryId===e.id&&q.customerId===e.customerId&&q.publishedTo===e.customerId&&!!q.publishedAt&&q.status!=='Draft','Only a previously shared quotation for this enquiry may be included.','permission');
   else q=s.sales.quotations.find(q=>q.enquiryId===e.id&&q.customerId===e.customerId&&q.publishedTo===e.customerId&&!!q.publishedAt&&q.status==='Shared');
   // A venture-level enquiry keeps its missing plot; a quotation cannot silently choose it.

@@ -56,5 +56,5 @@ export function SalesModal({title,onClose,children,context='DEMO / SIMULATED',ki
 export function AccountTabs({enquiries=false}:{enquiries?:boolean}) {
   return <nav className="account-tabs" aria-label="My Account sections"><a href="#account" aria-current={!enquiries?'page':undefined}>My Purchase</a><a href="#enquiries" aria-current={enquiries?'page':undefined}>My Enquiries</a></nav>;
 }
-export function Denied(){return <main id="main" className="main"><h1>Workspace access</h1><p>This view requires its authorised demo profile. Use Demo Controls to switch.</p></main>;}
+export function Denied(){return <main id="main" className="main"><h1>Workspace access</h1><p>This view requires its assigned account role. Return to your permitted workspace or sign in again.</p></main>;}
 export function enquiryContext(state:DemoState,id:string){const e=state.sales.enquiries.find(e=>e.id===id);return e?{enquiryId:e.id,expectedRevision:e.revision}:{};}

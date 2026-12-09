@@ -1,3 +1,4 @@
+import { readPresentation } from '../domain/campaignPresentation.ts';
 import type { Campaign, CampaignStatus, DemoCatalog, SampleOffer, VentureId } from '../domain/types.ts';
 
 const invalid=():never=>{throw new Error('Saved campaign data could not be read. Existing data has been retained.');};
@@ -12,7 +13,7 @@ export function readCampaign(value:unknown):Campaign {
   if(!['Draft','Active','Paused','Ended'].includes(String(c.status))||!Number.isFinite(Date.parse(String(c.createdAt)))||!Number.isFinite(Date.parse(String(c.updatedAt))))invalid();
   if(c.status==='Active'&&(!c.ventureId||!(c.message as string).trim()||c.discountBasisPoints===null||!(c.targetPlotIds as string[]).length))invalid();
   if(c.legacyOfferId!==undefined&&(typeof c.legacyOfferId!=='string'||!c.legacyOfferId))invalid();
-  return {id:c.id as string,revision:Number(c.revision),title:c.title as string,message:c.message as string,ventureId:c.ventureId as VentureId|null,targetPlotIds:c.targetPlotIds as string[],discountBasisPoints:c.discountBasisPoints as number|null,status:c.status as CampaignStatus,createdAt:c.createdAt as string,updatedAt:c.updatedAt as string,...(c.legacyOfferId?{legacyOfferId:c.legacyOfferId as string}:{})};
+  return {...(c.presentation!==undefined?{presentation:readPresentation(c.presentation)}:{}),id:c.id as string,revision:Number(c.revision),title:c.title as string,message:c.message as string,ventureId:c.ventureId as VentureId|null,targetPlotIds:c.targetPlotIds as string[],discountBasisPoints:c.discountBasisPoints as number|null,status:c.status as CampaignStatus,createdAt:c.createdAt as string,updatedAt:c.updatedAt as string,...(c.legacyOfferId?{legacyOfferId:c.legacyOfferId as string}:{})};
 }
 export function readMarketing(value:unknown,catalog:Pick<DemoCatalog,'plots'>,readOffer:(v:unknown)=>SampleOffer):NonNullable<DemoCatalog['marketing']> {
   const m=record(value);if(m.version!==1||!Array.isArray(m.campaigns))invalid();

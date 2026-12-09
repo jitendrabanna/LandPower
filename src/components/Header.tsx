@@ -12,9 +12,9 @@ export function Header({ view, state, onProfile, onControls }: {
   const current=currentStaff(state),landing=current?STAFF_ROLES.find(r=>r.id===current.role)!.landing:'explore';
   const staff=state.workspace.context.mode!=='customer';
   return <header className="site-header"><div className="header-inner">
-    <a className="wordmark" href={staff?'#'+landing:'#explore'} aria-label={`${BRAND.name} home`}><BrandLockup/></a>
+    <a className="wordmark" href={staff?'#'+landing:'#explore?mode=local'} aria-label={`${BRAND.name} home`}><BrandLockup/></a>
     <nav aria-label="Main navigation">
-      {staff?<a href={'#'+landing} className="active" aria-current="page"><Icon name="grid"/>Workspace</a>:<><a href="#explore" className={view === 'explore' ? 'active' : ''} aria-current={view === 'explore' ? 'page' : undefined}><Icon name="map" />Explore Plots</a>
+      {staff?<a href={'#'+landing} className="active" aria-current="page"><Icon name="grid"/>Workspace</a>:<><a href="#explore?mode=local" className={view === 'explore' ? 'active' : ''} aria-current={view === 'explore' ? 'page' : undefined}><Icon name="map" />Explore Plots</a>
       <a href="#account" className={['account','receipt','enquiries','quotation','document-summary','instalment-receipt','handover-summary'].includes(view) ? 'active' : ''} aria-current={['account','receipt','enquiries','quotation','document-summary','instalment-receipt','handover-summary'].includes(view) ? 'page' : undefined}><Icon name="user" />My Account{count > 0 && <span className="nav-count">{count}</span>}</a></>}
     </nav>
     <div className="header-actions">

@@ -4,25 +4,20 @@ import { canonical, exact, fail, hash, text, uuid } from './security.ts';
 import { newState, confirmBooking } from '../src/domain/booking.ts';
 import { statusFor } from '../src/domain/inventory.ts';
 import { quoteFor } from '../src/domain/quote.ts';
-import { offerForPlot, currentPrice } from '../src/domain/offers.ts';
+import { allocated, offerForPlot, currentPrice } from '../src/domain/offers.ts';
 import { activePlans, bookingPlan, planSelection } from '../src/domain/paymentPlans.ts';
 import { collectionProjection, paymentPreview, rememberPayment, applyInstalment, clearRecovery, receiptProjection } from '../src/domain/collections.ts';
 import { applyDocument, caseView } from '../src/domain/documents.ts';
 import { listSupportCategories, listSupportRequests, narrowRegistration } from '../src/domain/supportReads.ts';
 import { applySupport } from '../src/domain/supportMutations.ts';
 import { validatedPurchaseBankStatuses } from '../src/domain/registrationPurchaseContext.ts';
-import type { DemoState, Plot, ProfileId } from '../src/domain/types.ts';
+import type { DemoState, ProfileId } from '../src/domain/types.ts';
 import type { SupportInvocation } from '../src/domain/supportTypes.ts';
-import { plotNumber } from '../src/domain/catalog.ts';
+import { eligiblePromotion } from '../src/domain/campaignPromotion.ts';
 import { applySales, customerEnquiry } from '../src/domain/sales.ts';
 
-/** Explicit allowlist: no source customers, documents, CRM or accepted purchases. */
-export function publicPlot(p:Plot,status=p.initialStatus):Plot {
-  const r=p.sourceRecord;
-  return {id:p.id,ventureId:p.ventureId,number:plotNumber(p),area:p.area,dimensions:p.dimensions,facing:p.facing,road:p.road,rate:p.rate,premium:p.premium,initialStatus:status,revision:p.revision,
-    ...(p.sitePlan?{sitePlan:{...p.sitePlan}}:{}),...(p.sourceMissing?{sourceMissing:true}:{}),...(p.restrictionReason?{restrictionReason:p.restrictionReason,bankAvailability:p.bankAvailability}:{}),
-    ...(r?{sourceRecord:{number:r.number,status:r.status,sudaArea:r.sudaArea,groundArea:r.groundArea,squareArea:r.squareArea,north:r.north,south:r.south,east:r.east,west:r.west,shape:r.shape} as Plot['sourceRecord']}:{}),};
-}
+import { publicPlot, projectBrowse } from './public-plots.ts';
+export { publicPlot } from './public-plots.ts';
 export class JourneyService {
   service:DatabaseService;
   constructor(service:DatabaseService){this.service=service;}
@@ -30,24 +25,24 @@ export class JourneyService {
   async bind(db:PoolClient,session:string,csrf?:string){
     const a=await this.service.actor(db,session,csrf);if(a.role!=='customer'||!a.customer_id)fail(403,'Sign in with your own customer account.');
     const customer=(await db.query('SELECT id,name,email,mobile,aadhaar_last4,aadhaar_lookup,pan_last4 FROM rt_customers WHERE id=$1',[a.customer_id])).rows[0];
-    return {actor:a,customer,profileId:('customer-'+a.customer_id) as ProfileId};
+    return {actor:a,customer,profileId:(a.source_profile_id??'customer-'+a.customer_id) as ProfileId};
   }
   customerState(s:DemoState,b:Awaited<ReturnType<JourneyService['bind']>>){
     s.profileId=b.profileId;s.workspace.context={...s.workspace.context,mode:'customer'};
     const profile={id:b.profileId,name:b.customer.name,email:b.customer.email,mobile:b.customer.mobile};
     s.profiles=[...s.profiles.filter(p=>p.id!==b.profileId),profile];
     // Reuse the already-stored masked identity; never copy raw identity values into demo state.
-    s.customerDirectory!.identities=[...s.customerDirectory!.identities.filter(i=>i.profileId!==b.profileId),{profileId:b.profileId,aadhaarLast4:b.customer.aadhaar_last4,aadhaarDigest:b.customer.aadhaar_lookup,panLast4:null,panDigest:null}];return s;
+    if(!b.actor.source_profile_id||b.customer.aadhaar_last4&&b.customer.aadhaar_lookup)s.customerDirectory!.identities=s.customerDirectory!.identities.filter(i=>i.profileId!==b.profileId);
+    if(b.customer.aadhaar_last4&&b.customer.aadhaar_lookup)s.customerDirectory!.identities.push({profileId:b.profileId,aadhaarLast4:b.customer.aadhaar_last4,aadhaarDigest:b.customer.aadhaar_lookup,panLast4:null,panDigest:null});return s;
   }
-  async venture(id:string){if(id!=='grove')fail(404,'Project not found.');return this.service.transaction(async db=>{
-    const s=await this.state(db),venture=s.catalog.ventures.find(v=>v.id===id)!;
-    const plots=s.catalog.plots.filter(p=>p.ventureId===id).map(p=>publicPlot(p,statusFor(p,s)));
-    return {venture,plots,offers:Object.fromEntries(plots.map(p=>[p.id,offerForPlot(s.catalog.plots.find(x=>x.id===p.id)!,s.catalog,s.purchases)])),sourceDate:'2026-11-23',simulation:true};
+  async venture(id:string){if(!['grove','meadows'].includes(id))fail(404,'Project not found.');return this.service.transaction(async db=>{
+    const s=await this.state(db);try{return projectBrowse(s,id);}catch{return fail(503,'Current venture inventory is unavailable. Please retry.');}
   });}
-  async quote(session:string,plotId:string,planId?:string){return this.service.transaction(async db=>{
+  async quote(session:string,plotId:string,planId?:string,ventureId='grove'){if(ventureId!=='grove')fail(400,'This plot does not belong to the supported booking venture.');return this.service.transaction(async db=>{
     const b=await this.bind(db,session),s=this.customerState(await this.state(db),b),p=s.catalog.plots.find(p=>p.id===plotId&&p.ventureId==='grove');if(!p)fail(404,'Plot not found.');
+    if(statusFor(p!,s)!=='Available'||allocated(p!,s.purchases))fail(409,'This plot is no longer available. Return to browsing and refresh.');
     const plot=p!,price=currentPrice(plot,s),plan=bookingPlan(planSelection(s,plot.ventureId,price,planId));
-    return {plot:publicPlot(plot,statusFor(plot,s)),venture:s.catalog.ventures.find(v=>v.id===plot.ventureId),price,offer:offerForPlot(plot,s.catalog,s.purchases),quote:hash(canonical({terms:quoteFor(plot,s),plan})),plan,plans:activePlans(s,plot.ventureId),customer:{name:b.customer.name,email:b.customer.email,mobile:b.customer.mobile,aadhaarLast4:b.customer.aadhaar_last4}};
+    return {plot:publicPlot(plot,statusFor(plot,s)),venture:s.catalog.ventures.find(v=>v.id===plot.ventureId),price,offer:offerForPlot(plot,s.catalog,s.purchases),quote:hash(canonical({terms:quoteFor(plot,s),plan})),plan,plans:activePlans(s,plot.ventureId),customer:{name:b.customer.name,email:b.customer.email,mobile:b.customer.mobile,aadhaarLast4:s.customerDirectory?.identities.find(i=>i.profileId===b.profileId)?.aadhaarLast4??null}};
   });}
   async account(session:string,purchaseId?:string){return this.service.transaction(async db=>{
     const b=await this.bind(db,session),s=this.customerState(await this.state(db),b),purchases=s.purchases.filter(p=>p.profileId===b.profileId);
@@ -68,6 +63,7 @@ export class JourneyService {
       let s=this.customerState(await this.state(db,true),b);let result:unknown;
       const requestId='REQ-'+operation;
       if(action==='book'){
+        if(!s.customerDirectory?.identities.some(i=>i.profileId===b.profileId))fail(400,'Booking identity information has not been supplied. Contact the team before booking; your account and enquiries remain available.');
         const d=exact(body.data,['plotId','quote','planId','businessDate','funding','bank','acknowledge']);
         if(d.acknowledge!==true)fail(400,'Review and accept the simulated booking terms.');
         const p=s.catalog.plots.find(p=>p.id===d.plotId&&p.ventureId==='grove');if(!p||statusFor(p,s)!=='Available')fail(409,'This plot is no longer available. Review another plot.');
@@ -78,11 +74,13 @@ export class JourneyService {
         const booked=confirmBooking(s,{requestId,generation:s.generation,contextEpoch:s.workspace.context.epoch,profileId:b.profileId,ventureId:p!.ventureId,plotId:p!.id,quote:quoteFor(p!,s),paymentPlan:plan,customer:{name:b.customer.name,email:b.customer.email,mobile:b.customer.mobile},funding:d.funding as 'self'|'bank',bank:(d.bank??s.catalog.banks[0]) as 'Demo Bank A'});
         if(booked.error)fail(409,booked.error);s=booked.state;result={purchaseId:booked.purchase!.id};
       }else if(action==='enquiry'){
-        const d=exact(body.data,['action','plotId','enquiryId','expectedRevision','message']);
+        const d=exact(body.data,['action','plotId','enquiryId','expectedRevision','message','campaignId']);
         if(d.action!=='create'&&d.action!=='message')fail(403,'This enquiry action is unavailable to customers.');
         if(d.action==='message'&&!s.sales.enquiries.some(e=>e.id===d.enquiryId&&e.customerId===b.profileId))fail(404,'Enquiry not found for this account.');
         if(d.plotId!=null&&!s.catalog.plots.some(p=>p.id===d.plotId&&p.ventureId==='grove'))fail(400,'Choose a River Oaks plot.');
-        const changed=applySales(s,{requestId,generation:s.generation,actorId:b.profileId,contextEpoch:s.workspace.context.epoch,action:d.action as 'create'|'message',enquiryId:typeof d.enquiryId==='string'?d.enquiryId:undefined,expectedRevision:typeof d.expectedRevision==='number'?d.expectedRevision:undefined,fields:d.action==='create'?{customerId:b.profileId,ventureId:'grove',plotId:d.plotId??null,contact:{name:b.customer.name,email:b.customer.email,mobile:b.customer.mobile},message:d.message}:{message:d.message}});
+        if(d.plotId!=null&&s.catalog.plots.some(p=>p.id===d.plotId&&p.sourceMissing))fail(400,'This plot needs inventory verification.');
+        if(d.campaignId!=null){const campaign=s.catalog.marketing?.campaigns.find(c=>c.id===d.campaignId&&c.ventureId==='grove');if(!campaign||!eligiblePromotion(s,campaign))fail(409,'This offer is no longer available. Continue without the offer.');}
+        const changed=applySales(s,{requestId,generation:s.generation,actorId:b.profileId,contextEpoch:s.workspace.context.epoch,action:d.action as 'create'|'message',enquiryId:typeof d.enquiryId==='string'?d.enquiryId:undefined,expectedRevision:typeof d.expectedRevision==='number'?d.expectedRevision:undefined,fields:d.action==='create'?{customerId:b.profileId,ventureId:'grove',plotId:d.plotId??null,...(d.campaignId?{campaignId:d.campaignId}:{}),contact:{name:b.customer.name,email:b.customer.email,mobile:b.customer.mobile},message:d.message}:{message:d.message}});
         if(!changed.result.ok)fail(409,changed.result.message);s=changed.state;result=changed.result.ok?changed.result.value:{};
       }else{
         const d=exact(body.data,action==='pay'?['purchaseId','review']:action==='document'?['purchaseId','caseId','expectedRevision','itemId','sampleAssetId']:['purchaseId','action','target','expected','fields']);

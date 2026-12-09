@@ -16,11 +16,15 @@
     "server:setup": "node server/setup.ts",
     "db:start": "docker compose -f compose.database.yml up -d",
     "db:migrate": "node --env-file=.env.server server/migrate.ts",
+    "demo:provision": "node --env-file=.env.access-review server/provision-demo.ts",
     "server:staff": "node --env-file=.env.server server/staff.ts",
     "server:start": "node --env-file=.env.server server/index.ts",
     "test:server": "node --env-file=.env.server --test server/tests/*.test.ts",
     "gallery:seed": "node --env-file=.env.server server/seed-gallery.ts",
-    "admin:setup": "node --env-file=.env.server server/admin-setup.ts"
+    "admin:setup": "node --env-file=.env.server server/admin-setup.ts",
+    "access:setup": "node --env-file=.env.access-tests server/setup-access-review.ts",
+    "access:review": "node --env-file=.env.access-review server/index.ts",
+    "test:access": "node --env-file=.env.access-tests --test server/tests/*.test.ts"
   },
   "engines": {
     "node": ">=24.12.0",
@@ -31,6 +35,8 @@
     "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "recharts": "3.11.3",
     "sharp": "0.35.6"
   },
   "devDependencies": {

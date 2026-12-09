@@ -1,6 +1,10 @@
+import { WorkspaceHeader } from './Operational.tsx';
+import { EMPTY_PRESENTATION, readPresentation } from '../domain/campaignPresentation.ts';
+import type { CampaignPresentation } from '../domain/campaignPresentation.ts';
+import { promotionCopy } from '../domain/campaignPromotion.ts';
+import { PromotionCreative } from './CampaignPromotion.tsx';
 import { areaText } from '../domain/measurements.ts';
 import { staffIdentity } from '../domain/staffAccess.ts';
-import { BRAND } from '../config/brand.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { flushSync } from 'react-dom';
@@ -29,7 +33,7 @@ export function Campaigns({state,store,preferences,onPreferences,onCustomer,onCo
   const open=(id:string)=>{onPreferences(p=>({...p,selectedId:id}));setEditor(id);};
   return <main id="main" tabIndex={-1} className="main workspace-main marketing-main">
     <MarketingTabs />
-    <div className="workspace-heading"><div><span className="stage-label">{BRAND.stage} · MARKETING TEAM</span><h1>Campaigns</h1><p>A thoughtful offer for the right plots. Preview, then activate in the demo.</p></div><button className="button secondary" onClick={onCustomer}>View customer site</button></div>
+    <WorkspaceHeader eyebrow="Marketing workspace" title="Campaigns" description="Prepare offers, review eligible plots and manage campaign status." actions={<>{!store.remote&&<button className="button secondary" onClick={onCustomer}>View customer site</button>}</>}/>
     <div className="workspace-identity"><Icon name="leaf"/><span><strong>{staffIdentity(state).name}</strong><span>Campaign editor · Workspace</span></span><span className="workspace-live">Active offers update the customer site automatically.</span></div>
     <section className="workspace-inventory"><div className="workspace-list-toolbar"><div><h2>Your campaigns</h2><p>Draft, preview and manage offers on selected plots.</p></div><div className="workspace-filters"><label>Campaign status<select value={preferences.status} onChange={e=>onPreferences(p=>({...p,status:e.target.value}))}><option value="">All states</option>{CAMPAIGN_STATES.map(s=><option key={s}>{s}</option>)}</select></label><button className="button primary" onClick={()=>open(`CAM-${crypto.randomUUID()}`)}>New campaign</button></div></div>
       <div className="workspace-load-status" role="status">{loading?'Loading campaigns…':`${rows.length} campaigns`}{message&&<span>{message}<button className="text-button" onClick={()=>setRetry(r=>r+1)}>Retry loading</button></span>}</div>
@@ -39,11 +43,11 @@ export function Campaigns({state,store,preferences,onPreferences,onCustomer,onCo
     {editor&&<CampaignEditor key={editor} id={editor} state={state} store={store} ventureId={preferences.ventureId} onVenture={ventureId=>onPreferences(p=>({...p,ventureId}))} onClose={()=>setEditor(null)} onGuard={onGuard} onControls={onControls}/>}
   </main>;
 }
-interface Draft {title:string;message:string;ventureId:VentureId|'';targetPlotIds:string[];percent:string}
-const draftFor=(c:CampaignFields):Draft=>({title:c.title,message:c.message,ventureId:c.ventureId??'',targetPlotIds:[...c.targetPlotIds],percent:c.discountBasisPoints===null?'':String(c.discountBasisPoints/100)});
+interface Draft {presentation:CampaignPresentation;title:string;message:string;ventureId:VentureId|'';targetPlotIds:string[];percent:string}
+const draftFor=(c:CampaignFields):Draft=>({presentation:readPresentation(c.presentation),title:c.title,message:c.message,ventureId:c.ventureId??'',targetPlotIds:[...c.targetPlotIds],percent:c.discountBasisPoints===null?'':String(c.discountBasisPoints/100)});
 function CampaignEditor({id,state,store,ventureId,onVenture,onClose,onGuard,onControls}:{id:string;state:DemoState;store:DemoStore;ventureId:VentureId;onVenture:(id:VentureId)=>void;onClose:()=>void;onGuard:Guard;onControls:()=>void}){
   const current=campaignsIn(state.catalog).find(c=>c.id===id);
-  const initial=useRef<Draft>(current?draftFor(current):{title:`${state.catalog.ventures.find(v=>v.id===ventureId)?.name} community offer`,message:'Your next chapter starts here. Explore an offer on selected plots.',ventureId,targetPlotIds:[],percent:''});
+  const initial=useRef<Draft>(current?draftFor(current):{presentation:{...EMPTY_PRESENTATION},title:`${state.catalog.ventures.find(v=>v.id===ventureId)?.name} community offer`,message:'Your next chapter starts here. Explore an offer on selected plots.',ventureId,targetPlotIds:[],percent:''});
   const [saved,setSaved]=useState<Campaign|undefined>(()=>current&&structuredClone(current));
   const [draft,setDraft]=useState<Draft>(()=>structuredClone(initial.current)),[retained,setRetained]=useState<Draft|null>(null);
   const [search,setSearch]=useState(''),[example,setExample]=useState(''),[busy,setBusy]=useState(false),[feedback,setFeedback]=useState<MarketingResult<Campaign>|null>(null),[hint,setHint]=useState('');
@@ -58,7 +62,7 @@ function CampaignEditor({id,state,store,ventureId,onVenture,onClose,onGuard,onCo
   useEffect(()=>{if(!unsaved)return;const before=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue='';};window.addEventListener('beforeunload',before);return()=>window.removeEventListener('beforeunload',before);},[unsaved]);
   const close=()=>{const leave=()=>{pending.current?.abort();onClose();};if(guard(leave))leave();};
   const change=(patch:Partial<Draft>)=>{approved.current=false;request.current=null;setDraft(d=>({...d,...patch}));setErrors({});setFeedback(null);};
-  const fields:CampaignFields={title:draft.title,message:draft.message,ventureId:draft.ventureId||null,targetPlotIds:draft.targetPlotIds,discountBasisPoints:draft.percent.trim()?percentInput(draft.percent):null};
+  const fields:CampaignFields={presentation:draft.presentation,title:draft.title,message:draft.message,ventureId:draft.ventureId||null,targetPlotIds:draft.targetPlotIds,discountBasisPoints:draft.percent.trim()?percentInput(draft.percent):null};
   const candidate:Campaign={...fields,id,revision:saved?.revision??0,status:saved?.status??'Draft',createdAt:saved?.createdAt??'',updatedAt:saved?.updatedAt??''};
   const missing=activationRequirements(fields,state),conflicts=campaignConflicts(fields,id,state);
   const unallocated=unallocatedTargets(fields,state),examplePlot=unallocated.find(p=>p.id===example)??unallocated.find(p=>statusFor(p,state)==='Available')??unallocated[0];
@@ -79,6 +83,7 @@ function CampaignEditor({id,state,store,ventureId,onVenture,onClose,onGuard,onCo
     if(result.ok){setSaved(structuredClone(result.value));setDraft(draftFor(result.value));setRetained(null);setErrors({});request.current=null;if(result.value.ventureId)onVenture(result.value.ventureId);}
     else{setErrors(result.fields??{});if(result.code!=='storage')request.current=null;}
   };
+  const popup=previewValid?promotionCopy(state,candidate):null;
   const stale=current&&saved&&current.revision!==saved.revision;
   const entries=state.workspace.history.filter(h=>h.entity==='campaign'&&h.entityId===id);
   return <Modal type="marketing" onClose={close}>
@@ -89,6 +94,7 @@ function CampaignEditor({id,state,store,ventureId,onVenture,onClose,onGuard,onCo
       <div className="campaign-editor-grid"><section className="campaign-fields" aria-label="Campaign configuration">
         <label className="workspace-field">Campaign title<input name="title" maxLength={100} value={draft.title} disabled={readonly||busy} aria-invalid={!!errors.title} onChange={e=>change({title:e.target.value})}/>{errors.title&&<small className="field-error">{errors.title}</small>}</label>
         <label className="workspace-field">Customer message<textarea name="message" rows={3} maxLength={400} value={draft.message} disabled={readonly||busy} aria-invalid={!!errors.message} onChange={e=>change({message:e.target.value})}/><small>Plain text · Generated percentage and scope appear separately.</small>{errors.message&&<small className="field-error">{errors.message}</small>}</label>
+        <details className="campaign-presentation"><summary>Homepage popup presentation (optional)</summary><p>Supporting copy uses Customer message. Original venture imagery and verified destinations are supplied automatically. Higher priority appears first; equal priorities use the stable campaign ID.</p>{(['eyebrow','headline','details'] as const).map(key=><label className="workspace-field" key={key}>{key==='eyebrow'?'Promotional eyebrow':key==='headline'?'Public headline':'Public offer details'}<textarea rows={key==='details'?3:1} maxLength={key==='eyebrow'?60:key==='headline'?120:1000} disabled={readonly||busy} value={draft.presentation[key]} onChange={e=>change({presentation:{...draft.presentation,[key]:e.target.value}})}/></label>)}<label className="workspace-field">Display priority<input type="number" min={0} max={999} step={1} disabled={readonly||busy} value={draft.presentation.priority} onChange={e=>change({presentation:{...draft.presentation,priority:Number(e.target.value)}})}/></label>{errors.presentation&&<p className="field-error">{errors.presentation}</p>}</details>
         <div className="workspace-form-grid"><label className="workspace-field">Venture<select value={draft.ventureId} disabled={readonly||busy} onChange={e=>{const next=e.target.value as VentureId|'';const perform=()=>{change({ventureId:next,targetPlotIds:[]});setHint('Venture changed. Previous targets were cleared.');setExample('');setSearch('');if(next)onVenture(next);};if(guard(perform))perform();}}><option value="">Select a venture</option>{state.catalog.ventures.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</select>{errors.ventureId&&<small className="field-error">{errors.ventureId}</small>}</label>
         <label className="workspace-field">Discount · % of base<input name="discount" inputMode="decimal" maxLength={8} placeholder="e.g. 5" value={draft.percent} disabled={readonly||busy} aria-invalid={!!errors.discountBasisPoints||!percentValid} onChange={e=>change({percent:e.target.value})}/><small>More than 0%, less than 100% · Up to 2 decimals</small>{(errors.discountBasisPoints||!percentValid)&&<small className="field-error">{errors.discountBasisPoints||'Enter a valid percentage with up to two decimals.'}</small>}</label></div>
         <section className="target-picker" aria-label="Target plot selection"><div className="target-heading"><h3>Target plots</h3><span>{count.targets} selected · {count.available} Available now</span></div><label className="workspace-field">Search plot number<input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Find a plot"/></label>
@@ -98,6 +104,7 @@ function CampaignEditor({id,state,store,ventureId,onVenture,onClose,onGuard,onCo
         </section>
       </section><aside className="campaign-preview" aria-label="Inline customer preview"><span className="eyebrow">{status==='Active'&&!dirty?'ACTIVE IN DEMO':status==='Ended'?'ENDED · NOT ACTIVE':'PREVIEW - NOT ACTIVE'}</span><div className="preview-banner"><Icon name="leaf"/><h3>{draft.title||'Your campaign title'}</h3><p>{draft.message||'Add a customer-facing message.'}</p><strong>{fields.discountBasisPoints!==null&&percentValid?`${fields.discountBasisPoints/100}% off base only`:'Discount not set'}</strong><span>Offer on selected plots · {count.available} available now</span></div>
         {examplePlot?<><label className="workspace-field">Example target plot<select value={examplePlot.id} onChange={e=>setExample(e.target.value)}>{unallocated.map(p=><option key={p.id} value={p.id}>Plot {plotNumber(p)} · {statusFor(p,state)}</option>)}</select></label><Badge status={statusFor(examplePlot,state)}/>{statusFor(examplePlot,state)!=='Available'&&<p className="notice warning">Indicative preview only. This plot is unavailable for booking.</p>}{previewValid?<PriceBreakdown plot={examplePlot} offer={campaignOffer(candidate)} balance/>:<p className="workspace-help">Enter a valid discount to preview the price.</p>}</>:<div className="preview-empty"><Icon name="map"/><h3>Select an unallocated target</h3><p>Choose a plot to compare the full price breakdown. Allocated plots are not repriced here.</p></div>}
+        {popup&&<details><summary>Preview homepage popup</summary><p>Staff preview — not automatic public display.</p><div className="cp-staff-preview"><PromotionCreative promotion={popup} preview/></div></details>}
         <Exclusions/><p className="workspace-help">This preview uses the candidate offer alone. It does not add to another campaign or change live data.</p>
         {!readonly&&(missing.length>0||conflicts.length>0)&&<div className="preview-requirements"><h3>Before activation</h3>{missing.length>0&&<ul>{missing.map(m=><li key={m}>{m}</li>)}</ul>}{conflicts.length>0&&<><strong>Active target conflicts</strong><ul>{conflicts.map(c=><li key={c}>{c}</li>)}</ul><p>Change targets, or explicitly pause/end the other campaign.</p></>}</div>}
       </aside></div>
@@ -107,7 +114,7 @@ function CampaignEditor({id,state,store,ventureId,onVenture,onClose,onGuard,onCo
       <details className="campaign-record"><summary>Campaign reference</summary><dl><div><dt>Campaign ID</dt><dd>{id}</dd></div><div><dt>Created</dt><dd>{saved?new Date(saved.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not saved'}</dd></div><div><dt>Last saved</dt><dd>{saved?new Date(saved.updatedAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}):'Not saved'}</dd></div></dl></details>
       <details className="workspace-history"><summary>Recent changes <span>{entries.length}</span></summary><p>Demo change history · Latest 50 grouped entries across Workspace.</p>{!entries.length?<p>No changes recorded for this campaign.</p>:entries.map(h=><article key={h.id}><div><strong>{h.staff.name} · {h.action}</strong><time>{new Date(h.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST</time></div><ul>{h.fields.map(f=><li key={f.field}><strong>{f.field}</strong><span>{f.before||'Empty'} → {f.after||'Empty'}</span></li>)}</ul></article>)}</details>
     </div>
-    <footer className="modal-footer campaign-footer"><button className="text-button" disabled={busy} onClick={onControls}>Demo Controls</button><span role="status">{busy?'Saving action…':unsaved?'Unsaved changes':saved?'Saved in demo':'Not saved'}</span><button className="button secondary" onClick={close}>Close</button>
+    <footer className="modal-footer campaign-footer">{!store.remote&&<button className="text-button" disabled={busy} onClick={onControls}>Demo Controls</button>}<span role="status">{busy?'Saving action…':unsaved?'Unsaved changes':saved?'Saved in demo':'Not saved'}</span><button className="button secondary" onClick={close}>Close</button>
       {(status==='Draft'||status==='Paused')&&<><button className="button secondary" disabled={busy||!!saved&&!dirty} onClick={()=>void act('save')}>{status==='Draft'?'Save draft':'Save changes'}</button>{status==='Paused'&&<button className="text-button" disabled={busy} onClick={()=>setEndConfirm(true)}>End</button>}<button className="button primary" disabled={busy} onClick={()=>void act(status==='Paused'?'resume':'activate')}>{status==='Paused'?'Resume in demo':'Activate in demo'}</button></>}
       {status==='Active'&&<><button className="text-button" disabled={busy} onClick={()=>setEndConfirm(true)}>End</button><button className="button primary" disabled={busy} onClick={()=>void act('pause')}>Pause</button></>}
     </footer>

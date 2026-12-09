@@ -87,7 +87,7 @@
 .lp-policy-document section p{color:var(--lp-muted);line-height:1.85}
 .lp-policy-contact{display:flex;gap:16px;padding:24px;background:#f1eadb;margin-block:32px;border-radius:6px}
 .lp-policy-contact .icon{color:#896322;margin-top:3px;flex:none}
-.lp-policy-contact a{display:block;color:#805919;text-decoration:underline;text-underline-offset:4px;margin-top:8px}
+.lp-policy-contact span{display:block;color:#805919;margin-top:8px}
 @media(max-width:1050px){
  .lp-editorial-hero{gap:32px}.lp-editorial-hero figure>img{height:390px}.lp-content-intro,.lp-values,.lp-service-questions{gap:40px}.lp-director-profile{gap:30px}.lp-director-profile>div{padding-right:28px}.lp-service-features{grid-template-columns:1fr 1fr}.lp-customer-story>figure{padding:32px}.lp-policy-layout{grid-template-columns:220px minmax(0,1fr);gap:30px}.lp-policy-document{padding:32px}
 }

@@ -31,6 +31,7 @@ export class ManagementSession {
   private unsubscribe:()=>void;
   failedAt:string|null=null;
   private store:DemoStore;
+  private entry=crypto.randomUUID();
   constructor(store:DemoStore){
     this.store=store;this.access=staffInvocation(store.getSnapshot().data);
     const s=store.getSnapshot().data;this.context={generation:s.generation,profileId:s.profileId,contextEpoch:s.workspace.context.epoch};
@@ -49,6 +50,7 @@ export class ManagementSession {
     const view=this.view,key=`${view}:${explicit}`;const flight=this.flights.get(key);if(flight)return flight;
     const run=(async()=>{try{
       this.current(view);if(explicit&&this.accepted&&query)validateManagementQuery(this.accepted,query);
+      if(this.store.remote){const result=await this.store.remote.read<ManagementResult<ManagementSnapshot>>('management-capture',{entry:this.entry,explicit},this.controller.signal);this.current(view);if(result.ok){this.accepted=result.value;this.failedAt=null;}else if(explicit)this.failedAt=new Date().toISOString();return result;}
       return await runMockRequest(this.store,{...options,signal:this.controller.signal},()=>{
         this.current(view);let result:ManagementSnapshot|null=null;let simulated=false;
         const at=(options?.now??(()=>new Date().toISOString()))();
@@ -74,7 +76,7 @@ export class ManagementSession {
     this.flights.set(key,run);void run.finally(()=>{if(this.flights.get(key)===run)this.flights.delete(key);});return run;
   }
   derive(id:string,q:ReportQuery){return deriveManagementReport(this.snapshot(id),q);}
-  async detail(id:string,q:ReportQuery,row:string,options?:Partial<MockOptions>){const view=this.view;try{this.current(view);managementDetail(this.snapshot(id),q,row);return await runMockRequest(this.store,{...options,signal:this.controller.signal},()=>{this.current(view);return {ok:true as const,value:managementDetail(this.snapshot(id),q,row)};},this.context);}catch(e){return failed(e);}}
+  async detail(id:string,q:ReportQuery,row:string,options?:Partial<MockOptions>){const view=this.view;try{this.current(view);managementDetail(this.snapshot(id),q,row);if(this.store.remote){const value=await this.store.remote.read<ReturnType<typeof managementDetail>>('management-detail',{entry:this.entry,snapshotId:id,query:q,id:row},this.controller.signal);this.current(view);return {ok:true as const,value};}return await runMockRequest(this.store,{...options,signal:this.controller.signal},()=>{this.current(view);return {ok:true as const,value:managementDetail(this.snapshot(id),q,row)};},this.context);}catch(e){return failed(e);}}
   staleLabel(at=new Date().toISOString()){
     const s=this.snapshot(),parts:string[]=[];
     if(this.failedAt)parts.push('Refresh failed — showing retained snapshot');
@@ -86,6 +88,7 @@ export class ManagementSession {
     const view=this.view;try{
       this.current(view);validateManagementQuery(this.snapshot(id),q);
       if(this.flights.size)throw new ManagementError('stale','Wait for snapshot loading or refresh to finish before exporting.');
+      if(this.store.remote){const file=await this.store.remote.read<ReturnType<typeof exportSnapshotCsv>>('management-export',{entry:this.entry,snapshotId:id,query:q,stale:this.staleLabel()},this.controller.signal);this.current(view);this.snapshot(id);const value=deepFreeze({...file,snapshotId:id,view});this.downloads.add(value);return {ok:true,value};}
       return await runMockRequest(this.store,{...options,signal:this.controller.signal},()=>{
         this.current(view);const s=this.snapshot(id),at=(options?.now??(()=>new Date().toISOString()))();
         const value=deepFreeze({...exportSnapshotCsv(s,q,at,this.staleLabel(at)),snapshotId:id,view});this.downloads.add(value);return {ok:true as const,value};
@@ -93,4 +96,5 @@ export class ManagementSession {
     }catch(e){return failed(e);}
   }
   validateDownload(value:PreparedManagementExport){this.current(value.view);this.snapshot(value.snapshotId);if(!this.downloads.has(value))throw new ManagementError('permission','This export was not prepared by the active session.');return value;}
+  async authorizeDownload(value:PreparedManagementExport){if(this.store.remote)await this.store.remote.read('management-validate',{entry:this.entry,snapshotId:value.snapshotId});return this.validateDownload(value);}
 }

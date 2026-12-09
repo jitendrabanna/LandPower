@@ -6,13 +6,20 @@ export type QuotationStatus = 'Draft' | 'Shared' | 'Superseded';
 export interface PublicSalesEvent { id:string; at:string; kind:'received'|'message'|'progress'|'closed'|'reopened'|'visit-planned'|'visit-rescheduled'|'visit-completed'|'visit-cancelled'|'quotation-shared'|'converted' }
 export interface RequestMessage { id:string; at:string; text:string }
 export interface Enquiry {
-  id:string; reference:string; revision:number; customerId:ProfileId; ventureId:VentureId; plotId:string|null;
+  id:string; reference:string; revision:number; customerId:ProfileId|null; ventureId:VentureId|null; plotId:string|null;
   contact:Customer; context:{venture:string;location:string;plot:string|null}; createdAt:string;
-  source:{channel:'Customer website'|'Sales entry';campaign:{id:string;revision:number;title:string}|null};
+  source:{channel:'Customer website'|'Sales entry'|'Website Site Visit'|'Website enquiry';campaign:{id:string;revision:number;title:string}|null};
+  siteVisitRequest?:SiteVisitRequestContext;
+  publicEnquiry?:{type:'General enquiry';queue:'Unassigned Sales';sourceRoute:string};
   progress:EnquiryProgress; messages:RequestMessage[]; events:PublicSalesEvent[];
   notes:{id:string;at:string;text:string}[]; nextAction:string; followUpDate:string;
   privateHistory:{id:string;at:string;action:string;reason:string;previousAction:string;previousDate:string}[];
   linkedPurchaseId:string|null; linkedAt:string|null; linkedQuotationId:string|null;
+}
+export interface SiteVisitRequestContext {
+  type:'Site Visit'; queue:'Unassigned Sales'; preferredDate:string|null; preferredTime:'Any time'|'Morning'|'Afternoon';
+  country:string|null; region:string|null; locationSource:'manual'|'unavailable';
+  device:'mobile'|'tablet'|'desktop'|'unknown'; browser:string|null; os:string|null; sessionReference:string|null; sourceRoute:string;
 }
 export interface SiteVisit {
   id:string; enquiryId:string; customerId:ProfileId; ventureId:VentureId; plotId:string|null;
@@ -40,7 +47,7 @@ export interface SalesRequest {
 }
 export type SalesResult<T> = {ok:true;value:T;replayed?:boolean} | {ok:false;code:'validation'|'permission'|'stale'|'transition'|'unavailable'|'terms'|'simulated'|'storage'|'cancelled';message:string};
 export interface CustomerEnquiry {
-  id:string; reference:string; revision:number; customerId:ProfileId; ventureId:VentureId; plotId:string|null;
+  id:string; reference:string; revision:number; customerId:ProfileId; ventureId:VentureId|null; plotId:string|null;
   contact:Customer; context:Enquiry['context']; createdAt:string; progress:EnquiryProgress;
   messages:RequestMessage[]; events:PublicSalesEvent[]; linkedPurchaseId:string|null;
   visits:Omit<SiteVisit,'history'>[]; quotations:Quotation[];

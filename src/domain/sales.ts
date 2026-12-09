@@ -158,6 +158,7 @@ export function applySales(state:DemoState,r:SalesRequest,at=new Date().toISOStr
           for(const v of next.sales.visits.filter(v=>v.enquiryId===e!.id&&v.status==='Planned')){v.status='Cancelled';v.revision++;v.history.push({at,action:'Cancelled on closure',scheduledAt:v.scheduledAt,location:v.location,instructions:v.instructions,reason});event(e,'visit-cancelled',r.requestId,at);}
         } else {if(e.progress!=='Closed')return fail('transition','Only a Closed enquiry may be reopened.');e.progress='In progress';event(e,'reopened',r.requestId,at);}
       } else if(r.action.startsWith('visit-')) {
+        if(!e.customerId||!e.ventureId)return fail('validation','This guest/general request supports Sales follow-up. A customer and specific venture are required for a scheduled visit.');
         if(!open&&e.progress!=='Converted')return fail('transition','Reopen the enquiry before managing visits.');
         let v=next.sales.visits.find(v=>v.id===r.childId&&v.enquiryId===e!.id&&v.customerId===e!.customerId);
         if(r.action==='visit-plan') {
@@ -176,6 +177,7 @@ export function applySales(state:DemoState,r:SalesRequest,at=new Date().toISOStr
         }
         outcome.visitId=v?.id;
       } else if(r.action.startsWith('quote-')) {
+        if(!e.customerId||!e.ventureId)return fail('validation','A customer and specific venture are required for a quotation.');
         if(!open)return fail('transition','Quotations are available only for open enquiries.');
         let q=next.sales.quotations.find(q=>q.id===r.childId&&q.enquiryId===e!.id&&q.customerId===e!.customerId);
         if(r.action==='quote-generate') {
@@ -185,7 +187,7 @@ export function applySales(state:DemoState,r:SalesRequest,at=new Date().toISOStr
         const p=next.catalog.plots.find(p=>p.id===(q?.plotId??e!.plotId??f.plotId));
         if(!p||p.ventureId!==e.ventureId||(e.plotId&&e.plotId!==p.id)||(f.plotId!=null&&f.plotId!==p.id))return fail('validation','Select a plot from the enquiry venture and fixed plot context.');
         if(!bookable(p,next))return fail('unavailable','This plot is no longer Available and unallocated. No quotation was generated or shared.');
-        if(f.planVersionId!==undefined&&f.planVersionId!==null&&(typeof f.planVersionId!=='string'||!next.finance.versions.some(v=>v.id===f.planVersionId&&v.status==='Active'&&v.ventureIds.includes(e!.ventureId))))return fail('validation','Choose an eligible Active payment plan.');
+        if(f.planVersionId!==undefined&&f.planVersionId!==null&&(typeof f.planVersionId!=='string'||!next.finance.versions.some(v=>v.id===f.planVersionId&&v.status==='Active'&&v.ventureIds.includes(e!.ventureId!))))return fail('validation','Choose an eligible Active payment plan.');
         const selectedVersion=f.planVersionId===undefined?(q?.snapshot.paymentPlan?.kind==='selected'?q.snapshot.paymentPlan.plan.versionId:undefined):f.planVersionId as string|null;
         const snapshot=quotationSnapshot(next,e,p,selectedVersion);
         if(r.action==='quote-generate') {

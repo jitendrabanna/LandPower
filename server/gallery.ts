@@ -34,10 +34,11 @@ export class GalleryService {
   constructor(service:DatabaseService){this.service=service;}
   async authorize(db:PoolClient,session:string,venture:string,csrf?:string){
     const actor=await this.service.actor(db,session,csrf);
+    this.service.moduleAccess(actor,'campaigns',csrf===undefined?'view':'change');
     if(!['admin','marketing'].includes(actor.role)||!(await db.query('SELECT 1 FROM rt_gallery_assignments WHERE account_id=$1 AND venture_id=$2',[actor.id,venture])).rows.length)fail(403,'Gallery access is not assigned for this venture.');
     return actor;
   }
-  async assignments(session:string){return this.service.transaction(async db=>{const a=await this.service.actor(db,session);if(!['admin','marketing'].includes(a.role))fail(403,'Gallery access is required.');return (await db.query('SELECT venture_id AS "ventureId" FROM rt_gallery_assignments WHERE account_id=$1 ORDER BY venture_id',[a.id])).rows;});}
+  async assignments(session:string){return this.service.transaction(async db=>{const a=await this.service.actor(db,session);this.service.moduleAccess(a,'campaigns');if(!['admin','marketing'].includes(a.role))fail(403,'Gallery access is required.');return (await db.query('SELECT venture_id AS "ventureId" FROM rt_gallery_assignments WHERE account_id=$1 ORDER BY venture_id',[a.id])).rows;});}
   async list(venture:string,session?:string){return this.service.transaction(async db=>{
     if(session!==undefined)await this.authorize(db,session,venture);
     const v=(await db.query('SELECT revision FROM rt_gallery_ventures WHERE venture_id=$1',[venture])).rows[0];

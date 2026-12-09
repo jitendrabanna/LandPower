@@ -6,7 +6,7 @@ import { bankAvailabilityFor, hasMortgage } from './mortgage.ts';
 export const STATUSES = ['Available', 'Held', 'Booked', 'Sold', 'Registered', 'Restricted'] as const;
 
 export function statusFor(plot: Plot, state: DemoState): PlotStatus {
-  if (state.purchases.some(p => p.plot.id === plot.id)) return 'Booked';
+  if (state.serverView?.allocatedPlotIds.includes(plot.id)||state.purchases.some(p => p.plot.id === plot.id)) return 'Booked';
   if (plot.sourceRecord && plot.sourceRecord.status !== 'Available') return plot.sourceRecord.status;
   if (plot.sourceMissing) return 'Restricted';
   if (!plot.sourceRecord && plot.initialStatus === 'Available' && hasMortgage(plot) && bankAvailabilityFor(plot) !== 'Released') return 'Restricted';

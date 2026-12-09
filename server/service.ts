@@ -1,15 +1,27 @@
 import { randomUUID } from 'node:crypto';
+import { CustomerActivation } from './customer-activation.ts';
+import { CustomerSignup } from './signup.ts';
+import { verificationProvider } from './customer-providers.ts';
+import type { VerificationProvider } from './customer-providers.ts';
 import type { Pool, PoolClient } from 'pg';
-import { ApiError, canonical, customerInput, exact, fail, hash, paise, password, passwordHash, passwordMatches, protection, text, token, uuid } from './security.ts';
+import { ACCOUNT_ROLES } from '../src/domain/accountAccess.ts';
+import { effectiveModules,effectivePermissions,permissionAllowed,validOverrides } from '../src/domain/accountPermissions.ts';
+import type { PermissionOverrides } from '../src/domain/accountPermissions.ts';
+import type { AccountRole } from '../src/domain/accountAccess.ts';
+import { ApiError, canonical, customerInput, exact, fail, hash, internationalPhone, paise, passwordMatches, protection, text, token, uuid } from './security.ts';
 
-type Actor = { id: string; role: 'admin'|'sales'|'customer'|'marketing'; name: string; customer_id: string|null; csrf: string; access_revision: number };
+export type Actor = { id: string; role: AccountRole; name: string; customer_id: string|null; source_profile_id:string|null; csrf: string; access_revision: number;permission_overrides:PermissionOverrides };
 type Secrets = ReturnType<typeof protection>;
 type Result = Record<string, unknown>;
-const customerColumns = 'id, name, email, mobile, aadhaar_last4 AS "aadhaarLast4", pan_last4 AS "panLast4"';
+const customerColumns = 'id, name, email, mobile, location, aadhaar_last4 AS "aadhaarLast4", pan_last4 AS "panLast4", email_verified_at AS "emailVerifiedAt", phone_verified_at AS "phoneVerifiedAt", created_at AS "createdAt"';
 const reservationColumns = 'id, reference, customer_id AS "customerId", customer_name AS "customerName", project_name AS "projectName", plot_number AS "plotNumber", price_paise::text AS "pricePaise", status, created_at AS "createdAt"';
 export class DatabaseService {
-  pool: Pool; secrets: Secrets;
-  constructor(pool: Pool, secrets: Secrets) { this.pool = pool; this.secrets = secrets; }
+  pool: Pool; secrets: Secrets; activation:CustomerActivation;signup:CustomerSignup;
+  constructor(pool: Pool, secrets: Secrets, provider:VerificationProvider=verificationProvider()) {
+    if(provider.testOnly){const url=pool.options.connectionString?new URL(pool.options.connectionString):null;
+      if(!url||!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||!/^\/radiant_signup_(test|review)_[a-f\d]{16}$/.test(url.pathname))throw Error('Simulated verification requires an isolated local signup test database.');}
+    this.pool = pool; this.secrets = secrets; this.activation=new CustomerActivation(this,provider);this.signup=new CustomerSignup(this,provider);
+  }
   async transaction<T>(fn: (db: PoolClient) => Promise<T>): Promise<T> {
     const db = await this.pool.connect();
     try { await db.query('BEGIN'); const result = await fn(db); await db.query('COMMIT'); return result; }
@@ -17,19 +29,24 @@ export class DatabaseService {
     finally { db.release(); }
   }
   async actor(db: PoolClient, session: string, csrf?: string): Promise<Actor> {
-    const {rows} = await db.query(`SELECT a.id,a.role,a.name,a.customer_id,a.access_revision,s.csrf FROM rt_accounts a JOIN rt_sessions s ON s.account_id=a.id
+    const {rows} = await db.query(`SELECT a.id,a.role,a.name,a.customer_id,a.source_profile_id,a.access_revision,a.permission_overrides,s.csrf FROM rt_accounts a JOIN rt_sessions s ON s.account_id=a.id
       WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp() AND a.active AND a.access_revision=s.access_revision FOR SHARE OF a,s`, [hash(session)]);
-    if (!rows[0]) fail(401, 'Sign in again to continue.');
+    if (!rows[0]||!ACCOUNT_ROLES.includes(rows[0].role)||!validOverrides(rows[0].permission_overrides)) fail(401, 'Sign in again to continue.');
     if (csrf !== undefined && csrf !== rows[0].csrf) fail(403, 'Session confirmation is invalid. Reload and sign in again.');
     return rows[0] as Actor;
   }
-  staff(actor: Actor) { if (!['admin','sales'].includes(actor.role)) fail(403, 'Staff access is required.'); }
+  staff(actor: Actor,action='view') { if (!['admin','sales'].includes(actor.role)) fail(403, 'Staff access is required.');this.moduleAccess(actor,'sales',action); }
   admin(actor: Actor) { if (actor.role !== 'admin') fail(403, 'Project administration access is required.'); }
+  moduleAccess(actor:Actor,module:unknown,action='view'){if(!permissionAllowed(actor.role,actor.permission_overrides,module,action))fail(403,'Your current access does not permit this workspace action.');}
   permission(actor: Actor, action: string) {
-    if(actor.role==='marketing')fail(403,'Marketing access is limited to assigned galleries.');
+    if(action==='administration:user'){this.admin(actor);return;}
+    if(action.startsWith('workspace:')){const modules:Record<string,string[]>={inventory:['workspace'],marketing:['campaigns'],sales:['sales'],finance:['finance'],documents:['documents'],registration:['registration'],support:['support'],bank:['bank-loans'],website:['website-content'],administration:['administration']};if(!modules[action.slice(10)]?.some(m=>permissionAllowed(actor.role,actor.permission_overrides,m,'change')))fail(403,'This outcome is unavailable to your current access.');return;}
+    if(action==='gallery'){if(!['admin','marketing'].includes(actor.role))fail(403,'Gallery access is unavailable.');this.moduleAccess(actor,'campaigns','change');return;}
     if(action==='journey'){if(actor.role!=='customer')fail(403,'Customer access is required.');return;}
-    if(['customer','invite'].includes(action))this.staff(actor);
+    if(['customer','invite'].includes(action))this.staff(actor,'change');
     if(['project','plot'].includes(action))this.admin(actor);
+    if(action==='reserve'&&!['customer','admin','sales'].includes(actor.role))fail(403,'Booking access is unavailable.');
+    if(action==='reserve'&&actor.role!=='customer')this.staff(actor,'change');
     if(!['customer','invite','project','plot','reserve','cancelled'].includes(action))fail(404,'Action not found.');
   }
   async session(db: PoolClient, accountId: string) {
@@ -45,59 +62,46 @@ export class DatabaseService {
       window_start=CASE WHEN rt_login_limits.window_start<clock_timestamp()-interval '15 minutes' THEN clock_timestamp() ELSE rt_login_limits.window_start END RETURNING attempts`, [k]);
     if (rows[0].attempts > maximum) fail(429, 'Too many attempts. Try again in 15 minutes.');
   }
-  async signIn(input: unknown, address: string) {
-    const b = exact(input, ['login','password']), login = text(b.login,'Email or staff login',254).toLowerCase();
+  async signIn(input: unknown, address: string, existingSession='') {
+    const b = exact(input, ['login','password','entry']), supplied = text(b.login,'Username, email or mobile',254).toLowerCase();
+    if(b.entry!==undefined&&!['customer','employee'].includes(String(b.entry)))fail(400,'Choose Customer or Employee Login.');
+    const login=supplied.startsWith('+')?internationalPhone(supplied):supplied;
     if(typeof b.password!=='string'||!b.password||b.password.length>128)fail(400,'Enter your password.');
     const p = b.password as string;
     await this.limit(`ip:${address}`,60); await this.limit(`login:${login}`);
-    const {rows} = await this.pool.query('SELECT id,password_hash,active FROM rt_accounts WHERE login=$1',[login]);
+    const {rows} = await this.pool.query('SELECT a.id,a.password_hash,a.active,a.role FROM rt_accounts a JOIN rt_login_aliases l ON l.account_id=a.id WHERE l.login=$1 AND l.enabled',[login]);
     // Use the same scrypt work for nonexistent accounts; no account enumeration message.
     const dummy = 'scrypt-v1:'+'00'.repeat(16)+':'+'00'.repeat(64);
     const valid = await passwordMatches(p, rows[0]?.password_hash || dummy);
     if (!valid || !rows[0]?.active) fail(401,'Sign-in details are incorrect or access is unavailable.');
+    if(b.entry&&(b.entry==='customer')!==(rows[0].role==='customer'))fail(403,rows[0].role==='customer'?'Use Customer Login for this account.':'Use Employee Login for this account.');
     return this.transaction(async db => {
-      const {rows: current} = await db.query('SELECT id FROM rt_accounts WHERE id=$1 AND active AND password_hash=$2 FOR UPDATE',[rows[0].id,rows[0].password_hash]);
+      if(existingSession){const old=(await db.query('SELECT account_id FROM rt_sessions WHERE token_hash=$1 AND expires_at>clock_timestamp()',[hash(existingSession)])).rows[0];if(old&&old.account_id!==rows[0].id)fail(409,'Sign out of the current account before signing in to another account.');}
+      const {rows: current} = await db.query('SELECT id,role FROM rt_accounts WHERE id=$1 AND active AND password_hash=$2 FOR UPDATE',[rows[0].id,rows[0].password_hash]);
       if (!current.length) fail(401,'Sign-in details changed. Please sign in again.');
+      if(b.entry&&(b.entry==='customer')!==(current[0].role==='customer'))fail(403,current[0].role==='customer'?'Use Customer Login for this account.':'Use Employee Login for this account.');
+      if(existingSession)await db.query('DELETE FROM rt_sessions WHERE token_hash=$1',[hash(existingSession)]);
+      await db.query('UPDATE rt_accounts SET last_sign_in_at=clock_timestamp() WHERE id=$1',[rows[0].id]);
       return this.session(db, rows[0].id);
     });
   }
   async insertCustomer(db: PoolClient, v: ReturnType<typeof customerInput>) {
     const id = randomUUID();
-    await db.query(`INSERT INTO rt_customers(id,name,email,mobile,aadhaar_cipher,aadhaar_lookup,aadhaar_last4,pan_cipher,pan_last4) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
-      [id,v.name,v.email,v.mobile,this.secrets.seal(v.aadhaar,`${id}:aadhaar`),this.secrets.lookup(`aadhaar:${v.aadhaar}`),v.aadhaar.slice(-4),v.pan?this.secrets.seal(v.pan,`${id}:pan`):null,v.pan?v.pan.slice(-4):null]);
+    await db.query(`INSERT INTO rt_customers(id,name,email,mobile,aadhaar_cipher,aadhaar_lookup,aadhaar_last4,pan_cipher,pan_last4,location) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+      [id,v.name,v.email,v.mobile,this.secrets.seal(v.aadhaar,`${id}:aadhaar`),this.secrets.lookup(`aadhaar:${v.aadhaar}`),v.aadhaar.slice(-4),v.pan?this.secrets.seal(v.pan,`${id}:pan`):null,v.pan?v.pan.slice(-4):null,v.location||null]);
     return id;
   }
   async signUp(input: unknown, address: string) {
-    const b = exact(input,['customer','password','acknowledge']);
-    if (b.acknowledge !== true) fail(400,'Confirm the customer information notice.');
-    const c = customerInput(b.customer), p = password(b.password);
-    await this.limit(`signup:${address}`,10);
-    const encrypted = await passwordHash(p);
-    return this.transaction(async db => {
-      const customerId = await this.insertCustomer(db,c), id = randomUUID();
-      await db.query('INSERT INTO rt_accounts(id,login,password_hash,role,name,customer_id) VALUES($1,$2,$3,$4,$5,$6)',[id,c.email,encrypted,'customer',c.name,customerId]);
-      await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[id,'customer_registered',customerId]);
-      return this.session(db,id);
-    });
+    return this.signup.request(input,address);
   }
   async activate(input: unknown, address: string) {
-    const b = exact(input,['code','password']); const code = text(b.code,'Activation code',100), p = password(b.password);
-    await this.limit(`activate:${address}`,10); const encrypted = await passwordHash(p);
-    return this.transaction(async db => {
-      const {rows} = await db.query(`SELECT i.customer_id,c.email,c.name FROM rt_invitations i JOIN rt_customers c ON c.id=i.customer_id WHERE i.token_hash=$1 AND i.expires_at>clock_timestamp() FOR UPDATE OF i,c`,[hash(code)]);
-      if (!rows.length) fail(400,'The activation code is invalid or expired.');
-      const id=randomUUID(), c=rows[0];
-      await db.query('INSERT INTO rt_accounts(id,login,password_hash,role,name,customer_id) VALUES($1,$2,$3,$4,$5,$6)',[id,c.email,encrypted,'customer',c.name,c.customer_id]);
-      await db.query('DELETE FROM rt_invitations WHERE token_hash=$1',[hash(code)]);
-      await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[id,'customer_activated',c.customer_id]);
-      return this.session(db,id);
-    });
+    return this.activation.complete(input,address);
   }
   async me(session: string) {
     return this.transaction(async db => {
       const a=await this.actor(db,session);
       const customer=a.customer_id?(await db.query(`SELECT ${customerColumns} FROM rt_customers WHERE id=$1`,[a.customer_id])).rows[0]:null;
-      return {id:a.id,name:a.name,role:a.role,csrf:a.csrf,customer};
+      return {id:a.id,name:a.name,role:a.role,csrf:a.csrf,accessRevision:a.access_revision,modules:effectiveModules(a.role,a.permission_overrides),permissions:effectivePermissions(a.role,a.permission_overrides),customer};
     });
   }
   async signOut(session: string, csrf: string) {
@@ -119,8 +123,21 @@ export class DatabaseService {
       return (await db.query(`SELECT ${customerColumns} FROM rt_customers WHERE strpos(lower(name),lower($1))>0 OR strpos(lower(email),lower($1))>0 OR strpos(mobile,$1)>0 ORDER BY name,id LIMIT 50`,[q])).rows;
     });
   }
+  async customerDirectory(session:string,query:string,pageValue:string) {
+    const q=text(query,'Search',100,false);
+    if(!/^[1-9]\d{0,5}$/.test(pageValue))fail(400,'Choose a valid customer page.');
+    const page=Number(pageValue),pageSize=25;
+    return this.transaction(async db=>{
+      await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+      this.staff(await this.actor(db,session));
+      const predicate="($1='' OR strpos(lower(name),lower($1))>0 OR strpos(lower(email),lower($1))>0 OR strpos(mobile,$1)>0 OR strpos(lower(coalesce(location,'')),lower($1))>0)";
+      const total=Number((await db.query('SELECT count(*) FROM rt_customers WHERE '+predicate,[q])).rows[0].count);
+      const rows=(await db.query(`SELECT ${customerColumns}, EXISTS(SELECT 1 FROM rt_accounts a WHERE a.customer_id=rt_customers.id AND a.active) AS "accountActive", EXISTS(SELECT 1 FROM rt_accounts a WHERE a.customer_id=rt_customers.id) AS "hasAccount" FROM rt_customers WHERE ${predicate} ORDER BY lower(name),id LIMIT $2 OFFSET $3`,[q,pageSize,(page-1)*pageSize])).rows;
+      return {rows,total,page,pageSize};
+    });
+  }
   async reservations(session: string) {
-    return this.transaction(async db=> {const a=await this.actor(db,session); if(a.role==='marketing')fail(403,'Reservation access is not permitted.'); return (await db.query(`SELECT ${reservationColumns} FROM rt_reservations ${a.role==='customer'?'WHERE customer_id=$1':''} ORDER BY created_at DESC,id DESC`,a.role==='customer'?[a.customer_id]:[])).rows;});
+    return this.transaction(async db=> {const a=await this.actor(db,session); if(a.role!=='customer')this.staff(a); return (await db.query(`SELECT ${reservationColumns} FROM rt_reservations ${a.role==='customer'?'WHERE customer_id=$1':''} ORDER BY created_at DESC,id DESC`,a.role==='customer'?[a.customer_id]:[])).rows;});
   }
   async outcome(session: string, operationId: string) {
     return this.transaction(async db=> {const a=await this.actor(db,session); const {rows}=await db.query('SELECT action,result,created_at AS "createdAt" FROM rt_operations WHERE id=$1 AND actor_id=$2',[uuid(operationId),a.id]); if(!rows.length)fail(404,'No committed result was found for this account.'); this.permission(a,rows[0].action);return rows[0];});
@@ -141,7 +158,7 @@ export class DatabaseService {
     const body=exact(input,['operationId','data']), op=uuid(body.operationId);
     // HMAC protects identity-containing operation fingerprints against offline guessing.
     const fingerprint=this.secrets.lookup(canonical({action,data:body.data}));
-    return this.transaction(async db=> {
+    const committed=await this.transaction(async db=> {
       const a=await this.actor(db,session,csrf);
       this.permission(a,action);
       if(action==='cancelled')fail(404,'Action not found.');
@@ -153,9 +170,15 @@ export class DatabaseService {
       await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[a.id,action,result.id]);
       return result;
     });
+    if(action==='invite')return {...committed,delivery:await this.activation.staffEmail(session,csrf,String(committed.id),op)};
+    return committed;
   }
   async apply(db: PoolClient, a: Actor, action: string, input: unknown): Promise<Result> {
-    if(action==='customer') return {id:await this.insertCustomer(db,customerInput(input))};
+    if(action==='customer') {
+      const value=customerInput(input);value.mobile=internationalPhone(value.mobile);
+      if(!value.location)fail(400,'Enter the customer city, state and country.');
+      return {id:await this.insertCustomer(db,value)};
+    }
     if(action==='project') {
       const b=exact(input,['name','location','description']), id=randomUUID();
       await db.query('INSERT INTO rt_projects(id,name,location,description,created_by) VALUES($1,$2,$3,$4,$5)',[id,text(b.name,'Project name',120),text(b.location,'Location',160),text(b.description,'Description',600,false),a.id]);
@@ -169,20 +192,20 @@ export class DatabaseService {
       return {id};
     }
     if(action==='invite') {
+      this.activation.ready();
       const b=exact(input,['customerId']), id=uuid(b.customerId);
       if(!(await db.query('SELECT id FROM rt_customers WHERE id=$1 FOR UPDATE',[id])).rows.length)fail(404,'Customer not found.');
       if((await db.query('SELECT id FROM rt_accounts WHERE customer_id=$1',[id])).rows.length)fail(409,'This customer already has sign-in access.');
-      const code=token();
-      await db.query(`INSERT INTO rt_invitations(token_hash,customer_id,token_cipher,expires_at,created_by) VALUES($1,$2,$3,clock_timestamp()+interval '24 hours',$4)
-        ON CONFLICT(customer_id) DO UPDATE SET token_hash=EXCLUDED.token_hash,token_cipher=EXCLUDED.token_cipher,expires_at=EXCLUDED.expires_at,created_by=EXCLUDED.created_by`,[hash(code),id,this.secrets.seal(code,`${id}:invitation`),a.id]);
-      return {id,invitation:hash(code)};
+      await db.query('INSERT INTO rt_customer_activation(customer_id) VALUES($1) ON CONFLICT(customer_id) DO NOTHING',[id]);
+      return {id,activation:'Email activation requested'};
     }
     const b=exact(input,['customerId','plotId','expectedRevision','acknowledge']);
     if(b.acknowledge!==true)fail(400,'Confirm the reservation terms.');
     const customerId=uuid(b.customerId), plotId=uuid(b.plotId);
     if(a.role==='customer'&&a.customer_id!==customerId)fail(403,'You can reserve only for your own account.');
-    const customer=(await db.query('SELECT id,name FROM rt_customers WHERE id=$1 FOR SHARE',[customerId])).rows[0];
+    const customer=(await db.query('SELECT id,name,aadhaar_last4,aadhaar_lookup FROM rt_customers WHERE id=$1 FOR SHARE',[customerId])).rows[0];
     if(!customer)fail(404,'Customer not found.');
+    if(!customer.aadhaar_last4||!customer.aadhaar_lookup)fail(400,'Booking identity information has not been supplied. Contact the team before reserving.');
     const plot=(await db.query(`SELECT p.*,v.name AS project_name FROM rt_plots p JOIN rt_projects v ON v.id=p.project_id WHERE p.id=$1 FOR UPDATE OF p`,[plotId])).rows[0];
     if(!plot)fail(404,'Plot not found.');
     if(!Number.isSafeInteger(b.expectedRevision)||plot.revision!==b.expectedRevision)fail(409,'Plot details changed. Refresh and review the current details.');
@@ -193,6 +216,6 @@ export class DatabaseService {
     return {id,reference,status:'Awaiting payment verification'};
   }
   async invitation(session: string, invitation: string) {
-    return this.transaction(async db=> {const a=await this.actor(db,session);this.staff(a); const {rows}=await db.query('SELECT token_cipher,customer_id,expires_at FROM rt_invitations WHERE token_hash=$1 AND created_by=$2 AND expires_at>clock_timestamp()',[invitation,a.id]);if(!rows.length)fail(404,'Activation code is expired or replaced.');return {code:this.secrets.open(rows[0].token_cipher,`${rows[0].customer_id}:invitation`),expiresAt:rows[0].expires_at};});
+    return this.transaction(async db=> {this.staff(await this.actor(db,session));void invitation;fail(410,'Activation codes are delivered to the customer email and are not visible to employees.');});
   }
 }

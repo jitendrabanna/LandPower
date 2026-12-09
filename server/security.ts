@@ -41,7 +41,7 @@ export function paise(value: unknown): string {
   return n.toString();
 }
 export function customerInput(value: unknown) {
-  const v = exact(value, ['name','email','mobile','aadhaar','pan']);
+  const v = exact(value, ['name','email','mobile','aadhaar','pan','location']);
   const name = text(v.name, 'Full name', 100), e = email(v.email), mobile = text(v.mobile, 'Mobile', 24);
   if (!/^\+?[\d ()-]{8,24}$/.test(mobile) || mobile.replace(/\D/g, '').length < 8 || mobile.replace(/\D/g, '').length > 15) fail(400, 'Enter a mobile number with 8–15 digits.');
   const aadhaar = text(v.aadhaar, 'Aadhaar number', 16).replace(/[ -]/g, '');
@@ -49,7 +49,13 @@ export function customerInput(value: unknown) {
   if (!/^[2-9]\d{11}$/.test(aadhaar) || /^(\d)\1{11}$/.test(aadhaar)) fail(400, 'Aadhaar must contain 12 digits and start with 2–9.');
   const pan = text(v.pan ?? '', 'PAN number', 10, false).toUpperCase();
   if (pan && !/^[A-Z]{5}\d{4}[A-Z]$/.test(pan)) fail(400, 'PAN must contain five letters, four digits and one letter.');
-  return { name, email: e, mobile, aadhaar, pan };
+  const location = text(v.location ?? '', 'Location', 240, false);
+  return { name, email: e, mobile, aadhaar, pan, location };
+}
+export function internationalPhone(value:unknown):string {
+  const phone=text(value,'Mobile',24).replace(/[ ()-]/g,'');
+  if(!/^\+[1-9]\d{7,14}$/.test(phone))fail(400,'Include the country code, for example +91 for India or +974 for Qatar.');
+  return phone;
 }
 export function password(value: unknown): string {
   if (typeof value !== 'string' || value.length < 15 || value.length > 128) fail(400, 'Use a password of 15–128 characters.');
@@ -59,7 +65,12 @@ function derive(p: string, salt: Buffer): Promise<Buffer> {
   return new Promise((resolve, reject) => nativeScrypt(p, salt, 64, {N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024}, (error, key) => error ? reject(error) : resolve(key)));
 }
 export async function passwordHash(p: string) {
-  const salt = randomBytes(16), key = await derive(password(p), salt);
+  password(p);
+  return storedPasswordVerifier(p);
+}
+/** Low-level verifier; policy is enforced by every caller. Provisioning is server-only. */
+export async function storedPasswordVerifier(p:string) {
+  const salt = randomBytes(16), key = await derive(p, salt);
   return `scrypt-v1:${salt.toString('hex')}:${key.toString('hex')}`;
 }
 export async function passwordMatches(p: string, saved: string) {

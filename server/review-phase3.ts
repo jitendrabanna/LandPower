@@ -1,3 +1,4 @@
+import { FixtureVerification, registeredCustomer } from './tests/verification-fixture.ts';
 /** Isolated, disposable browser-review server. Never writes the application database. */
 import { Pool } from 'pg';
 import { randomBytes, randomUUID } from 'node:crypto';
@@ -15,13 +16,13 @@ const owner=new URL(process.env.MIGRATION_DATABASE_URL!),runtime=new URL(process
 if(!['localhost','127.0.0.1'].includes(owner.hostname))throw new Error('Review requires the local database.');
 await management.query(`CREATE DATABASE "${name}"`);
 const ownerPool=new Pool({connectionString:owner.toString()}),pool=new Pool({connectionString:runtime.toString()});
-await ownerPool.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));await ownerPool.query(await readFile(new URL('./phase2.sql',import.meta.url),'utf8'));
+await ownerPool.query(await readFile(new URL('./schema.sql',import.meta.url),'utf8'));await ownerPool.query(await readFile(new URL('./phase2.sql',import.meta.url),'utf8'));await ownerPool.query(await readFile(new URL('./customer-verification.sql',import.meta.url),'utf8'));
 const db=await ownerPool.connect();try{await grantRuntime(db);}finally{db.release();}
 const employeePassword=randomBytes(24).toString('base64url'),customerPassword=randomBytes(24).toString('base64url'),id=randomUUID();
 await ownerPool.query("INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,'marketing.demo@example.test',$2,'marketing','Land Power Marketing Demo')",[id,await passwordHash(employeePassword)]);
 await ownerPool.query("INSERT INTO rt_gallery_ventures(venture_id) VALUES('grove'),('meadows')");await ownerPool.query("INSERT INTO rt_gallery_assignments(account_id,venture_id) VALUES($1,'grove')",[id]);
-const service=new DatabaseService(pool,protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex')));
-const customerSession=await service.signUp({customer:{name:'Phase Three Review Customer',email:'phase3.review@example.test',mobile:'+91 00000 00000',aadhaar:'200000000019',pan:''},password:customerPassword,acknowledge:true},'isolated-browser-review');
+const service=new DatabaseService(pool,protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex')),new FixtureVerification());
+const customerSession=await registeredCustomer(service,{customer:{name:'Phase Three Review Customer',email:'phase3.review@example.test',mobile:'+91 00000 00000',aadhaar:'200000000019',pan:''},password:customerPassword,acknowledge:true},'isolated-browser-review');
 const adminPassword=randomBytes(24).toString('base64url'),adminId=randomUUID();
 await ownerPool.query("INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,'phase3.admin@example.test',$2,'admin','Land Power Administrator · Review')",[adminId,await passwordHash(adminPassword)]);
 await ownerPool.query("INSERT INTO rt_gallery_assignments(account_id,venture_id) VALUES($1,'grove'),($1,'meadows')",[adminId]);

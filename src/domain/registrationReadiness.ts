@@ -39,6 +39,7 @@ function assertReadAccess(s: DemoState, bookingId: string): void {
 /** Fixed D09 policy; no case creation, persisted flag or new price/balance calculator. */
 export function registrationReadiness(s: DemoState, bookingId: string, at = new Date().toISOString()): RegistrationReadiness {
   assertReadAccess(s, bookingId);
+  if(s.serverView?.registrationReady?.[bookingId])return structuredClone(s.serverView.registrationReady[bookingId]);
   const conditions: RegistrationReadiness['conditions'] = {
     booking: { state: 'unavailable', reason: 'Confirmed booking ownership, property or original payment evidence needs review.' },
     documents: { state: 'unavailable', reason: 'Document readiness cannot be established until the purchase evidence is verified.', accepted: null, required: null },

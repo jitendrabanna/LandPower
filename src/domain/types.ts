@@ -120,6 +120,14 @@ export interface Purchase {
   events: PurchaseEvent[];
 }
 export interface DemoState {
+  /** Ephemeral, allowlisted server projections. Never accepted as mutation input. */
+  serverView?: {
+    allocatedPlotIds:string[];
+    transientStaffId?:string;
+    supportContext?:Record<string,ReturnType<typeof import('./supportReads.ts').getSupportPurchaseContext>>;
+    registrationReady?:Record<string,import('./registrationReadiness.ts').RegistrationReadiness>;
+    bankStatuses?:Record<string,ReturnType<typeof import('./registrationPurchaseContext.ts').validatedPurchaseBankStatuses>>;
+  };
   customerDirectory?:import('./customerDirectory.ts').CustomerDirectory;
   administrationSchema?:1;
   staffAccess?:import('./staffAccess.ts').StaffAccessState;
@@ -201,7 +209,7 @@ export type WorkspaceResult<T> = {ok: true; value: T; unchanged?: boolean; repla
   | {ok: false; code: WorkspaceError; message: string; fields?: Record<string,string>};
 
 export type CampaignStatus = 'Draft'|'Active'|'Paused'|'Ended';
-export interface CampaignFields {title:string;message:string;ventureId:VentureId|null;targetPlotIds:string[];discountBasisPoints:number|null}
+export interface CampaignFields {presentation?:import('./campaignPresentation.ts').CampaignPresentation;title:string;message:string;ventureId:VentureId|null;targetPlotIds:string[];discountBasisPoints:number|null}
 export interface Campaign extends CampaignFields {id:string;revision:number;status:CampaignStatus;createdAt:string;updatedAt:string;legacyOfferId?:string}
 export type MarketingAction = 'save'|'activate'|'pause'|'resume'|'end';
 export interface MarketingRequest {requestId:string;campaignId:string;expectedRevision:number|null;generation:string;actorId:string;contextEpoch:number;action:MarketingAction;changes:Partial<CampaignFields>}

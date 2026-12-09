@@ -1,5 +1,234 @@
 # Radiant Terra — D13 + database booking extension
 
+## Land Power Enhancement 05B — Administration and user management (9 December 2026)
+
+**Local review: [Employee entry](http://127.0.0.1:5184/portal?entry=employee#administration).** This increment uses the existing, isolated 05A PostgreSQL review database. It has not been deployed to shared UAT. The original Land Power logo, package `radiant-terra-demo`, internal project `M_Inoficia_RL`, and current developer credit are preserved. See [the 05B verification and walkthrough report](verification/admin-access/REPORT.md) and [the exact source checkpoint](verification/admin-access/checkpoint.json). The older delivery-stage sections below remain historical documentation; this section supersedes their local-profile Administration editor and fixed-only permission descriptions.
+
+Admin's **Demo Controls** now groups the twelve existing routes into eight department cards, with a separate Manage Users action. Opening a workspace keeps the same authenticated Admin identity. The modal has four/two/one columns, keyboard focus containment, Escape, and focus return. Management and ordinary employees cannot open this launcher or Administration by guessing routes or API URLs.
+
+**Team Access** is the canonical server account editor. Staff and Customers are separate views, with distinct-account counts, name/username/contact search, module/role/status filters, and ten-row pagination. Last sign-in is an actual successful server sign-in time; older missing evidence says Not recorded. Staff creation/editing supports name, unique username, role, explicit permission exceptions and Active/Inactive. Customer edits permit status only; ownership, customer role, verification and identity documents are not edited here. Shared Settings and Administration History remain adjacent sections. The history combines new SQL audit events with preserved earlier D13 events and supports actor, target, action and inclusive IST-date filters.
+
+### Canonical access, credentials and persistence
+
+- `rt_accounts` remains the identity source; its stable UUID and `source_profile_id` survive edits. `record_revision` protects concurrent editors. `access_revision` advances for username, role, status, permission or password changes and invalidates older sessions, even after A → B → A. A name-only edit advances only the record revision. Current permissions are checked by the server for every protected operation, terminal recovery and export; source-module relationship rules still apply.
+- `src/domain/accountAccess.ts` retains the role baselines: Inventory → Inventory; Marketing → Campaigns/Website Content; Sales → Sales/limited Bank & Loans; Finance → Plans/Collections/Bank & Loans; Documentation → Documents/Registration; Customer Support → Support; Management → Reports; Admin → all existing modules. Customers retain only their own customer journeys. Gallery assignment and loan/document/transaction rules are not bypassed by a module grant.
+- `src/domain/accountPermissions.ts` is the shared server/UI evaluator. For supported actions, an explicit Allow/Deny replaces the role baseline; missing entries inherit. Denying View also denies that module's changes/export. Collections is read-only and Management exposes View/Export. “Make changes” groups each module's existing mutation service; it is not a new approval or payment capability. Administration cannot be granted as an individual exception and requires the Admin role. Admin has all supported actions and does not accept overrides. Changing role visibly clears previous exceptions; new exceptions are explicit replacements.
+- Usernames are canonical lowercase, 3–254 permitted characters, with database uniqueness. Renaming disables the former primary login and reserves it to the same identity; it never transfers another user's alias. No existing password was reset or reprovisioned for 05B. New staff need an Admin-entered **15–128-character initial password**, hashed by the existing salted scrypt service. The initial ten-account demo exception does not apply to new staff. Credentials are input-only, kept out of audit/outcome payloads and persistent browser state. There is no new staff invitation/password-reset delivery flow; the administrator must use a secure manual handoff. Email/SMS providers remain unconfigured, and this form never claims delivery. Existing customer signup/activation is unchanged.
+- A removal confirmation names the account and explains the impact. Last-Admin protection counts only active accounts with a usable password verifier. All roster changes share the existing PostgreSQL advisory transaction lock and validate the latest roster before commit. A second usable Admin permits confirmed self-demotion/deactivation; the affected session ends. Pending/inactive accounts do not count. Reactivation requires normal authentication and never revives old tokens.
+- Additive **migration 7**, `server/admin-users.sql`, adds record revisions, permission exceptions, actual last-sign-in evidence, audit change payloads and alias enablement. Earlier migration files/checksums remain intact. It creates no users, credentials, business events or public content. Repeated migration and once-only provisioning preserve edited names/roles/statuses/passwords. The retired remote D13 staff mutation returns a direction to use User Management, preventing competing editors. Browser-local historical simulation data is not imported or reset.
+- Staff values, audit evidence and terminal outcome commit in one SQL transaction. Audit captures the actual actor's pre-change name/role, including self-renames. Conflicts and no-ops create no successful event; no-ops consume no scenario. The independent existing **Next administration action** Failure persists only a technical outcome and resets that control. Genuine persistence failure rolls back the complete change. Exact replay returns the original outcome without reapplying its values, followed by a fresh canonical read. An uncertain response exposes Recover original save; that request remains in the authorized editor's memory only.
+- Shared Settings reuses the existing domain service but commits only its Administration/contact fields and owning revision. It does not save temporary customer/staff execution projections or unrelated source records. No-op settings saves do not update the source dataset; no-op/failed settings saves add no successful audit event.
+- Same-origin tabs receive affected-account invalidation after durable success. Protected responses recheck current authorization; focus/visibility also refresh the session. Separate devices are denied on their next protected request, not by a new push/polling service. A name edit does not revoke other workflows. Private directory/history/preview state is cleared when authentication is lost. Dirty editors warn on normal closure/navigation.
+
+Administration owns accounts and the three public contact-display fields only. Inventory owns venture/plot facts; Marketing owns campaigns and website copy; Sales owns enquiry/visit/quotation work; Finance owns plans and authorized loan work; Documentation owns reviews and registration/handover; Support owns conversations and updates; Management owns read-only reports. Development/IT owns code, fixed capability definitions, schemas, templates and integrations. Admin's all-module access still uses these existing department services and their business validation.
+
+### Local startup and checks
+
+The existing ignored `.env.access-review` and `.env.access-tests` files contain local-only connection configuration. Do not replace them with shared UAT values. The prepared review database is already migrated; do not rerun account provisioning or reset it just to start the server.
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run build
+npm.cmd run access:review
+```
+
+Open [the local review](http://127.0.0.1:5184/portal?entry=employee). If it is already running, use the existing process instead of starting another on port 5184. Existing staff credentials remain unchanged.
+
+```powershell
+npm.cmd run check
+npm.cmd run test:access
+node --env-file=.env.access-tests --test server/tests/admin-users.test.ts
+```
+
+The database suite creates disposable guarded local test databases. `npm run check` passed lint, 659 application tests and TypeScript/Vite build; the full server suite passed 109 tests, including 20 focused Administration cases. Vite still reports the large Portal chunk warning. Migration was applied twice with identical account/customer/source hashes. Tests preserve a genuine test booking and enquiry through account edits. Browser evidence covers desktop/tablet/mobile, launcher focus/Escape, search, rename/restore, settings and history. New-staff credential submission, access-change races and injected failures were exercised through integration tests, not against shared UAT or real recipients. Broader department styling, analytics/charts and Prompt 5C are not implemented in this increment.
+
+## Land Power Enhancement 05A — authenticated accounts and customer journeys (9 December 2026)
+
+**Current review: [http://127.0.0.1:5184/](http://127.0.0.1:5184/)**, using a separate local PostgreSQL review database. Shared UAT and the ordinary 5183/5283 database were not migrated or provisioned for this increment. Older sections below describe their delivery stages; this section supersedes their prepared-persona access and department-access descriptions. Internal project: `M_Inoficia_RL`; package, original Land Power logo and current developer credit remain unchanged.
+
+Customer and employee sign-in now use the same authoritative server session. Customers land on Explore Plots and can open only their own My Account. Employees land in their assigned department. Admin retains Admin identity while opening all twelve existing modules and the existing Demo Controls launcher. Public logo/home navigation, reload and back/forward preserve the session. Sign Out invalidates it and clears private client state. Prepared-profile dropdowns and `mode=local` URLs no longer grant access through the website; old browser-local records are preserved without being imported into SQL.
+
+| Stable prepared source | Username | Current server capabilities |
+| --- | --- | --- |
+| `aarav` / Aarav Demo | AaravLP | Customer; own records and bookings |
+| `meera` / Meera Demo | MeeraLP | Customer; own records and bookings |
+| `administration-team` | AdminLP | All existing modules and Demo Controls |
+| `inventory-team` | InventoryLP | Inventory |
+| `marketing-team` | MarketingLP | Campaigns, Website Content, assigned gallery |
+| `sales-team` | SalesLP | Sales, limited Bank & Loans, existing customers/reservations |
+| `finance-team` | FinanceLP | Plans, read-only Collections, Bank & Loans |
+| `documentation-team` | DocsLP | Documents, Registration & Handover |
+| `support-team` | SupportLP | Support and purchase-gated updates |
+| `management-team` | ManagementLP | Reporting/export only |
+
+All ten requested initial logins were verified locally. Employee initial labels use the usernames; customer display names remain Aarav Demo and Meera Demo. `src/domain/accountAccess.ts` is the fixed capability map, enforced in the API as well as navigation. Roles, IDs and display labels remain separate. SQL accounts are checked for Active status and current access revision on every protected operation/recovery/export. Role A→B→A and deactivate/reactivate invalidate old sessions. Name-only changes do not. Module projections, request-linked Support summaries, Bank RPCs and Management snapshots avoid returning unrelated department datasets.
+
+Additive migration **6** is `server/account-access.sql`. It adds explicit source-profile links, case-normalized unique login aliases, access-revision enforcement, one-time provisioning evidence, general-enquiry request identity and actual authenticated actor evidence for new SQL audit events. Old history is not relabelled. `server/migrate.ts` now grants connection access to its actual target database rather than a hardcoded database name.
+
+Provisioning is explicit and transactional, in `server/demo-accounts.ts`. It accepts only a guarded local `radiant_access_test_*` / `radiant_access_review_*` database. Stable profile mappings preserve existing UUIDs and ownership; ambiguous contacts or unrelated username collisions abort. The completion record prevents subsequent runs from resetting passwords, restoring roles, reactivating or recreating deleted identities. The requested initial credential is supplied only via ignored server configuration. Its **12-character** exception applies only to these ten accounts; normal signup/activation/password creation stays **15–128 characters**. Sign-in checks the stored salted scrypt verifier without a creation-length check and never trims passwords. No provisioned contact is falsely marked verified, and no password is in a client bundle, UI hint or report.
+
+### Run this isolated review
+
+The current machine's `.env.access-tests` and `.env.access-review` are already configured and ignored by Git. For a fresh checkout, use `server/access-review.example.env` to configure the existing local owner/runtime connections privately. The migration control URL must end in `/postgres`; setup/tests generate and guard their own database names. Supply `DEMO_INITIAL_PASSWORD` through that server-only file. Do not run ordinary setup/reset over an existing application database.
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+# If the local database service is stopped:
+npm.cmd run db:start
+# Explicit isolated setup/provisioning; repeat runs preserve saved access:
+npm.cmd run access:setup
+npm.cmd run build
+npm.cmd run access:review
+```
+
+Use one server process on 5184; reuse it if it is already running. `npm.cmd run demo:provision` explicitly reruns the tracked operation against `.env.access-review`. It is never part of startup. `npm.cmd run check` and `npm.cmd run test:access` run verification; the latter creates/drops isolated fixture databases, using the configured PostgreSQL service. Dependencies and lockfile were reused.
+
+Book Plot directs guests to Customer Login with validated `book`, `venture` and an allowlisted `returnTo` hash. View/filter/campaign context survives, but no URL supplies an accepted price or permission. The server rechecks current availability/quote before explicit booking. Login creates no booking, payment or hold. An employee retains employee identity and receives an explicit customer-login transition; the existing staff-assisted reservation flow remains separate. River Oaks uses its established simulated booking; fictional Meadows has no server booking process and is not given a fabricated one.
+
+Send an Enquiry now accepts guests or the authenticated customer. Name and international mobile are required for guests; email and remarks are optional. A customer's available contacts come from the session-owned server profile. `POST /api/enquiries` appends to the same canonical Sales queue as site visits, with a separate `Website enquiry` source, `New` status and real reference. Atomic request deduplication and receipt recovery prevent accidental duplicates. Expired sessions do not silently submit as guests; account changes clear form buffers. No account, visit, booking or campaign attribution is invented from contact matches or ordinary browsing.
+
+Sessions retain HttpOnly, SameSite=Strict, configured-origin/CSRF checks, eight-hour expiry and Secure cookies under HTTPS. Private responses are scoped to account/access context; Management export and protected print preparations recheck access. Logout/account changes clear state across tabs; focus/resume/request checks catch external revocation. There is no push-revocation or polling service. One browser cookie represents one identity at a time.
+
+Final evidence: **657 application tests and 89 database/API tests passed**, with lint, TypeScript and production build. See the [05A implementation report](verification/access/REPORT.md), [test log](verification/access-server.txt), [local account mapping](verification/access/provisioning.json), and [precise checkpoint](verification/access/checkpoint.json). Desktop/mobile browser captures and a short walkthrough are included. A pre-existing large Portal bundle warning remains. Real OTP delivery remains unavailable until providers are configured; isolated provider tests pass. No real money or external messages were sent.
+
+**5B** user-management/Demo Controls redesign, **5C** departmental/dashboard design, and shared-UAT deployment/provisioning remain separate follow-on work. The current reviewed changes are local; they are not a production-readiness declaration.
+
+## Land Power Enhancement 04 — simplified registration (9 December 2026)
+
+The current customer entry is `/portal?entry=customer`: **Sign in** or **Create account**, with **Have an activation code?** as a secondary flow. Self-registration now has three steps: **Your details → Verify contact → Set password**. Full name, email and international mobile are required; the country code is editable. Optional city entry reuses the existing autocomplete/current-location component. **Aadhaar and PAN are not signup inputs or API requirements.** Original logo, Land Power gold/ivory styling, developer credit, guest browsing and enquiry entry points remain.
+
+Choose Mobile or Email. Only that chosen, verified contact becomes the new account's login. The secondary contact stays unverified and cannot reserve a login, claim an existing profile or recover another account. Signup does not merge customers by contact. Staff-prepared profiles and legacy logins retain their existing identity and activation rules. The older 4 December signup description below is historical and superseded by this section; its staff directory and location facilities remain.
+
+**Real code delivery is blocked by missing provider configuration.** The working local app truthfully displays that dependency. No real email/SMS was sent and no shared UAT was changed. The completed flow was tested with an explicitly isolated adapter, never a runtime OTP bypass.
+
+### Local commands and review
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run db:start
+npm.cmd run db:migrate
+npm.cmd run server:start
+# In a second terminal in the same directory:
+npm.cmd run dev
+# Verification:
+npm.cmd run check
+npm.cmd run test:server
+```
+
+Open [Customer sign-in](http://127.0.0.1:5183/portal?entry=customer). The existing `Start-Radiant-Terra.cmd` remains the usual launcher; do not start duplicate processes on occupied ports. The local v5 migration has already been applied and the local API restarted. After future server-code/provider changes, restart this project's API; the launcher deliberately reuses a healthy existing process. Dependencies/lockfile are unchanged.
+
+Final verification: **655 application tests, 73 server tests, lint, TypeScript and build passed**. The pre-existing large shared demo-bundle advisory remains. See [implementation, acceptance evidence and limitations](verification/signup/REPORT.md), [local preservation evidence](verification/signup/migration.json) and [checkpoint](verification/signup/checkpoint.json). The test databases were removed after evidence capture. Enhancements 05/06 and deployment were not started.
+
+### Account, challenge and migration contract
+
+`server/signup.ts` owns pending attempts/deliveries, exposed through `/api/signup`, `/api/signup/status`, `/api/signup/verify`, `/api/signup/complete`. `server/simplified-signup.sql` is additive migration **5**. Existing Aadhaar columns are retained with all-or-none nullable evidence; no dummy identifiers are inserted. Existing rows receive only `signup_origin=legacy`. New self profiles receive `self`; the authoritative unique trusted credential remains `rt_accounts.login`. Legacy directory email uniqueness is preserved by a partial index; an unverified self-signup email no longer globally reserves an address. Passwords, IDs, ownership, old verification flags, bookings and source evidence are unchanged by migration.
+
+No active customer/account/session exists for a new self-signup until completion commits. The transaction locks the pending attempt, checks its current proof/revision/expiry, creates the customer and server-assigned customer account, consumes the grant, and saves session plus completion evidence together. Unique login enforcement rolls the entire new profile back on collisions. Concurrent identical completion/recovery returns the original authorised session; changed material cannot overwrite a password or create another account. Unknown responses retain the original in-memory request; reload recovers via the tab's opaque attempt handle. Passwords and codes are never stored in browser storage. Once an account is confirmed complete, use ordinary sign-in if its original session has expired or been signed out.
+
+Default policies: provider code **10 minutes**; pending attempt **30 minutes**; verified grant **15 minutes**, also bounded by attempt expiry; **60-second** resend cooldown; **3 sends / 15 minutes** per destination/attempt; **5 checks / 15 minutes** per attempt and destination, with separate IP limits. Known prior challenge SIDs are cancelled before replacement, including known activation-purpose challenges when sharing a Verify service. If a send outcome is uncertain and its SID is unknown, a **10-minute** wait prevents reuse of an unexpired unknown provider challenge. Resends never reset guessing limits. The UI uses server timestamps/policies for its countdown; it never treats its own step or timer as proof. Configure Verify for the documented ten-minute validity, not a longer custom validity.
+
+Passwords remain **15–128 characters**, untrimmed, with salted Node scrypt (`N=32768`, `r=8`, `p=3`). Existing HttpOnly/SameSite=Strict, secure production cookies, eight-hour sessions, same-origin JSON/CSRF controls, access-revision revocation and sign-in throttling remain. There is no existing Forgot password implementation; no fake recovery link or unverified-contact reset was added. Existing activation still verifies the intended legacy customer's email and phone, then chooses/uses its password; its UI now reads the 10-minute code/30-minute activation-session policy from the server. The older raw manual-token route remains disabled as it was before this enhancement.
+
+Signup KYC removal does **not** waive the earlier booking identity requirement. A new customer can sign in, browse and enquire, but reservation/booking services reject absent identity evidence. The earlier application has no secure KYC-update screen for an already-created customer; that separate later flow remains necessary before such an account can book. This task does not invent identity evidence or merge it with a staff-created profile.
+
+### Delivery configuration
+
+Set secrets only in the existing private server environment. These placeholders are also documented in `server/signup-provider.example.env`:
+
+```dotenv
+VERIFICATION_PROVIDER=twilio
+TWILIO_VERIFY_SERVICE_SID=VA_REPLACE_WITH_VERIFY_SERVICE_SID
+TWILIO_API_KEY=SK_REPLACE_WITH_SERVER_API_KEY
+TWILIO_API_SECRET=REPLACE_WITH_SERVER_SECRET
+TWILIO_VERIFY_CHANNELS=email,sms
+# Optional city lookup, independent of OTP:
+GEOAPIFY_API_KEY=REPLACE_WITH_SERVER_KEY
+```
+
+Use `TWILIO_VERIFY_CHANNELS=email` or `sms` for just the available channel. Email needs the Verify/SendGrid integration, verified sender/domain and template; SMS needs the service's channel, country and sender permissions. Acceptance by the provider is not a guarantee of receipt. Passwords are never delivered by either channel. Templates should describe customer contact verification; existing staff-prepared accounts use the secondary activation entry. Runtime configuration rejects a test/fixture provider. Test injection is restricted to loopback and `radiant_signup_test_*` / `radiant_signup_review_*` databases, with a visible simulation label and no debug-code API.
+
+Production delivery, real-device autofill, inbox/SMS arrival, accessibility screen-reader testing and operational retention of expired pending registration data remain unverified/outside this local implementation. This increment is not a production-readiness or KYC certification. Current authentication accounts use PostgreSQL; the separate explicitly labelled simulation workspace remains a demo.
+
+## Land Power hero and public contact enhancement — 5 December 2026
+
+The homepage now reuses the exact villa photograph already shown beside “A real estate partner with a human soul.” The original was recovered from `https://www.landpower.in/assets/hero/hero.png` at **2752 × 1536** and encoded without resizing as `public/assets/land-power/villa-2752.webp` (708,852 bytes). Existing smaller image variants remain for responsive delivery, and the company section retains its image. The hero uses proportional `object-fit: cover`, responsive positioning and a dark gradient for the unchanged headline/buttons. Logo, navigation, typography, property search and gold/ivory theme remain intact.
+
+`src/domain/publicMarketing.ts` is the shared public business-contact source. Mobile display is **+91 9573166341**, telephone destination is `tel:+919573166341`, and WhatsApp targets `919573166341` with the existing message text preserved. The landline and two business email addresses are stored in this public configuration only as **0891-XXXXXXX**, **info@XXXXXXXX.XX** and **sales@XXXXXXXX.XX**. They render as non-clickable text in the contact section, site-visit dialog and policy contact blocks. The HTML/no-JavaScript fallback is updated too. There is no CSS-only hiding or underlying old mail/call destination. Private backend recipients, credentials, customer/staff records and historical evidence were not changed.
+
+Files changed for this request: `src/domain/publicMarketing.ts`, `src/components/PublicHomepage.tsx`, `src/components/PublicSections.tsx`, `src/components/PublicContent.tsx`, `src/components/MarketingPhoto.tsx`, `src/public-homepage.css`, `src/public-content.css`, `index.html`, `tests/public-marketing.test.ts`, the new full-resolution villa WebP, and this README. Earlier customer-verification work remains separate and preserved.
+
+Verification: `npm.cmd run check` passed lint, all **629 tests**, TypeScript and build; a final build after the policy-text styling change also passed. The existing 794 kB demo-bundle advisory remains. Desktop 1440 × 1000, tablet 768 × 1024 and mobile 375 × 900 screenshots were inspected; an additional 320-pixel layout check found no horizontal overflow or clipped heading. Mobile menu/dialog keyboard closure, property filtering, policy pages, and both customer/employee login entry points were checked. Call and WhatsApp destinations were inspected without contacting anyone.
+
+Evidence is under `verification/homepage-enhancement/`: `check.txt`, `build.txt`, `desktop.jpg`, `tablet.jpg`, `mobile.jpg`, the original source PNG, and `public-output-audit.json`. The repeatable read-only `audit.mjs` scanned all 32 built files, the served HTML/contact modules, four inline development source maps, and the relevant public catalogue/gallery/venture JSON. No forbidden old contact value was found; the production build emits no source maps. Run it with `node verification/homepage-enhancement/audit.mjs` while the local app is available. No database migration, enquiry submission, call/message, remote deployment or cache purge was performed. Existing third-party caches or separately deployed copies are outside this local verification. No missing asset or implementation blocker remains for this request.
+
+## Customer verification, location and employee directory — 4 December 2026
+
+This increment extends the current Land Power portal in the same project. It preserves the current brand, authenticated department permissions, accepted transactions and earlier demonstration evidence. It does not introduce a new numbered module or certify production readiness.
+
+**Live activation is blocked until delivery providers are configured.** No email/SMS or location-provider credentials were present during this implementation. The runtime reports this truthfully; it has no demo OTP, console-code fallback, or automatic verified flag. Existing account sign-in remains available. City text can be entered manually without a location provider; autocomplete/current-city lookup needs its provider key.
+
+### Customer and employee flow
+
+1. Open `/portal?entry=customer` and select **New customer**. Supply the customer details, a city/state/country location, a mobile with its international country code, and a password. Aadhaar remains mandatory and PAN optional.
+2. **Register & send email code** saves a pending registration and requests a code at the supplied email. It creates no signed-in account yet. The **Activate customer Account** screen verifies email, then sends/checks an SMS code for that exact registered phone.
+3. **Activate & sign in** creates the account only after both verifications. A staff-created customer uses the same activation screen and chooses a password after verification. Employees can request the email, but cannot retrieve the code, approve a phone or activate on the customer's behalf.
+4. Authorised `sales` staff land on **All customers** after login. Administrators use **Customers & reservations → All customers**. Search includes name/email/phone/location; 25-row pages allow access to the complete directory. It shows location, contact details, masked identity endings, verification status, account availability and registration time. Customers/Marketing/anonymous callers cannot access this directory. Full Aadhaar/PAN and credentials are excluded from every directory response.
+
+Existing customers retain their records and active accounts. Migration does not invent a location or contact verification. Missing values show **Not recorded / Not verified**. Contact verification proves access to an email/phone only, not identity, Aadhaar validity, legal eligibility or phone ownership beyond that verification.
+
+### Provider setup required
+
+The server adapter uses [Twilio Verify for SMS and email](https://www.twilio.com/docs/verify/email). Email requires its SendGrid integration, a verified sender/domain and verification email template. Configure a Verify service for the intended destination countries, with fraud controls and a spending limit. Use the default ten-minute code validity expected by this application; confirm deliverability in India/Qatar and any other intended countries with the provider. No provider account, paid plan, sender approval or real delivery was created/tested here.
+
+Set these values securely in the existing private server environment, not in `VITE_` variables, source control, screenshots or chat:
+
+```text
+TWILIO_VERIFY_SERVICE_SID=your Verify service SID (VA...)
+TWILIO_API_KEY=your server API key SID (SK...)
+TWILIO_API_SECRET=your server API secret
+GEOAPIFY_API_KEY=your server Geoapify key
+```
+
+The adapter checks exact Verify service, destination and verification SID; an approval from another challenge cannot verify the current customer. [Twilio verification checks](https://www.twilio.com/docs/verify/api/verification-check) manage the actual codes; no raw OTP is stored or returned by this application. Configure the provider email template to direct customers to the site's **Activate customer Account** screen. A request accepted by the provider is not a guarantee of inbox/SMS delivery.
+
+[Geoapify city autocomplete](https://apidocs.geoapify.com/docs/geocoding/address-autocomplete/) supplies city/state/country labels. Only labels are saved. **Use my current location** is optional and appears only on the customer's own form, never on a staff form for another customer. It requests browser permission, rounds coordinates to two decimal places before sending them to reverse geocoding, and never persists coordinates. The user reviews/edits the city; current position is not claimed as verified residence. Denial, timeout and missing provider retain manual entry. Browser geolocation needs a [secure context and user permission](https://developer.mozilla.org/en-US/docs/Web/API/Geolocation/getCurrentPosition); localhost is suitable for local testing. No IP-based location inference or background location tracking was added.
+
+Apply schema and verify from the existing directory:
+
+```powershell
+cd 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run db:migrate
+npm.cmd run check
+npm.cmd run test:server
+.\Start-Radiant-Terra.cmd
+```
+
+The launcher reuses a healthy API. After changing provider environment values, restart this project's API process before launching again. Keep the existing exact `APP_ORIGIN`/HTTPS cookie protections. The implementation was verified at `http://127.0.0.1:5183/portal`; a separately hosted copy or reverse proxy must receive the same code/configuration and migration. No remote deployment or origin-security relaxation is included.
+
+### Integrity, delivery failures and recovery
+
+Migration 3 (`server/customer-verification.sql`) adds nullable customer location/verification timestamps and separate pending-registration, activation and delivery-intent records. Versions 1–2 remain unchanged. No seed/default verification is created. The existing PostgreSQL runtime role receives only the additional table/column privileges required. Secrets and raw identity encryption stay server-side.
+
+Registration uses a stable request ID, a random activation secret and a keyed material fingerprint. Exact replay does not insert another customer or send another message. A send intent is committed before the external provider call. An interrupted/uncertain delivery remains **Sending** or **Unavailable**; it never becomes an approved contact and is not automatically resent. Explicit new resend attempts wait at least 60 seconds; at most three deliveries per customer/channel are requested within 15 minutes. Separate destination/IP check limits restrict guessing. A new email verification after expiration also clears the prior phone approval.
+
+Email and phone codes expire after ten minutes; the verified activation session lasts thirty minutes. Final activation locks the exact record and atomically stores the account, verified timestamps, session, completion identity and audit event. Exact completion retry returns the original session while it remains authorised; changed content/operation identities cannot create a second account. Session recovery material is scoped to that browser tab; password/identity fields and OTPs are never copied to browser persistent storage. If a password must be re-entered after an interrupted staff-created activation, use the original password for that completion request or sign in after a confirmed result. Old manual invitation records are preserved, but the former raw-code read/activation path is disabled.
+
+Provider transport cannot form a distributed transaction with PostgreSQL. A successful external approval followed by failed local persistence can require a fresh verification attempt; no verification is fabricated to conceal that failure. The existing network/IP rate limiter uses the direct connection address, so a production reverse-proxy deployment also needs a reviewed trusted-proxy/rate-limit strategy. Pending registration retention, account recovery, sender compliance, operational monitoring and production security review remain launch work.
+
+### Customer visit counts — requirements, not enabled by this change
+
+Yes, the database can track visits for a signed-in customer. A proposed definition is one new visit after thirty minutes of inactivity; refreshes/page navigation in that window remain the same visit. Keep page views as a separate metric if needed. Decide the definition before implementation.
+
+Required pieces: a customer-authenticated server endpoint; a random visit/event ID for deduplication; server timestamps; a small visit table linked to the stable customer ID; first/last visit and count projections; a privacy notice and applicable consent choices; retention/deletion rules; and an authorised employee report. Do not use Aadhaar/PAN, GPS or browser fingerprinting as the visit identifier. Anonymous visits need a separate random identifier and cannot reliably identify a specific customer across devices, private browsing or cleared storage. Signed-in visits across devices can be linked to the same account. No analytics collection or third-party analytics script was enabled here.
+
+### Verification and review
+
+Baseline: lint, TypeScript, build and 624 application tests passed. Updated checks: 629 application/provider tests and 41 isolated PostgreSQL tests passed, including registration replay, partial verification, wrong/expired codes (including expiration during a provider check), one-time activation races, missing/failing delivery, pagination, inactive-account labels, permission denial and preservation. Logs: `verification/customer-enhancement-baseline.txt`, `verification/customer-verification-check.txt`, `verification/customer-verification-server-tests.txt`. The existing large-bundle advisory remains.
+
+Migration ran twice against the local installation; existing table counts/hashes were preserved (customer columns are additive), with no customer/booking creation. Evidence: `verification/customer-verification-migration.json`. The only pre-existing accounts were retained; customer/project/reservation counts remained zero. The isolated browser fixture used only fictional customers and test-provider dependencies, with no external delivery. Browser checks covered employee sign-in, the complete customer directory, location search, city selection, the renamed activation heading, email then phone verification, and the real installation's truthful missing-provider state. Password creation/final activation was exercised through automated isolated services, not by entering a new user credential in the browser.
+
+Review the current installation through **New customer**, **Activate account**, and an authorised employee's **All customers**. For reproducible fictional UI checks, `server/review-customers.ts` creates a separately named temporary database on port 5285; run it in an interactive terminal and enter `stop` to remove that fixture. It is never imported by the application server. This review's temporary server and database were removed after verification. Real inbox delivery, real SMS delivery, real GPS/reverse-geocoding, provider billing/approval, external HTTPS deployment, mobile hardware and production certification are **blocked/unrun** until the provider/environment setup is completed.
+
 ## Land Power public homepage — 2 December 2026
 
 The root URL now presents the approved Land Power homepage. Current visible identity: **Land Power**, **Real Estate & Constructions**, headline **Real Estate Handled the Way It Always Should Be**, credit **Developed by INOFICIA TECH PVT LTD**. Client legal identity: **LAND POWER LLP**. Internal project `M_Inoficia_RL`, package `radiant-terra-demo` and storage key `radiant-terra-demo:v1` are unchanged. Historical descriptions below refer to the previous demonstration releases.
@@ -22,7 +251,7 @@ Client: **Radiant**. Developer: **Inoficia**. Internal project: **M_Inoficia_RL*
 
 The user-authorised **DB-R01** extension adds PostgreSQL customer accounts, new/existing customer booking, mandatory Aadhaar, optional PAN, dynamic projects/plots and transactional reservations at **http://127.0.0.1:5183/portal**. Both customers and staff sign in. See [database handoff and exact setup](SERVER-BOOKING-HANDOFF.md). Existing D01–D13 screens remain the separate simulated demo; this is not a completed server migration of all departments or a production-readiness declaration. Real identity data belongs only in the authenticated server path after launch controls are approved.
 
-There are no default server passwords. Customers use **New customer** to register their own account, or **Activate account** with the code issued for a staff-created record. Aarav/Meera are separate demo profiles. Local login navigation from `localhost:5183/portal` redirects to the configured `127.0.0.1` origin; API origin checks remain enforced, and the demo homepage's browser storage is not moved.
+There are no default server passwords. Customers use **New customer** to register, then **Activate account** to verify the emailed code and the registered phone before activation. A staff-created customer follows the same two-verification flow; employees cannot retrieve or hand out activation codes. Aarav/Meera are separate demo profiles. Local login navigation from `localhost:5183/portal` redirects to the configured `127.0.0.1` origin; API origin checks remain enforced, and the demo homepage's browser storage is not moved.
 
 ## Run the existing demo locally
 
@@ -440,3 +669,106 @@ Phase 2 validation: 624 application tests and 24 database/API tests passed, plus
 Important boundary: new authenticated River Oaks customer transactions use server-owned simulated state. The existing browser-local department workspaces and historical browser records remain separate. A server-authorized department adapter is still needed for staff review/reply/registration actions on those new server records. No live payment, bank, notification or identity-verification connection was introduced.
 
 See [the Phase 2 implementation report](verification/phase2/IMPLEMENTATION.md) for changed files, routes, storage/seed/access checks, screenshots and precise remaining dependencies. No deployment, commit or push was performed.
+# Website enhancement 01 — persistent site-visit requests (8 December 2026)
+
+The public **Book a Site Visit** and **Plan your site visit** buttons now open one guest-capable form. It uses the existing Land Power logo and plotted-development photograph, an ivory/gold desktop preview/form layout, and a scrolling single-column mobile layout. No account, OTP, payment, appointment or plot hold is created by submitting it. Signup, provider configuration and UAT deployment are outside this increment.
+
+## Local startup and verification
+
+Use the existing project and `.env.server`; do not run setup/reset again over saved configuration. Node 24.12+ and the existing dependencies are required. If dependencies are already installed, do not run `npm ci` while a Vite process is holding its native binding.
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run db:start
+npm.cmd run db:migrate
+npm.cmd run server:start
+```
+
+In a second terminal:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run dev
+```
+
+Open `http://127.0.0.1:5183/`. The API listens on 5283; use the configured application origin so the existing cookie/origin controls apply. If a port is already running this project, reuse it; after server-code changes restart that project's API process. Verification commands:
+
+```powershell
+npm.cmd run check
+npm.cmd run test:server
+node --env-file=.env.server --test server/tests/site-visits.test.ts
+```
+
+`test:server` requires the configured local PostgreSQL instance. It creates uniquely named isolated databases and drops them afterward. It does not submit leads to UAT or send external messages.
+
+## Canonical record and service boundaries
+
+- `GET /api/site-visits/options`: current minimal venture choices and current IST calendar date. Opening the form creates nothing.
+- `POST /api/site-visits`: guest-capable JSON submission. `server/site-visits.ts` appends an `Enquiry` to the existing canonical `state.sales.enquiries` in PostgreSQL `rt_demo_journey`. Existing `ENQ-…` references and Sales status conventions are retained. A guest has `customerId: null`; **Help me choose** has `ventureId: null`. Neither invents a profile/venture nor matches ownership by phone/email. A customer association is obtained only from the current authenticated server session.
+- Migration **4**, `server/site-visits.sql`, adds `rt_site_visit_requests` for durable submission identity/fingerprint/receipt evidence. Canonical enquiry and receipt are written in the same PostgreSQL transaction under the existing shared advisory lock. No existing table is replaced and migrations 1–3 are unchanged.
+- References, time, `New` status and `Unassigned Sales` queue are server-controlled. The receipt contains only the actual reference. No endpoint lists public enquiry records.
+- `GET /api/sales/enquiries` and `POST /api/sales/enquiries/change`: authenticated Sales/admin only; explicit enquiry/visit/quotation-summary projections rather than a raw department dataset. Mutations reuse `WorkspaceService` and `applySales`, with the existing revision, CSRF, actor and operation checks. Marketing/customers/anonymous callers do not gain Sales access.
+- Employee Sales sign-in now opens the persistent Enquiries inbox. Admin's existing Sales workspace reads the same canonical records. The browser-only **Sales Team (Demo)** screen links to employee sign-in; prepared profiles are not authentication and never receive real guest details. Shared `EnquiryListRow`, `EnquiryContact` and `SiteVisitRequestDetails` keep list/detail presentation consistent.
+
+## Form, context and retries
+
+Name (80 characters), complete international mobile (8–15 digits including country code), and venture/general selection are required. The editable calling code defaults to +91. Optional email uses the existing 120-character Sales contact limit; optional remarks permit 1,000 plain-text characters. A preferred date is a calendar date evaluated against Asia/Kolkata, the existing venture business timezone. Time is Any time, Morning or Afternoon. Preferences never become scheduled visits automatically.
+
+Optional country/state each allow 80 characters. No approximate-location provider is configured for this form, so estimates are explicitly unavailable and manual entry remains usable. No GPS permission or new external lookup is requested. A future configured coarse-location adapter can provide country/state with truthful provenance; the existing customer city search must not be treated as a verified location estimate.
+
+The form sends best-effort device category, browser/OS family, a random first-party session reference and an allowlisted relative route with query content removed. These are untrusted context, not identity or analytics. No hardware identifiers, precise coordinates or full browser fingerprint are collected. Only a valid explicitly supplied campaign relationship is captured; ordinary page visits do not invent campaign attribution.
+
+The submit action creates one operation ID and disables duplicate clicks. Unknown/lost-response retries retain the original material request and key. PostgreSQL enforces one receipt; changed-content key reuse conflicts. Known validation errors preserve editable input. Actual save failure returns no success receipt and rolls back both records. Unconfirmed input is held in the open form (not persisted as personal data in browser storage); recover there before closing/reloading. Closing an unconfirmed form warns the visitor. No email/SMS/WhatsApp is sent automatically.
+
+Sales sees source **Website Site Visit**, preferred date/time, requirements, queue and expandable **Request context**. Notes and follow-up retain their existing permissions. Guest/general records cannot be used to bypass the linked-customer/specific-venture prerequisites of quotations, scheduled demo visits or bank coordination. Management may count valid guest requests as enquiries, with a general request scoped only to All ventures, without exposing their private request context or increasing purchase/financial counts.
+
+## Review evidence and limits
+
+See `verification/site-visit/REPORT.md`, screenshots and `checkpoint.json`. Final verification: **633 application tests, 51 server tests, lint and build passed**. Four new domain tests and ten new database tests cover source sanitization, nullable integrity, reporting/privacy boundaries, persistence/restart, Sales access, retries/races, ownership, validation and actual rollback. The existing build still warns about a large shared demo chunk. An old homepage audit script needed only declarations for its Node globals to satisfy lint; no audit behaviour changed.
+
+Migration 4 was applied twice locally: existing business/authentication/gallery/journey table contents remained unchanged, only the migration ledger advanced, and the second migration was a no-op. Browser tests used a separate disposable database on port 5286; their two enquiries and test account were removed afterward. No UAT deployment occurred. The existing demo booking/payment behaviour remains simulated; this form's enquiry persistence is real local PostgreSQL storage. Operational follow-up is manual. SMTP/SMS delivery, a campaign popup and further enhancements are not included.
+
+## Website enhancement 02 — active-campaign homepage popup
+
+The public homepage now reads `GET /api/campaign-promotion`. `CampaignPromotionService` selects from the **same PostgreSQL `rt_demo_journey.state.catalog.marketing.campaigns`** used by the authenticated administrator's existing Marketing workspace. It uses D03's campaign resolver, current Inventory status/allocation protection and price validation. No campaign was renamed, activated or rewritten in the real local database or UAT for this enhancement.
+
+Only Active campaigns with a valid public venture overview, valid targets and at least one Available/unallocated qualifying target can display. The existing public overview currently maps `grove` to `#projects/river-oaks-phase-ii`; the fictional Meadows simulation has no public overview/approved project photograph and is not advertised. Original River Oaks imagery is used. Neither the supplied screenshot nor a different venture supplies assets or commercial facts.
+
+The optional `presentation` object adds eyebrow (60 characters), headline (120), public details (1,000) and integer priority (0–999). Existing Customer message is the supporting copy. Missing creative fields fall back to the campaign's own title/message; priority defaults to zero. Selection sorts higher priority first, then stable campaign ID ascending. Configure these under **Employee Login → existing administrator → Marketing → campaign → Homepage popup presentation**. Pause an Active campaign before editing, Save changes, inspect Preview homepage popup, then explicitly Resume. The existing browser-only Marketing Team (Demo) editor also supports the fields, but its local simulation is separate from the server database. Existing real Marketing accounts remain gallery-scoped; this increment grants no new account permissions.
+
+Current D03 campaigns are **percentage discounts in integer basis points on the plot base amount only**, with selected targets. They do not support fixed-amount discounts or scheduled validity dates. This increment does not invent those fields or change pricing semantics. Unknown imported schedule/fixed-amount evidence is ineligible rather than silently interpreted as a current percentage offer. Undated Active campaigns follow lifecycle/target availability, with no fabricated deadline. Calendar dates entered in the shared site-visit form remain IST preferences, not campaign deadlines or confirmed appointments.
+
+`CampaignPromotion` opens only on the configured base homepage or `#home`, after a fresh server response and without another dialog/user interaction. One decision per tab is kept in guarded sessionStorage; a memory fallback prevents loops if storage is blocked. Starting another interaction or opening the visit form before the campaign response arrives records a skipped decision for that tab, so delayed data cannot interrupt the visitor after the form closes. With storage unavailable, a full document reload cannot preserve memory-only dismissal. Route changes, Escape, Close and the two CTAs do not reveal a second promotion. The modal traps keyboard focus, restores focus, locks/cleans up scrolling and keeps Close accessible on mobile. Staff preview actions are inert and do not affect visitor dismissal.
+
+Eligibility is rechecked on fresh entry, focus/visibility/online resume, authenticated Marketing/Inventory change notification and before popup actions. A paused/unavailable offer loses its promotional content and offers ordinary browsing/site-visit continuation where the venture remains valid. There is no polling/streaming system. The public DTO omits target IDs, staff, customers and internal records. The offer-details disclosure shows actual copy, calculation basis and scope. All copy renders as text.
+
+The popup closes before opening Prompt 1's **same `SiteVisitDialog`**. It passes verified venture/campaign context; only submitting creates an enquiry. `SiteVisitService` revalidates the campaign inside the existing locked transaction, saves its ID/revision/title as immutable acquisition evidence and returns the receipt only. A later invalid offer retains form input and provides **Continue without the offer**. Exact successful retries still return the original receipt after campaign pause. Explore uses the verified internal route; its in-memory origin may accompany a later visit in that page, never a supplied query-string redirect or price entitlement.
+
+No SQL migration or package change is required: the existing JSON model gains optional validated presentation fields; absent fields remain absent on reads, and stored fields survive reload. Normal setup remains:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run db:start
+npm.cmd run db:migrate
+npm.cmd run server:start
+```
+
+In a second terminal in that same directory: `npm.cmd run dev`. Preview: `http://127.0.0.1:5183/`. Verification: `npm.cmd run check` and `npm.cmd run test:server` (the latter creates/drops isolated databases, requiring the established migration connection). Focused checks: `node --test tests/campaign-promotion.test.ts` and `node --env-file=.env.server --test server/tests/site-visits.test.ts`.
+
+See `verification/campaign-popup/REPORT.md` for results, changed files, walkthrough, screenshots and known limits. Enhancement 02 stops here; no UAT deployment or next enhancement was performed.
+
+## Website enhancement 03 — synchronized venture and plot browsing
+
+The public River Oaks overview and default `#explore` now reuse `SharedPlotBrowser`, the existing `RiverOaksMap`, and a single public `BrowseSnapshot` from `GET /api/ventures/:ventureId`. `server/public-plots.ts` projects the existing PostgreSQL journey catalogue through the established status/allocation, campaign eligibility and integer-paise pricing functions. Its explicit DTO excludes imported owner names, private source documents and accepted customer financial terms. No new inventory store, package or SQL migration is introduced.
+
+Both pages share filters, search, sort, Layout/List results, selection and prices. The original layout image, polygons, road/park coordinates and plot IDs remain unchanged. Selection uses a gold outline while retaining its status fill. The approved ivory/gold theme and original logo are retained; Explore replaces the generic illustration with a compact existing venture photograph. On mobile, details follow the map and the existing expanded/zoomable plan remains available.
+
+Route example: `/#explore?venture=grove&plot=RO-012&view=list&status=Available&facing=South`. The public equivalent is `/#projects/river-oaks-phase-ii?venture=grove&plot=RO-012&view=list&status=Available&facing=South&section=plots`. Additional supported fields are exact numeric `area`, `price=under|mid|over`, `q`, `sort=number|price-asc|area-asc`, and a validated `campaign` origin. Route and sign-in returns are allowlisted; servers independently validate plot/venture/campaign relationships and current availability. Navigation/login never auto-submits an enquiry or booking. Ordinary refresh, focus/visibility/online resume and existing inventory/campaign notifications obtain new data; pending refresh disables booking and old venture responses cannot overwrite the current selection.
+
+River Oaks has **143 mapped parcels and 141 source records**. RO-142/RO-143 retain their geometry with unverified/restricted status, no public price and no plot-specific action. Whole-venture statuses, actual bookability, matching results and offer-eligible available counts are separately labelled. Never replace these with screenshot totals. Display area uses `en-IN` whole-number rounding only; filtering/pricing retain exact source values. Identical rounded area labels include plot-number hints. Allocated plots do not expose private accepted prices.
+
+Enhancement 01's shared site-visit form/backend now accepts an optional stable `plotId` with an exact parent check, immutable enquiry context and existing idempotency/Sales visibility. General plot enquiries remain separate. Enhancement 02 supplies live campaign summaries and plot-specific discount eligibility; merely seeing a campaign does not assign acquisition evidence. Carried campaign origin now also survives the validated URL context. No popup opens on venture/Explore routes.
+
+The **Saved demo & controls** link opens `#explore?mode=local`, preserving the earlier browser-only profiles, saved journeys and failure controls. This is an explicit separate simulation mode; its records are not silently imported into the server catalogue. Existing fictional Meadows booking remains in that mode, while River Oaks uses its normal authenticated server booking review. Public/customer browsing uses no private profile cache and grants no additional staff access.
+
+Startup remains `npm.cmd run db:start`, `npm.cmd run server:start`, and, in another terminal, `npm.cmd run dev` from this folder; preview is `http://127.0.0.1:5183/`. No Enhancement 03 migration is required. Run `npm.cmd run check` and `npm.cmd run test:server`; focused checks: `node --test tests/plot-browse.test.ts`. The server tests use isolated databases. See [Enhancement 03 report](verification/venture-sync/REPORT.md) for the source map, context contract, actual results, preserved-data checksums, screenshot evidence, exact review commands and limitations. No UAT deployment or Enhancement 04–06 work was performed.

@@ -1,14 +1,18 @@
+import { PublicAccountLinks } from '../portal/AccountHeader.tsx';
+import { CampaignPromotion } from './CampaignPromotion.tsx';
+import type { PromotionVenture } from '../domain/campaignPromotion.ts';
 import { publicContentRoute } from '../domain/publicContent.ts';
 import { PublicContent } from './PublicContent.tsx';
 import { GalleryImage, useGallery } from './VentureGallery.tsx';
 import { RIVER_ROUTE } from '../domain/gallery.ts';
 import { useEffect, useRef, useState } from 'react';
 import { BRAND } from '../config/brand.ts';
-import { DEVELOPMENT_STATUSES, EMPTY_PUBLIC_FILTERS, filterPublicDevelopments, PROPERTY_CATEGORIES, projectsHash, PUBLIC_CONTACT, PUBLIC_DEVELOPMENTS, publicFiltersFromHash, siteVisitWhatsApp } from '../domain/publicMarketing.ts';
+import { DEVELOPMENT_STATUSES, EMPTY_PUBLIC_FILTERS, filterPublicDevelopments, PROPERTY_CATEGORIES, projectsHash, PUBLIC_CONTACT, PUBLIC_DEVELOPMENTS, publicFiltersFromHash } from '../domain/publicMarketing.ts';
 import type { PublicFilters } from '../domain/publicMarketing.ts';
 import { BrandLockup } from './BrandLockup.tsx';
 import { Icon } from './Icon.tsx';
-import { Modal } from './shared.tsx';
+import { SiteVisitDialog } from './SiteVisitDialog.tsx';
+export { SiteVisitDialog } from './SiteVisitDialog.tsx';
 import { PublicCompanySections, PublicContact, PublicFooter } from './PublicSections.tsx';
 import { MarketingPhoto } from './MarketingPhoto.tsx';
 
@@ -20,7 +24,7 @@ export function PublicHeader({ onVisit, home }: { onVisit: () => void; home: boo
   }}>
     <div className="lp-utility"><div className="lp-container">
       <span className="lp-location"><Icon name="pin" />{PUBLIC_CONTACT.location}</span>
-      <div className="lp-logins"><a href="/portal?entry=customer"><Icon name="user" />Customer Login</a><a href="/portal?entry=employee"><Icon name="bank" />Employee Login</a></div>
+      <div className="lp-logins"><PublicAccountLinks/></div>
     </div></div>
     <div className="lp-navigation lp-container">
       <a href="/#home" className="lp-brand" aria-label="Land Power home"><BrandLockup /></a>
@@ -80,27 +84,11 @@ function PublicDetail({ hash, onVisit }: { hash: string; onVisit: (context: stri
   </article>;
 }
 
-export function SiteVisitDialog({ context, onClose }: { context: string; onClose: () => void }) {
-  return <Modal type="lp-visit" labelId="lp-visit-title" onClose={onClose}>
-    <div className="lp-dialog-content" onKeyDown={event => {
-      if (event.key !== 'Tab') return;
-      const controls = event.currentTarget.querySelectorAll<HTMLElement>('button, a[href]');
-      const first = controls[0], last = controls[controls.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-    }}>
-    <div className="lp-dialog-heading"><p className="lp-eyebrow">Let’s plan a visit</p><button className="lp-close" aria-label="Close site visit dialog" onClick={onClose}><Icon name="close" /></button></div>
-    <h2 id="lp-visit-title">Book a Site Visit</h2>
-    {context && <p className="lp-visit-context">Your interest: <strong>{context}</strong></p>}
-    <p>Contact our team to arrange your visit. We’ll discuss the property, meeting point and a suitable date with you.</p>
-    <div className="lp-contact-options"><a className="lp-button" href={siteVisitWhatsApp(context)} target="_blank" rel="noreferrer">Continue to WhatsApp</a><a className="lp-button lp-button-outline" href={PUBLIC_CONTACT.telephone}>Call {PUBLIC_CONTACT.phone}</a><a className="lp-button lp-button-outline" href={'mailto:' + PUBLIC_CONTACT.salesEmail + '?subject=' + encodeURIComponent('Site visit request' + (context ? ': ' + context : ''))}>Email the sales team</a></div>
-    <p className="lp-contact-explanation">WhatsApp opens a draft for you to review and send. Opening a contact option does not submit a request or confirm an appointment.</p>
-    </div>
-  </Modal>;
-}
+
 
 export function PublicHomepage({ hash }: { hash: string }) {
   const [visitContext, setVisitContext] = useState<string | null>(null);
+  const [visitOrigin,setVisitOrigin]=useState<{venture:PromotionVenture;campaignId?:string}|null>(null);
   const content = publicContentRoute(hash);
   const detail = Boolean(content) || hash.startsWith('#developments/') || hash.startsWith('#services/');
   const section = content?.kind === 'company' ? content.section : undefined;
@@ -110,7 +98,7 @@ export function PublicHomepage({ hash }: { hash: string }) {
     const path = hash.split('?')[0];
     const title = contentTitle || PUBLIC_DEVELOPMENTS.find(item => path === '#developments/' + item.id)?.title || PROPERTY_CATEGORIES.find(item => path === '#services/' + item.id)?.name;
     document.title = title ? title + ' | ' + BRAND.name : BRAND.title;
-    setVisitContext(null);
+    setVisitContext(null);setVisitOrigin(null);
     const frame = requestAnimationFrame(() => {
       if (detail) {
         const target = document.getElementById(section || 'lp-main');
@@ -131,7 +119,7 @@ export function PublicHomepage({ hash }: { hash: string }) {
     <PublicHeader key={hash} home={!detail && (!hash || hash === '#home')} onVisit={() => setVisitContext('')} />
     <main id="lp-main" tabIndex={-1}>
       {content ? <PublicContent route={content} onVisit={setVisitContext} /> : detail ? <PublicDetail hash={hash} onVisit={setVisitContext} /> : <>
-        <section className="lp-hero" aria-labelledby="lp-headline"><MarketingPhoto name="plots" alt="Open plots, marked boundaries and roads in Land Power’s published development imagery" hero /><div className="lp-hero-shade" /><div className="lp-container lp-hero-content"><p className="lp-eyebrow">Land Power · Visakhapatnam</p><h1 id="lp-headline">Real Estate Handled<br className="lp-desktop-break" /> the Way It Always<br className="lp-desktop-break" /> Should Be</h1><p className="lp-hero-location"><Icon name="pin" />{PUBLIC_CONTACT.region}</p><div className="lp-actions"><a className="lp-button lp-button-light" href="#projects">Explore Ventures</a><button className="lp-button lp-button-glass" onClick={() => setVisitContext('')}>Book a Site Visit</button></div></div></section>
+        <section className="lp-hero" aria-labelledby="lp-headline"><MarketingPhoto name="villa" alt="Modern villas, palm trees and a landscaped street in Land Power’s published imagery" hero /><div className="lp-hero-shade" /><div className="lp-container lp-hero-content"><p className="lp-eyebrow">Land Power · Visakhapatnam</p><h1 id="lp-headline">Real Estate Handled<br className="lp-desktop-break" /> the Way It Always<br className="lp-desktop-break" /> Should Be</h1><p className="lp-hero-location"><Icon name="pin" />{PUBLIC_CONTACT.region}</p><div className="lp-actions"><a className="lp-button lp-button-light" href="#projects">Explore Ventures</a><button className="lp-button lp-button-glass" onClick={() => setVisitContext('')}>Book a Site Visit</button></div></div></section>
         <PropertyFinder key={filters.type + ':' + filters.status} filters={filters} />
         <nav className="lp-categories lp-container" aria-label="Property categories">{PROPERTY_CATEGORIES.map(category => <a key={category.id} href={category.href}><Icon name={category.icon} /><span>{category.name}</span></a>)}</nav>
         <Portfolio filters={filters} />
@@ -141,6 +129,7 @@ export function PublicHomepage({ hash }: { hash: string }) {
       <PublicContact onVisit={() => setVisitContext('')} />
     </main>
     <PublicFooter />
-    {visitContext !== null && <SiteVisitDialog context={visitContext} onClose={() => setVisitContext(null)} />}
+    <CampaignPromotion hash={hash} blocked={visitContext!==null} onVisit={(venture,campaignId)=>{setVisitOrigin({venture,campaignId});setVisitContext(venture.name);}}/>
+    {visitContext !== null && <SiteVisitDialog context={visitContext} ventureId={visitOrigin?.venture.id} campaignId={visitOrigin?.campaignId} onClose={() => {setVisitContext(null);setVisitOrigin(null);}} />}
   </div>;
 }

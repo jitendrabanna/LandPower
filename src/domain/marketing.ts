@@ -1,3 +1,4 @@
+import { readPresentation, EMPTY_PRESENTATION } from './campaignPresentation.ts';
 import { staffIdentity } from './staffAccess.ts';
 import { hasStaffMode } from './staffAccess.ts';
 import type { Campaign, CampaignFields, DemoState, MarketingRequest, MarketingResult, Plot } from './types.ts';
@@ -32,10 +33,11 @@ export function activationRequirements(c:CampaignFields,state:DemoState):string[
   if(!campaignCounts(c,state).available)missing.push('Select at least one currently Available, unallocated plot.');
   return missing;
 }
-export function campaignFields(c:CampaignFields):CampaignFields {return {title:c.title,message:c.message,ventureId:c.ventureId,targetPlotIds:[...c.targetPlotIds],discountBasisPoints:c.discountBasisPoints};}
+export function campaignFields(c:CampaignFields):CampaignFields {return {title:c.title,message:c.message,ventureId:c.ventureId,targetPlotIds:[...c.targetPlotIds],discountBasisPoints:c.discountBasisPoints,...(c.presentation?{presentation:readPresentation(c.presentation)}:{})};}
 const blank:CampaignFields={title:'',message:'',ventureId:null,targetPlotIds:[],discountBasisPoints:null};
-const labels:Record<string,string>={title:'Title',message:'Customer message',ventureId:'Venture',targetPlotIds:'Target plots',discountBasisPoints:'Discount',status:'Status'};
+const labels:Record<string,string>={title:'Title',message:'Customer message',ventureId:'Venture',targetPlotIds:'Target plots',discountBasisPoints:'Discount',status:'Status',presentation:'Popup presentation'};
 function display(field:string,value:unknown,state:DemoState):string {
+  if(field==='presentation')return JSON.stringify(value??EMPTY_PRESENTATION);
   if(field==='discountBasisPoints')return value===null?'Not set':`${Number(value)/100}% of base only`;
   if(field==='targetPlotIds')return (value as string[]).map(id=>plotNumber(state.catalog.plots.find(p=>p.id===id)!)).join(', ');
   if(field==='ventureId')return state.catalog.ventures.find(v=>v.id===value)?.name??'Not selected';
@@ -46,7 +48,7 @@ export function applyMarketing(state:DemoState,request:MarketingRequest,at=new D
   if(request.generation!==state.generation)return fail('cancelled','The demo was reset. Reopen Campaigns.');
   if(!hasStaffMode(state,'marketing')||request.actorId!==staffIdentity(state).id||request.contextEpoch!==state.workspace.context.epoch)return fail('permission','Marketing Team mode is required. Nothing was changed.');
   if(!validRequestId(request.requestId)||typeof request.campaignId!=='string'||!/^[\w-]{1,140}$/.test(request.campaignId)||!['save','activate','pause','resume','end'].includes(request.action)||!request.changes||typeof request.changes!=='object'||Array.isArray(request.changes)||!(request.expectedRevision===null||Number.isSafeInteger(request.expectedRevision)&&request.expectedRevision>=0))return fail('validation','Invalid campaign operation. Reopen the editor.');
-  const allowed=Object.keys(blank);
+  const allowed=[...Object.keys(blank),'presentation'];
   if(Object.keys(request.changes).some(k=>!allowed.includes(k)))return fail('validation','This operation includes fields Marketing cannot change.');
   const fingerprint=JSON.stringify([request.campaignId,request.expectedRevision,request.actorId,request.contextEpoch,request.action,Object.entries(request.changes).sort(([a],[b])=>a.localeCompare(b))]);
   const previous=state.workspace.marketingSaves.find(s=>s.requestId===request.requestId);
@@ -59,6 +61,7 @@ export function applyMarketing(state:DemoState,request:MarketingRequest,at=new D
   if(['pause','end'].includes(request.action)&&Object.keys(request.changes).length)return fail('validation','Pause and End cannot include configuration changes.');
   const fields={...(saved?campaignFields(saved):blank),...request.changes};
   const errors:Record<string,string>={};
+  if(fields.presentation!==undefined){try{fields.presentation=readPresentation(fields.presentation);}catch(e){errors.presentation=(e as Error).message;}}
   for(const k of ['title','message'] as const){const max=k==='title'?100:400;if(typeof fields[k]!=='string'||fields[k].trim().length>max||k==='title'&&!fields[k].trim())errors[k]=`Enter ${k==='title'?'1–':'up to '}${max} characters.`;else fields[k]=fields[k].trim();}
   if(fields.ventureId!==null&&!state.catalog.ventures.some(v=>v.id===fields.ventureId))errors.ventureId='Select a valid venture.';
   if(fields.discountBasisPoints!==null&&(!Number.isSafeInteger(fields.discountBasisPoints)||fields.discountBasisPoints<=0||fields.discountBasisPoints>=10000))errors.discountBasisPoints='Enter more than 0% and less than 100%, with at most two decimals.';

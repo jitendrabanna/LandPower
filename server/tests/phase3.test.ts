@@ -1,3 +1,4 @@
+import { FixtureVerification, registeredCustomer } from './verification-fixture.ts';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
@@ -11,6 +12,7 @@ import { JourneyService } from '../journey.ts';
 import { grantRuntime } from '../permissions.ts';
 import { ApiError, passwordHash, protection } from '../security.ts';
 import { WORKSPACE_MODULES } from '../../src/domain/workspaceModules.ts';
+import { canOpenModule } from '../../src/domain/accountAccess.ts';
 import { currentStaff } from '../../src/domain/staffAccess.ts';
 import { DemoStore } from '../../src/persistence/demoStorage.ts';
 import type { DemoState } from '../../src/domain/types.ts';
@@ -20,18 +22,18 @@ const name='radiant_phase3_test_'+randomBytes(8).toString('hex');
 const management=new Pool({connectionString:process.env.MIGRATION_DATABASE_URL});
 const owner=new URL(process.env.MIGRATION_DATABASE_URL!),runtime=new URL(process.env.DATABASE_URL!);owner.pathname=runtime.pathname='/'+name;
 const pool=new Pool({connectionString:owner.toString()}),runtimePool=new Pool({connectionString:runtime.toString()});
-const service=new DatabaseService(runtimePool,protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex'))),workspace=new WorkspaceService(service),journey=new JourneyService(service);
+const service=new DatabaseService(runtimePool,protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex')),new FixtureVerification()),workspace=new WorkspaceService(service),journey=new JourneyService(service);
 const password=randomBytes(24).toString('base64url'),adminId:string=randomUUID();
 let admin='',csrf='',customer='',customerId='',sales='',marketing='';
 const denied=(p:Promise<unknown>,status:number)=>assert.rejects(p,e=>e instanceof ApiError&&e.status===status);
 before(async()=>{
   assert.match(name,/^radiant_phase3_test_[a-f0-9]{16}$/);await management.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','simplified-signup.sql','account-access.sql','admin-users.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
   const db=await pool.connect();try{await grantRuntime(db);}finally{db.release();}
   for(const role of ['admin','sales','marketing'])await pool.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[role==='admin'?adminId:randomUUID(),role,await passwordHash(password),role,'Phase Three '+role]);
   admin=await service.signIn({login:'admin',password},'admin');csrf=(await service.me(admin)).csrf;
   sales=await service.signIn({login:'sales',password},'sales');marketing=await service.signIn({login:'marketing',password},'marketing');
-  customer=await service.signUp({customer:{name:'Isolated Phase Three Customer',email:'phase3@example.test',mobile:'+91 00000 00000',aadhaar:'200000000037',pan:''},password,acknowledge:true},'customer');customerId=(await service.me(customer)).customer.id;
+  customer=await registeredCustomer(service,{customer:{name:'Isolated Phase Three Customer',email:'phase3@example.test',mobile:'+91 00000 00000',aadhaar:'200000000037',pan:''},password,acknowledge:true},'customer');customerId=(await service.me(customer)).customer.id;
 });
 after(async()=>{await runtimePool.end();await pool.end();assert.match(name,/^radiant_phase3_test_[a-f0-9]{16}$/);await management.query(`DROP DATABASE "${name}"`);await management.end();});
 test('all 12 implemented workspaces retain the authenticated administrator and survive existing state validation',async()=>{
@@ -39,7 +41,7 @@ test('all 12 implemented workspaces retain the authenticated administrator and s
     const s=await workspace.read(admin,module.id);assert.equal(currentStaff(s)?.id,adminId);assert.equal(currentStaff(s)?.name,'Phase Three admin');assert.equal(s.workspace.context.mode,module.mode);
     let raw=JSON.stringify(s);const store=new DemoStore({getItem:()=>raw,setItem:(_k,v)=>{raw=v;}});assert.equal(store.getSnapshot().error,'');assert.equal(currentStaff(store.getSnapshot().data)?.id,adminId);
     assert.equal((await service.me(admin)).role,'admin');assert.equal((await service.me(admin)).id,adminId);
-    await denied(workspace.read('',module.id),401);for(const session of [sales,marketing,customer])await denied(workspace.read(session,module.id),403);
+    await denied(workspace.read('',module.id),401);for(const session of [sales,marketing,customer]){const who=await service.me(session);if(canOpenModule(who.role,module.id))await workspace.read(session,module.id);else await denied(workspace.read(session,module.id),403);}
   }
 });
 function request(s:DemoState,action:string,fields:Record<string,unknown>,extra={}){return {requestId:'REQ-DEMO-'+randomUUID(),generation:s.generation,actorId:adminId,contextEpoch:s.workspace.context.epoch,action,fields,...extra};}
@@ -61,7 +63,7 @@ test('saved follow-up stays private while customer conversation reaches only its
   s=follow.state;e=s.sales.enquiries[0];const msg=await change(s,request(s,'message',{message:'PUBLIC PORTAL REPLY'},{enquiryId:e.id,expectedRevision:e.revision}));assert.ok(msg.result.ok,JSON.stringify(msg.result));
   const view=await journey.account(customer);assert.match(JSON.stringify(view.enquiries),/PUBLIC PORTAL REPLY/);assert.doesNotMatch(JSON.stringify(view),/PRIVATE SALES NOTE|Call to discuss options/);
   await denied(journey.account(admin),403);
-  const another=await service.signUp({customer:{name:'Another Customer',email:'other3@example.test',mobile:'+91 00000 00002',aadhaar:'200000000038',pan:''},password,acknowledge:true},'other');assert.equal((await journey.account(another)).enquiries.length,0);
+  const another=await registeredCustomer(service,{customer:{name:'Another Customer',email:'other3@example.test',mobile:'+91 00000 00002',aadhaar:'200000000038',pan:''},password,acknowledge:true},'other');assert.equal((await journey.account(another)).enquiries.length,0);
 });
 test('actor, CSRF, module and prepared-profile escalation are rejected without bypassing customer consent',async()=>{
   const s=await workspace.read(admin,'sales'),r=request(s,'create',{customerId:'aarav',ventureId:'grove',plotId:null,contact:{name:'Demo',email:'demo@example.test',mobile:'0000000000'},message:'Forbidden prepared account'});

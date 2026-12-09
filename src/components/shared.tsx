@@ -43,7 +43,7 @@ export function ProfileSelect({ profiles, value, onChange, label, disabled = fal
     if (profile) onChange(profile.id);
   }}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>;
 }
-export function Modal({ type, onClose, children, labelId='dialog-title' }: { type: string; onClose: () => void; children: ReactNode; labelId?:string }) {
+export function Modal({ type, onClose, children, labelId='dialog-title', trapFocus=true }: { type: string; onClose: () => void; children: ReactNode; labelId?:string; trapFocus?:boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current;
@@ -54,7 +54,14 @@ export function Modal({ type, onClose, children, labelId='dialog-title' }: { typ
       if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
     };
   }, []);
-  return <dialog ref={ref} className={`modal ${type}-modal`} aria-labelledby={labelId}
+  return <dialog ref={ref} className={`modal lp-dialog ${type}-modal`} aria-labelledby={labelId}
+    onKeyDown={event=>{
+      if(!trapFocus||event.key!=='Tab')return;
+      const controls=[...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(e=>e.getClientRects().length>0);
+      const first=controls[0],last=controls.at(-1);
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+    }}
     onCancel={event => { event.preventDefault(); onClose(); }}
     onClick={event => {
       if (event.target !== event.currentTarget) return;

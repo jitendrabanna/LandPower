@@ -1,3 +1,4 @@
+import { FixtureVerification, registeredCustomer } from './verification-fixture.ts';
 import sharp from 'sharp';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -24,21 +25,25 @@ const pool=new Pool({connectionString:testUrl.toString(),max:12});
 const runtimeUrl=new URL(process.env.DATABASE_URL!);runtimeUrl.pathname='/'+dbName;
 const runtimePool=new Pool({connectionString:runtimeUrl.toString(),max:12});
 const secrets=protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex'));
-const service=new DatabaseService(runtimePool,secrets);
+const service=new DatabaseService(runtimePool,secrets,new FixtureVerification());
 const password='Isolated testing passphrase 2026!';
 let adminSession='',adminCsrf='',adminId='',server:Server,base='';
 let serial=10000000000;
-const customer=()=>({name:'Fictional Test Customer',email:`customer-${randomUUID()}@example.test`,mobile:'+91 00000 00000',aadhaar:'2'+(++serial),pan:''});
+const customer=()=>({name:'Fictional Test Customer',email:`customer-${randomUUID()}@example.test`,mobile:'+91 00000 00000',location:'Fictional City, India',aadhaar:'2'+(++serial),pan:''});
 const gallery=new GalleryService(service),journey=new JourneyService(service);
 let marketingSession='',marketingCsrf='',marketingId='';
 const action=async(name:string,data:unknown,session=adminSession,csrf=adminCsrf,operationId=randomUUID())=>service.mutate(session,csrf,name,{operationId,data});
 const rejects=(work:Promise<unknown>,status:number)=>assert.rejects(work,e=>e instanceof ApiError&&e.status===status);
-async function account(){const input=customer();const session=await service.signUp({customer:input,password,acknowledge:true},randomUUID());const me=await service.me(session);return {session,me,input};}
+async function account(){const input=customer();const session=await registeredCustomer(service,{customer:input,password,acknowledge:true},randomUUID());const me=await service.me(session);return {session,me,input};}
 async function projectPlot(){const p=await action('project',{name:'Fictional review project',location:'Test location',description:''});const plot=await action('plot',{projectId:p.id,number:randomUUID(),area:'200 sq yd',price:'1000000.01',status:'Available'});return {project:p,plot};}
 before(async()=>{
   assert.match(dbName,/^radiant_test_[a-f\d]{16}$/);await management.query(`CREATE DATABASE "${dbName}"`);
   await pool.query(readFileSync(new URL('../schema.sql',import.meta.url),'utf8'));
   await pool.query(readFileSync(new URL('../phase2.sql',import.meta.url),'utf8'));
+  await pool.query(readFileSync(new URL('../customer-verification.sql',import.meta.url),'utf8'));
+  await pool.query(readFileSync(new URL('../simplified-signup.sql',import.meta.url),'utf8'));
+  await pool.query(readFileSync(new URL('../account-access.sql',import.meta.url),'utf8'));
+  await pool.query(readFileSync(new URL('../admin-users.sql',import.meta.url),'utf8'));
   const grantConnection=await pool.connect();try{await grantRuntime(grantConnection);}finally{grantConnection.release();}
   adminId=randomUUID();await pool.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[adminId,'test-admin',await passwordHash(password),'admin','Fictional staff']);
   adminSession=await service.signIn({login:'test-admin',password},'test-admin-ip');adminCsrf=(await service.me(adminSession)).csrf;
@@ -61,13 +66,21 @@ test('customer signup, login and session return only owned masked identity; raw 
   await rejects(service.customers(session,'Test'),403);await rejects(action('project',{name:'Forbidden',location:'Test',description:''},session,(await service.me(session)).csrf),403);
 });
 test('staff creates more than two customers; duplicate Aadhaar/email cannot claim an existing account',async()=>{
-  for(let i=0;i<3;i++){const c=customer();const r=await action('customer',c);assert.ok(r.id);await rejects(action('customer',{...c,email:`other-${randomUUID()}@example.test`}),409);await rejects(service.signUp({customer:c,password,acknowledge:true},randomUUID()),409);}
+  for(let i=0;i<3;i++){const c=customer();const r=await action('customer',c);assert.ok(r.id);await rejects(action('customer',{...c,email:`other-${randomUUID()}@example.test`}),409);await rejects(registeredCustomer(service,{customer:c,password,acknowledge:true},randomUUID()),409);}
   assert.ok((await service.customers(adminSession,'Fictional')).length>=3);
 });
-test('activation code is encrypted, expires/consumes once, and creates only the selected customer account',async()=>{
-  const c=await action('customer',customer()),r=await action('invite',{customerId:c.id});const code=await service.invitation(adminSession,String(r.invitation));
-  const session=await service.activate({code:code.code,password},randomUUID());assert.equal((await service.me(session)).customer.id,c.id);
-  await rejects(service.activate({code:code.code,password},randomUUID()),400);await rejects(action('invite',{customerId:c.id}),409);
+test('employee activation sends email; only both contact verifications can activate the customer',async()=>{
+  const input=customer(),c=await action('customer',input),r=await action('invite',{customerId:c.id});assert.equal(r.delivery,'Requested');
+  await rejects(service.invitation(adminSession,'old-code'),410);
+  const flowToken=randomBytes(32).toString('hex');
+  await service.activation.verifyEmail({email:input.email,code:'246810',flowToken},randomUUID());
+  await rejects(service.activate({flowToken,password,operationId:randomUUID()},randomUUID()),400);
+  await service.activation.sendPhone({flowToken,operationId:randomUUID()},randomUUID());
+  await service.activation.verifyPhone({flowToken,code:'246810'},randomUUID());
+  const op=randomUUID(),session=await service.activate({flowToken,password,operationId:op},randomUUID());
+  assert.equal((await service.me(session)).customer.id,c.id);
+  assert.equal(await service.activate({flowToken,password,operationId:op},randomUUID()),session);
+  await rejects(action('invite',{customerId:c.id}),409);
 });
 test('staff can reserve for an existing customer and preserves accepted price/context without payment evidence',async()=>{
   const c=await action('customer',customer()),{plot}=await projectPlot();const r=await action('reserve',{customerId:c.id,plotId:plot.id,expectedRevision:1,acknowledge:true});
@@ -222,7 +235,7 @@ test('employee HTTP login and upload publish to an independent anonymous session
   const upload=await change({ventureId:'grove',operationId:randomUUID(),expectedRevision:initial.revision,action:'upload',data:{filename:'http-upload.jpg',base64:bytes.toString('base64')}});
   assert.equal((await fetch(base+'/api/media/'+upload.id+'/original')).status,401);
   const draft=await gallery.list('grove',marketingSession);await change({ventureId:'grove',operationId:randomUUID(),expectedRevision:draft.revision,action:'edit',data:{id:upload.id,title:'HTTP upload',caption:'Isolated test photograph',alt:'Green test image',category:'Site views',state:'published'}});
-  const restarted=application(new DatabaseService(runtimePool,secrets),origin,false);await new Promise<void>(r=>restarted.listen(0,'127.0.0.1',r));
+  const restarted=application(new DatabaseService(runtimePool,secrets,new FixtureVerification()),origin,false);await new Promise<void>(r=>restarted.listen(0,'127.0.0.1',r));
   try{const address=restarted.address();assert.ok(address&&typeof address!=='string');const fresh='http://127.0.0.1:'+address.port;const result=await (await fetch(fresh+'/api/gallery/grove')).json() as {media:{id:string;original:string}[]};assert.ok(result.media.some(m=>m.id===upload.id));const image=await fetch(fresh+result.media.find(m=>m.id===upload.id)!.original);assert.equal(image.status,200);assert.ok(Buffer.from(await image.arrayBuffer()).equals(bytes));}finally{await new Promise<void>(r=>restarted.close(()=>r()));}
 });
 

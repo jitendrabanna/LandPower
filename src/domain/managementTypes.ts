@@ -11,7 +11,7 @@ export function readManagement(value:unknown):ManagementSettings {
   if(!v||v.version!==1||!historicalStaff(v.staff)||!['success','failure'].includes(v.nextRefresh))throw Error('Management configuration is unreadable. Original saved data is retained.');
   return structuredClone(v);
 }
-export type ReportKey='inventory'|'purchases'|'enquiries'|'progress'|'banks'|'support'|'marketing'|'bookings'|'collections';
+export type ReportKey='inventory'|'purchases'|'enquiries'|'visits'|'progress'|'banks'|'support'|'marketing'|'bookings'|'collections';
 export type Cell=string|number|null;
 export interface ReportColumn {key:string;label:string;kind?:'money'|'instant'|'number'}
 export interface ReportDefinition {key:ReportKey;label:string;unit:string;population:string;validation:string;dateBasis:string;missing:string;period:boolean;columns:ReportColumn[]}

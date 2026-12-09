@@ -1,5 +1,6 @@
 import { StrictMode, lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
+import { AuthProvider } from './portal/Auth.tsx';
 import { Website } from './Website.tsx';
 import './styles.css';
 import './inventory.css';
@@ -13,12 +14,13 @@ import './public-homepage.css';
 import './public-content.css';
 import './phase2.css';
 import './phase3.css';
+import './workspace-theme.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('The application root was not found.');
 if (window.location.pathname.startsWith('/portal')) {
   const Portal=lazy(()=>import('./portal/Portal.tsx').then(m=>({default:m.Portal})));
-  createRoot(root).render(<StrictMode><Suspense fallback={<p>Loading customer sign-in…</p>}><Portal/></Suspense></StrictMode>);
+  createRoot(root).render(<StrictMode><Suspense fallback={<p>Loading customer sign-in…</p>}><AuthProvider><Portal/></AuthProvider></Suspense></StrictMode>);
 } else {
-createRoot(root).render(<StrictMode><Website /></StrictMode>);
+createRoot(root).render(<StrictMode><AuthProvider><Website /></AuthProvider></StrictMode>);
 }

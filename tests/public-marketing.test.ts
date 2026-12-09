@@ -26,11 +26,15 @@ test('all existing demo deep links retain the original application while public 
   for (const hash of ['', '#home', '#projects', '#projects?status=ongoing', '#services/commercial', '#developments/ongoing', '#about', '#gallery', '#contact', '#accounting', '#salesforce']) assert.equal(isDemoHash(hash), false, hash);
 });
 
-test('site visit links use verified contact destinations and encode a draft, not a submission', () => {
+test('site visit links use the approved mobile, preserve the draft and keep masked contacts display-only', () => {
   const link = new URL(siteVisitWhatsApp('Open Plots & Villas? #1'));
   assert.equal(link.origin, 'https://wa.me');
-  assert.equal(link.pathname, '/919866387871');
+  assert.equal(link.pathname, '/919573166341');
   assert.equal(link.searchParams.get('text'), 'Hello Land Power, I would like to request a site visit for Open Plots & Villas? #1. Please share the available options.');
-  assert.equal(PUBLIC_CONTACT.telephone, 'tel:+919866387871');
-  assert.equal(PUBLIC_CONTACT.salesEmail, 'sales@landpower.in');
+  assert.equal(PUBLIC_CONTACT.phone, '+91 9573166341');
+  assert.equal(PUBLIC_CONTACT.telephone, 'tel:+919573166341');
+  assert.equal(PUBLIC_CONTACT.landline, '0891-XXXXXXX');
+  assert.equal(PUBLIC_CONTACT.email, 'info@XXXXXXXX.XX');
+  assert.equal(PUBLIC_CONTACT.salesEmail, 'sales@XXXXXXXX.XX');
+  assert.equal('officeTelephone' in PUBLIC_CONTACT, false);
 });

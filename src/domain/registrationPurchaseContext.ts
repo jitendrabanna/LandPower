@@ -34,7 +34,11 @@ export function registrationBankStatuses(s: DemoState, bookingId: string) {
   return validatedPurchaseBankStatuses(s, registrationPurchaseAccess(s, bookingId));
 }
 /** Internal evidence projection. Call only after the module's explicit parent/owner access check. */
-export function validatedPurchaseBankStatuses(s: DemoState, p: Purchase) {
+export function validatedPurchaseBankStatuses(s: DemoState, p: Purchase):ReturnType<typeof computeBankStatuses> {
+  if(s.serverView?.bankStatuses?.[p.id])return structuredClone(s.serverView.bankStatuses[p.id]);
+  return computeBankStatuses(s,p);
+}
+function computeBankStatuses(s:DemoState,p:Purchase){
   const refs: RegistrationBankStatus[] = [];
   let issue: string | null = null;
   try {

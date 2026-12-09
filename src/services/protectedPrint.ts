@@ -7,6 +7,6 @@ export function validatePrintContext(store:DemoStore,reviewed:DemoState,modes:De
   const s=store.readForReport();
   if(s.generation!==reviewed.generation||s.profileId!==reviewed.profileId||s.workspace.context.epoch!==reviewed.workspace.context.epoch||!modes.includes(s.workspace.context.mode)||!sameStaffInvocation(s,staffInvocation(reviewed)))throw Error('Access or this print view changed. Reopen the record with current access.');
 }
-export function printCurrentView(store:DemoStore,reviewed:DemoState,modes:DemoMode[]){
-  try{validatePrintContext(store,reviewed,modes);window.print();}catch{window.alert('Access or this print view changed. Reopen the record with current access.');}
+export async function printCurrentView(store:DemoStore,reviewed:DemoState,modes:DemoMode[]){
+  try{if(store.remote)await store.remote.authorize();validatePrintContext(store,reviewed,modes);window.print();}catch{window.alert('Access or this print view changed. Reopen the record with current access.');}
 }

@@ -48,7 +48,11 @@ export function narrowRegistration(s:DemoState,bookingId:string,currentReady:boo
   for(const a of appointments)check(instant(a.slot.scheduledAt)&&a.history.every(h=>instant(h.changedAt)),'unavailable','Appointment information needs review.');
   return {status:r?'Registration recorded (Demo)':'Preparing',reference:r?.reference??null,recordedAt:r?.recordedAt??null,handover:h?'Handover recorded (Demo)':'Not recorded',acknowledgement:ack?'Acknowledged by customer':h?'Awaiting customer acknowledgement':'Awaiting staff handover',followUp:!!r&&!currentReady,appointments:appointments.map(a=>publicRegistrationAppointment(a,at))};
 }
-export function getSupportPurchaseContext(s:DemoState,bookingId:string,requestId:string,at=new Date().toISOString()){
+export function getSupportPurchaseContext(s:DemoState,bookingId:string,requestId:string,at=new Date().toISOString()):ReturnType<typeof computeSupportContext>{
+  if(s.serverView?.supportContext){supportRequestAccess(s,bookingId,requestId);const v=s.serverView.supportContext[bookingId+':'+requestId];check(v,'unavailable','This request context is unavailable.');return structuredClone(v);}
+  return computeSupportContext(s,bookingId,requestId,at);
+}
+function computeSupportContext(s:DemoState,bookingId:string,requestId:string,at:string){
   const r=supportRequestAccess(s,bookingId,requestId),p=supportPurchase(s,bookingId,true);validateSupportRequest(s,r);
   let documents:{label:string;accepted:number|null;required:number|null;issue:string}={label:'Unavailable',accepted:null,required:null,issue:'Document progress is unavailable and needs review.'};
   try{const cs=s.documents.cases.filter(c=>c.bookingId===bookingId);check(cs.length<=1,'unavailable','Document cases need review.');if(cs[0])documents={...readiness(s,documentCase(s,cs[0].id)),issue:''};else documents={label:'Checklist not assigned',accepted:null,required:null,issue:''};}catch{/* Isolated ancillary issue, never a support gate. */}

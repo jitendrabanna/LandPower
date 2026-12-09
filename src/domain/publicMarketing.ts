@@ -1,16 +1,17 @@
-/** Reviewed public marketing content, 2 December 2026.
+/** Reviewed public marketing content; public contact display updated 5 December 2026.
  * These are published development overviews, not inventory or booking records.
  * Keep this projection independent of the simulated catalogue and private CRM.
  */
 export const PUBLIC_CONTACT = Object.freeze({
   location: 'Visakhapatnam',
   region: 'Visakhapatnam, Andhra Pradesh',
-  phone: '+91 9866387871',
-  telephone: 'tel:+919866387871',
-  landline: '0891-2712345',
-  officeTelephone: 'tel:+918912712345',
-  email: 'info@landpower.in',
-  salesEmail: 'sales@landpower.in',
+  phone: '+91 9573166341',
+  telephone: 'tel:+919573166341',
+  whatsapp: 'https://wa.me/919573166341',
+  // Display-only values. Never build call/mail destinations from these placeholders.
+  landline: '0891-XXXXXXX',
+  email: 'info@XXXXXXXX.XX',
+  salesEmail: 'sales@XXXXXXXX.XX',
   address: 'No. 49-47-9, Flat Nos. 201 & 202, Prathapas Pride, Santhipuram, Akkayapalem, Visakhapatnam – 530016, Andhra Pradesh, India',
 });
 
@@ -58,9 +59,9 @@ export function filterPublicDevelopments(filters: PublicFilters) {
 
 /** Existing deep links stay in the original demo router; no roles are assigned here. */
 export function isDemoHash(hash: string): boolean {
-  return /^#(?:explore|account|receipt|workspace|campaigns|sales|enquiries|finance|documents|collections|registration|support|management|website-content|administration|bank-loans|quotation|handover-summary|document-summary|instalment-receipt)(?:\/|$)/.test(hash);
+  return /^#(?:explore|account|receipt|workspace|campaigns|sales|enquiries|finance|documents|collections|registration|support|management|website-content|administration|bank-loans|quotation|handover-summary|document-summary|instalment-receipt)(?:\/|\?|$)/.test(hash);
 }
 
 export function siteVisitWhatsApp(context: string): string {
-  return 'https://wa.me/919866387871?text=' + encodeURIComponent('Hello Land Power, I would like to request a site visit' + (context ? ' for ' + context : '') + '. Please share the available options.');
+  return PUBLIC_CONTACT.whatsapp + '?text=' + encodeURIComponent('Hello Land Power, I would like to request a site visit' + (context ? ' for ' + context : '') + '. Please share the available options.');
 }

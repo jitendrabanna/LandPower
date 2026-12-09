@@ -1,3 +1,4 @@
+import { WorkspaceHeader } from './Operational.tsx';
 import { staffIdentity } from '../domain/staffAccess.ts';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { DemoState, VentureId } from '../domain/types.ts';
@@ -32,7 +33,7 @@ function WebsiteWorkspace({ state, store, onGuard, onCustomer, onControls }: Pro
   const scope: WebsiteScope = kind === 'home' ? { familyId: 'home', kind, ventureId: null } : { familyId: `venture:${ventureId}`, kind, ventureId };
   const transition = (go: () => void) => { const next = () => { go(); setVisit(n => n + 1); }; if (guard.current(next)) next(); };
   return <main id="main" tabIndex={-1} className="main cms-workspace">
-    <div className="workspace-heading"><div><span className="eyebrow">WORKSPACE · MARKETING · DEMO</span><h1>Website Content</h1><p>Supplementary copy in fixed templates. Save &amp; preview, then publish.</p></div><div className="document-actions"><button className="button secondary" onClick={onControls}>Demo Controls</button><button className="button secondary" onClick={onCustomer}>View customer site</button></div></div>
+    <WorkspaceHeader eyebrow="Marketing workspace" title="Website Content" description="Supplementary copy in fixed templates. Save & preview, then publish." actions={<><div className="document-actions">{!store.remote&&<button className="button secondary" onClick={onControls}>Demo Controls</button>}{!store.remote&&<button className="button secondary" onClick={onCustomer}>View customer site</button>}</div></>}/>
     <MarketingTabs website />
     <div className="cms-scope"><label>Template<select value={kind} onChange={e => { const nextKind = e.target.value as typeof kind; transition(() => { setKind(nextKind); setEditing(false); }); }}><option value="home">Homepage</option><option value="venture">Venture presentation</option></select></label>{kind === 'venture' && <label>Venture<select value={ventureId} onChange={e => { const nextVenture = e.target.value as VentureId; transition(() => { setVentureId(nextVenture); setEditing(false); }); }}>{state.catalog.ventures.map(v => <option key={v.id} value={v.id}>{v.name}</option>)}</select></label>}</div>
     <ContentEditor key={`${state.generation}:${state.workspace.context.epoch}:${scope.familyId}:${visit}`} state={state} store={store} scope={scope} editing={editing} onGuard={bind} onEdit={() => transition(() => setEditing(true))} onExit={() => transition(() => setEditing(false))} />

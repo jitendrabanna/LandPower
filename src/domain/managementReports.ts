@@ -3,7 +3,7 @@ import { coverage, eventInstant, periodBounds } from './managementMath.ts';
 import { ManagementError } from './managementTypes.ts';
 import type { DerivedReport, ManagementSnapshot, ReportKey, ReportQuery, ReportRow } from './managementTypes.ts';
 
-const predicates:Record<ReportKey,string[]>={inventory:['bookable','conflict'],purchases:['confirmed','financial-covered','financial-issue','settled','outstanding'],enquiries:['converted'],progress:['ready','registered','handed-over','acknowledged','follow-up'],banks:['conflict'],support:['open','awaiting-decision','closed','not-closed'],marketing:[],bookings:[],collections:[]};
+const predicates:Record<ReportKey,string[]>={inventory:['bookable','conflict'],purchases:['confirmed','financial-covered','financial-issue','settled','outstanding'],enquiries:['converted'],visits:[],progress:['ready','registered','handed-over','acknowledged','follow-up'],banks:['conflict'],support:['open','awaiting-decision','closed','not-closed'],marketing:[],bookings:[],collections:[]};
 export function validateManagementQuery(s:ManagementSnapshot,q:ReportQuery):void {
   const keys=['report','venture','search','status','predicate','sort','direction','page','pageSize','start','end'];
   if(!q||Object.keys(q).some(k=>!keys.includes(k))||!REPORTS.some(d=>d.key===q.report)||![q.venture,q.search,q.status,q.predicate,q.sort,q.start,q.end].every(x=>typeof x==='string')||q.search.length>120||q.venture&&!s.ventures.some(v=>v.id===q.venture)||!['asc','desc'].includes(q.direction)||!Number.isSafeInteger(q.page)||q.page<1||![10,25,50].includes(q.pageSize))throw new ManagementError('filter','The report or filters are invalid.');

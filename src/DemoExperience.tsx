@@ -16,5 +16,5 @@ export function DemoExperience() {
     window.addEventListener('storage', synchronize);
     return () => window.removeEventListener('storage', synchronize);
   }, [store]);
-  return <App store={store} />;
+  return <div className="lp-work"><div className="browser-demo-notice">Saved browser simulation · These prepared-profile records are separate from the server account portal. <a href="#explore">Open current public inventory</a></div><App store={store} /></div>;
 }
