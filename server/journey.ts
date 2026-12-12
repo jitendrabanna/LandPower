@@ -20,7 +20,15 @@ import { publicPlot, projectBrowse } from './public-plots.ts';
 export { publicPlot } from './public-plots.ts';
 export class JourneyService {
   service:DatabaseService;
-  constructor(service:DatabaseService){this.service=service;}
+  readonly fixtureTransactions:boolean;
+  constructor(service:DatabaseService,fixtureTransactions=false){
+    // No request parameter or runtime environment flag can enable simulated money.
+    // Legacy transaction tests opt in only against a dedicated loopback test database.
+    if(fixtureTransactions){const url=new URL(service.pool.options.connectionString!);
+      if(!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||!/^\/radiant_(?:access_)?test_[a-f\d]{16}$/.test(url.pathname))throw Error('Simulated transactions require an isolated local test database.');}
+    this.service=service;this.fixtureTransactions=fixtureTransactions;
+  }
+  requireTransactions(){if(!this.fixtureTransactions)fail(409,'Online booking and payments are unavailable. Send an enquiry or request a site visit for confirmed terms.');}
   async state(db:PoolClient,lock=false):Promise<DemoState>{const row=(await db.query('SELECT state FROM rt_demo_journey WHERE id=1'+(lock?' FOR UPDATE':''))).rows[0];return row?row.state as DemoState:newState('river-oaks-server-demo-v1');}
   async bind(db:PoolClient,session:string,csrf?:string){
     const a=await this.service.actor(db,session,csrf);if(a.role!=='customer'||!a.customer_id)fail(403,'Sign in with your own customer account.');
@@ -39,7 +47,7 @@ export class JourneyService {
     const s=await this.state(db);try{return projectBrowse(s,id);}catch{return fail(503,'Current venture inventory is unavailable. Please retry.');}
   });}
   async quote(session:string,plotId:string,planId?:string,ventureId='grove'){if(ventureId!=='grove')fail(400,'This plot does not belong to the supported booking venture.');return this.service.transaction(async db=>{
-    const b=await this.bind(db,session),s=this.customerState(await this.state(db),b),p=s.catalog.plots.find(p=>p.id===plotId&&p.ventureId==='grove');if(!p)fail(404,'Plot not found.');
+    const b=await this.bind(db,session);this.requireTransactions();const s=this.customerState(await this.state(db),b),p=s.catalog.plots.find(p=>p.id===plotId&&p.ventureId==='grove');if(!p)fail(404,'Plot not found.');
     if(statusFor(p!,s)!=='Available'||allocated(p!,s.purchases))fail(409,'This plot is no longer available. Return to browsing and refresh.');
     const plot=p!,price=currentPrice(plot,s),plan=bookingPlan(planSelection(s,plot.ventureId,price,planId));
     return {plot:publicPlot(plot,statusFor(plot,s)),venture:s.catalog.ventures.find(v=>v.id===plot.ventureId),price,offer:offerForPlot(plot,s.catalog,s.purchases),quote:hash(canonical({terms:quoteFor(plot,s),plan})),plan,plans:activePlans(s,plot.ventureId),customer:{name:b.customer.name,email:b.customer.email,mobile:b.customer.mobile,aadhaarLast4:s.customerDirectory?.identities.find(i=>i.profileId===b.profileId)?.aadhaarLast4??null}};
@@ -59,6 +67,7 @@ export class JourneyService {
       const b=await this.bind(db,session,csrf);await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[operation]);
       const prior=(await db.query('SELECT actor_id,fingerprint,result FROM rt_operations WHERE id=$1',[operation])).rows[0];
       if(prior){if(prior.actor_id!==b.actor.id||prior.fingerprint!==fingerprint)fail(409,'This operation was already used or cancelled.');return prior.result;}
+      if(action==='book'||action==='pay')this.requireTransactions();
       await db.query("SELECT pg_advisory_xact_lock(735104316)");
       let s=this.customerState(await this.state(db,true),b);let result:unknown;
       const requestId='REQ-'+operation;

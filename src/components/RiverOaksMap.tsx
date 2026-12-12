@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { usePublicText } from './usePublicText.ts';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import type { DemoState, Plot, PlotFilters, Venture } from '../domain/types.ts';
@@ -8,9 +9,17 @@ import { Icon } from './Icon.tsx';
 import { Modal, Badge } from './shared.tsx';
 import { areaText } from '../domain/measurements.ts';
 import { currentPrice } from '../domain/offers.ts';
-import { money } from '../utils/format.ts';
+import { publicMoney } from '../domain/publicLocale.ts';
 import type { BrowseSnapshot } from '../domain/plotBrowse.ts';
 import { SOURCE_URL, SOURCE_DATE } from '../domain/measurements.ts';
+
+import { publicVentureFacts } from '../config/venturePublicFacts.ts';
+import { validateGeography } from '../domain/ventureGeography.ts';
+import { SatelliteLayout } from './SatelliteLayout.tsx';
+import type { SatelliteViewport } from './SatelliteLayout.tsx';
+import { MAP_LABELS } from '../domain/mapLocale.ts';
+import { useHeaderLocale } from './useHeaderLocale.ts';
+import '../venture-geography.css';
 
 interface Props {
   venture: Pick<Venture,'id'|'name'|'layoutImage'>; plots: Plot[]; state?: DemoState; snapshot?:BrowseSnapshot; matchingIds?:Set<string>; filters: PlotFilters; selected?: Plot;
@@ -25,6 +34,15 @@ function constrain(view: typeof INITIAL) {
 }
 
 export function RiverOaksMap({venture,plots,state,snapshot,matchingIds,filters,selected,onSelect,onFind}:Props) {
+  const t=usePublicText();
+  const [locale]=useHeaderLocale(), mapCopy=MAP_LABELS[locale];
+  const details=snapshot?snapshot.venture.publicFacts:publicVentureFacts(venture.id);
+  const spatial=useMemo(()=>validateGeography(details?.geography,venture.id,details?.phaseId??'',plots),[details?.geography,details?.phaseId,venture.id,plots]);
+  const geometry=spatial.status==='READY'?spatial.layout:null;
+  const satelliteViewport=useRef<SatelliteViewport|null>(null);
+  const [background,setBackground]=useState<'plan'|'photo'|'satellite'>(()=>geometry?'satellite':'plan');
+  const [satelliteLocate,setSatelliteLocate]=useState({id:'',sequence:0});
+  const photo=background==='photo';
   const status=(p:Plot)=>snapshot?.facts[p.id]?.status??statusFor(p,state!);
   const label=(p:Plot)=>snapshot?(p.sourceMissing?'Unverified · Restricted':status(p)):plotStatusLabel(p,state!);
   const matches=(p:Plot)=>matchingIds?matchingIds.has(p.id):matchesFilters(p,filters,state!);
@@ -37,10 +55,10 @@ export function RiverOaksMap({venture,plots,state,snapshot,matchingIds,filters,s
   useEffect(()=>{const close=(e:globalThis.KeyboardEvent)=>{if(e.key==='Escape')setHover(null);};window.addEventListener('keydown',close);return()=>{window.removeEventListener('keydown',close);if(hideTimer.current)clearTimeout(hideTimer.current);};},[]);
   const hovered=plots.find(p=>p.id===hover?.id);
   const [view,setView] = useState(INITIAL);
-  const [photo,setPhoto] = useState(false);
+
   const [expanded,setExpanded] = useState(false);
   const [query,setQuery] = useState('');
-  const [message,setMessage] = useState('');
+  const [message,setMessage] = useState<{source:string;plotNumber?:string}>({source:''});
   const drag = useRef<{x:number;y:number;view:typeof INITIAL}|null>(null);
   const moved = useRef(false);
   const nodes = useRef(new Map<string,SVGGElement>());
@@ -48,7 +66,9 @@ export function RiverOaksMap({venture,plots,state,snapshot,matchingIds,filters,s
   const planPlots = plots.filter(p=>p.sitePlan);
   const zoom = (amount:number) => setView(v=>constrain({...v,zoom:v.zoom+amount}));
   const locate = (plot:Plot) => {
-    const point=plot.sitePlan!.label;
+    setSatelliteLocate(v=>({id:plot.id,sequence:v.sequence+1}));
+    if(!plot.sitePlan)return;
+    const point=plot.sitePlan.label;
     setView(constrain({zoom:3,x:point[0],y:point[1]}));
   };
   const startDrag = (event:PointerEvent<SVGSVGElement>) => {
@@ -88,30 +108,32 @@ export function RiverOaksMap({venture,plots,state,snapshot,matchingIds,filters,s
         event.preventDefault();
         const number=query.trim().toLocaleLowerCase('en-IN');
         const found=planPlots.find(p=>plotNumber(p).toLocaleLowerCase('en-IN')===number);
-        if(!found){setMessage('Enter an existing plot number from this venture.');return;}
-        setMessage(`Plot ${plotNumber(found)} located. Filters cleared.`);onFind(found.id);locate(found);
+        if(!found){setMessage({source:'Enter an existing plot number from this venture.'});return;}
+        setMessage({source:'Plot {plotNumber} located. Filters cleared.',plotNumber:plotNumber(found)});onFind(found.id);locate(found);
       }}>
-        <label className="sr-only" htmlFor={`find-${pattern}`}>Find plot on layout</label>
-        <input id={`find-${pattern}`} value={query} onChange={e=>setQuery(e.target.value)} placeholder="Plot no. e.g. 12" />
-        <button className="button secondary" type="submit">Find plot</button>
+        <label className="sr-only" htmlFor={`find-${pattern}`}>{t("Find plot on layout")}</label>
+        <input id={`find-${pattern}`} value={query} onChange={e=>setQuery(e.target.value)} placeholder={t("Plot no. e.g. 12")} />
+        <button className="button secondary" type="submit">{t("Find plot")}</button>
       </form>
-      <div className="plan-layer-switch" aria-label="Plan background">
-        <button aria-pressed={!photo} onClick={()=>setPhoto(false)} className={!photo?'active':''}>Plan</button>
-        <button aria-pressed={photo} onClick={()=>setPhoto(true)} className={photo?'active':''}>Original photo</button>
+      <div className="plan-layer-switch" aria-label={t("Plan background")}>
+        <button aria-pressed={background==='plan'} onClick={()=>setBackground('plan')} className={background==='plan'?'active':''}>{mapCopy.plan}</button>
+        <button aria-pressed={background==='satellite'} onClick={()=>{setHover(null);setBackground('satellite');}} className={background==='satellite'?'active':''}>{mapCopy.satellite}</button>
+        <button aria-pressed={photo} onClick={()=>setBackground('photo')} className={photo?'active':''}>{mapCopy.original}</button>
       </div>
     </div>
-    <div className="plan-colour-key" aria-label="Plot colour key">
-      {STATUSES.filter(value=>planPlots.some(plot=>status(plot)===value)).map(value=><span key={value}><i className={`plan-swatch ${value.toLowerCase()}`} aria-hidden="true"/>{value==='Restricted'?'Unverified / restricted':value}</span>)}
-      <span><i className="plan-swatch selected" aria-hidden="true"/>Selected plot</span>
+    <div className="plan-colour-key" aria-label={t("Plot colour key")}>
+      {STATUSES.filter(value=>planPlots.some(plot=>status(plot)===value)).map(value=><span key={value}><i className={`plan-swatch ${value.toLowerCase()}`} aria-hidden="true"/>{t(value==='Restricted'?'Unverified / restricted':value)}</span>)}
+      <span><i className="plan-swatch selected" aria-hidden="true"/>{t("Selected plot")}</span>
     </div>
-    <div className={`site-map-viewport ${photo?'photo-layer':''}`} role="region" aria-label="River Oaks interactive layout">
-      <div className="plan-zoom-controls" aria-label="Layout zoom controls">
-        <button aria-label="Zoom in on layout" onClick={()=>zoom(.5)} disabled={view.zoom>=5}>+</button>
-        <output aria-label="Layout zoom">{Math.round(view.zoom*100)}%</output>
-        <button aria-label="Zoom out on layout" onClick={()=>zoom(-.5)} disabled={view.zoom<=1}>−</button>
-        <button onClick={()=>setView(INITIAL)}>Fit plan</button>
+    <div hidden={background!=='satellite'}>{background==='satellite'&&<SatelliteLayout key={venture.id+':'+(geometry?.revision??'none')} ventureId={venture.id} geometry={geometry} destination={details?.destination??null} viewport={satelliteViewport} parcels={plots.map(p=>({id:p.id,number:plotNumber(p),status:label(p),matching:matches(p)}))} selectedId={selected?.id} onSelect={id=>{const plot=plots.find(p=>p.id===id);if(plot){moved.current=false;pick(plot);}}} onPlan={()=>setBackground('plan')} locateId={satelliteLocate.id} locateSequence={satelliteLocate.sequence}/>}</div>
+    <div hidden={background==='satellite'}><div className={`site-map-viewport ${photo?'photo-layer':''}`} role="region" aria-label={t("River Oaks interactive layout")}>
+      <div className="plan-zoom-controls" aria-label={t("Layout zoom controls")}>
+        <button aria-label={t("Zoom in on layout")} onClick={()=>zoom(.5)} disabled={view.zoom>=5}>+</button>
+        <output aria-label={t("Layout zoom")}>{Math.round(view.zoom*100)}%</output>
+        <button aria-label={t("Zoom out on layout")} onClick={()=>zoom(-.5)} disabled={view.zoom<=1}>−</button>
+        <button onClick={()=>setView(INITIAL)}>{t("Fit plan")}</button>
       </div>
-      <svg className="river-site-plan" viewBox={`${view.x-899/view.zoom/2} ${view.y-770/view.zoom/2} ${899/view.zoom} ${770/view.zoom}`} aria-label="River Oaks Phase-II parcel map" role="group"
+      <svg className="river-site-plan" viewBox={`${view.x-899/view.zoom/2} ${view.y-770/view.zoom/2} ${899/view.zoom} ${770/view.zoom}`} aria-label={t("River Oaks Phase-II parcel map")} role="group"
         style={{touchAction:view.zoom>1?'none':'pan-y',cursor:view.zoom>1?'grab':'default'}}
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}>
         <defs><pattern id={pattern} width="10" height="10" patternUnits="userSpaceOnUse"><rect className="plan-restricted-fill" width="10" height="10"/><path className="plan-restricted-hatch" d="M-2 2L2 -2M0 10L10 0M8 12L12 8" strokeWidth="1.4"/></pattern></defs>
@@ -121,37 +143,38 @@ export function RiverOaksMap({venture,plots,state,snapshot,matchingIds,filters,s
           <path className="plan-park" d="M465 333L730 232L738 342L469 349Z"/>
           <path className="plan-park" d="M208 390L291 414L308 360L428 345L433 468L212 477Z"/>
           <path className="plan-utility" d="M160 368L206 382L210 479L121 480Z"/>
-          <text x="647" y="306" className="plan-park-name">GREEN PARK</text>
-          <text x="349" y="420" className="plan-park-name">CHILDREN PARK</text>
-          <text x="169" y="455" className="plan-utility-name">UTILITY</text>
-          <g className="plan-road-names"><text x="601" y="368">40 ft road</text><text x="586" y="485">40 ft road</text><text x="264" y="499">40 ft road</text><text x="650" y="627">40 ft road</text><text x="251" y="649">40 ft road</text><text x="526" y="786">40 ft road</text><text transform="translate(460 583) rotate(-90)">40 ft road</text><text transform="translate(154 865) rotate(-90)">40 ft road</text></g>
-          <g transform="translate(57 365)" className="plan-compass"><circle r="26"/><path d="M0 -40L7 0L0 -7L-7 0Z"/><path d="M-37 0H37M0 -30V35"/><text y="-48">N</text><text x="44" y="4">E</text><text y="49">S</text><text x="-44" y="4">W</text></g>
+          <text x="647" y="306" className="plan-park-name">{t("GREEN PARK")}</text>
+          <text x="349" y="420" className="plan-park-name">{t("CHILDREN PARK")}</text>
+          <text x="169" y="455" className="plan-utility-name">{t("UTILITY")}</text>
+          <g className="plan-road-names"><text x="601" y="368">{t("40 ft road")}</text><text x="586" y="485">{t("40 ft road")}</text><text x="264" y="499">{t("40 ft road")}</text><text x="650" y="627">{t("40 ft road")}</text><text x="251" y="649">{t("40 ft road")}</text><text x="526" y="786">{t("40 ft road")}</text><text transform="translate(460 583) rotate(-90)">{t("40 ft road")}</text><text transform="translate(154 865) rotate(-90)">{t("40 ft road")}</text></g>
+          <g transform="translate(57 365)" className="plan-compass"><circle r="26"/><path d="M0 -40L7 0L0 -7L-7 0Z"/><path d="M-37 0H37M0 -30V35"/><text y="-48">{t("N")}</text><text x="44" y="4">{t("E")}</text><text y="49">{t("S")}</text><text x="-44" y="4">{t("W")}</text></g>
         </g>}
         {planPlots.map((plot,index)=>{
           const plan=plot.sitePlan!,plotStatus=status(plot),included=matches(plot),isSelected=plot.id===selected?.id;
           return <g key={plot.id} ref={node=>{if(node)nodes.current.set(plot.id,node);else nodes.current.delete(plot.id);}}
             className={`site-parcel ${plotStatus.toLowerCase().replaceAll(' ','-')} ${isSelected?'selected':''} ${included?'':'filtered'}`}
-            role="button" aria-label={`Plot ${plotNumber(plot)}, ${label(plot)}`} aria-pressed={isSelected} aria-disabled={!included}
+            role="button" aria-label={t('Plot {plotNumber}',{plotNumber:plotNumber(plot)})+', '+t(label(plot))} aria-pressed={isSelected} aria-disabled={!included}
             tabIndex={included&&(isSelected||((!selected||!matches(selected))&&plot.id===planPlots.find(matches)?.id))?0:-1} onClick={()=>pick(plot)} onKeyDown={event=>keyboardPick(event,plot,index)}
             onPointerEnter={event=>{if(event.pointerType==='mouse'&&included&&!drag.current)showHover(plot,event.currentTarget);}} onPointerLeave={closeHover} onFocus={event=>showHover(plot,event.currentTarget)} onBlur={closeHover}>
-            <title>{`Plot ${plotNumber(plot)} · Original plan ${plan.number} · ${label(plot)} · ${plan.section}`}</title>
+            <title>{t('Plot {plotNumber}',{plotNumber:plotNumber(plot)})+' · '+t(label(plot))+' · '+t(plan.section)}</title>
             <polygon points={plan.points.map(p=>p.join(',')).join(' ')} style={plotStatus==='Restricted'?{fill:`url(#${pattern})`}:undefined}/>
             <text x={plan.label[0]} y={plan.label[1]} style={plotNumber(plot).length>4?{fontSize:8}:undefined}>{plotNumber(plot)}</text>
           </g>;
         })}
       </svg>
     </div>
-    <div className="plan-selection-strip">
-      {selected?<><span><strong>Plot {plotNumber(selected)}</strong><span>{label(selected)} · {selected.sitePlan?.section}</span></span><div><button className="text-button" onClick={()=>locate(selected)}>Locate selected</button><button className="button secondary" onClick={()=>{flushSync(()=>setExpanded(false));onSelect(selected.id,true);}}>View plot details</button></div></>:<span>Select a matching parcel to review its details.</span>}
     </div>
-    <p className="plan-help">Sharp vector plan at every zoom level. Hover a plot for a brief preview. Select it to review details. Zoom and drag to explore; use arrow keys on the keyboard.</p>
-    <p className="plan-source">Graphical plan based on the supplied layout; boundaries and directions are approximate. Inventory and measurements: <a href={SOURCE_URL} target="_blank" rel="noreferrer">client-supplied source</a>, {SOURCE_DATE}. {plots.filter(p=>p.sourceRecord).length} source records; unverified parcels remain restricted. Saved demo allocations remain protected.</p>
-    {hover&&hovered&&<div className={`plot-hover-card ${hover.pinned?'pinned':''}`} role={hover.pinned?'dialog':'tooltip'} onFocusCapture={()=>setHover(h=>h?{...h,pinned:true}:h)} aria-label={`Plot ${plotNumber(hovered)} information`} style={{left:hover.x,top:hover.y}} onPointerEnter={keepHover} onPointerLeave={closeHover}><header className="plot-hover-head"><div><span>RIVER OAKS · PHASE II</span><strong>Plot {plotNumber(hovered)}</strong></div><button className="icon-button" aria-label="Close plot information" onClick={()=>setHover(null)}><Icon name="close"/></button></header><div className="plot-hover-body"><Badge status={status(hovered)} label={label(hovered)}/><p>{hovered.sourceMissing?'Area unverified':areaText(hovered.area)+' sq yd · SUDA area'}</p><div className="plot-hover-price"><span>{snapshot?'Current public price · Demo':state!.purchases.some(p=>p.plot.id===hovered.id)?'Accepted demo price':'Calculated demo price'}</span><strong>{total(hovered)==null?'Unavailable':money(total(hovered)!)}</strong></div><button className="button primary" onClick={()=>{setHover(null);flushSync(()=>setExpanded(false));onSelect(hovered.id,true);}}>View plot details</button></div></div>}
-    <p role="status" className={message?'plan-feedback':'sr-only'}>{message}</p>
+    <div className="plan-selection-strip">
+      {selected?<><span><strong>{t('Plot {plotNumber}',{plotNumber:plotNumber(selected)})}</strong><span>{t(label(selected))} · {t(selected.sitePlan?.section??'')}</span></span><div><button className="text-button" onClick={()=>locate(selected)}>{t("Locate selected")}</button><button className="button secondary" onClick={()=>{flushSync(()=>setExpanded(false));onSelect(selected.id,true);}}>{t("View plot details")}</button></div></>:<span>{t("Select a matching parcel to review its details.")}</span>}
+    </div>
+    {background!=='satellite'&&<p className="plan-help">{t("Sharp vector plan at every zoom level. Hover a plot for a brief preview. Select it to review details. Zoom and drag to explore; use arrow keys on the keyboard.")}</p>}
+    <p className="plan-source">{snapshot?t('Illustrative layout for exploring plots, not a surveyed plan. Boundaries and directions are approximate. Plots awaiting verification remain restricted.'):<>{t("Graphical plan based on the supplied layout; boundaries and directions are approximate. Inventory and measurements:")}<a href={SOURCE_URL} target="_blank" rel="noreferrer">{t("client-supplied source")}</a>, {SOURCE_DATE}. {t("{count} source records; unverified parcels remain restricted. Saved demo allocations remain protected.",{count:plots.filter(p=>p.sourceRecord).length})}</>}</p>
+    {hover&&hovered&&<div className={`plot-hover-card ${hover.pinned?'pinned':''}`} role={hover.pinned?'dialog':'tooltip'} onFocusCapture={()=>setHover(h=>h?{...h,pinned:true}:h)} aria-label={t('Plot {plotNumber} information',{plotNumber:plotNumber(hovered)})} style={{left:hover.x,top:hover.y}} onPointerEnter={keepHover} onPointerLeave={closeHover}><header className="plot-hover-head"><div><span>RIVER OAKS · PHASE II</span><strong>{t('Plot {plotNumber}',{plotNumber:plotNumber(hovered)})}</strong></div><button className="icon-button" aria-label={t("Close plot information")} onClick={()=>setHover(null)}><Icon name="close"/></button></header><div className="plot-hover-body"><Badge localized={!!snapshot} status={status(hovered)} label={label(hovered)}/><p>{hovered.sourceMissing?t('Area unverified'):areaText(hovered.area)+' '+t('sq yd')+' · '+t('SUDA area')}</p><div className="plot-hover-price"><span>{t(snapshot?'Current price':state!.purchases.some(p=>p.plot.id===hovered.id)?'Accepted demo price':'Calculated demo price')}</span><strong>{snapshot?.simulation?t('Request current terms'):total(hovered)==null?t('Unavailable'):publicMoney(locale,total(hovered)!)}</strong></div><button className="button primary" onClick={()=>{setHover(null);flushSync(()=>setExpanded(false));onSelect(hovered.id,true);}}>{t("View plot details")}</button></div></div>}
+    <p role="status" className={message.source?'plan-feedback':'sr-only'}>{t(message.source,{plotNumber:message.plotNumber??''})}</p>
   </>;
-  return <section className="real-layout-card" aria-label="River Oaks layout selector">
-    <div className="real-map-heading"><div><span className="eyebrow">EXPLORE THE VENTURE</span><h3><Icon name="map"/>{venture.name}</h3><p>{planPlots.length} numbered parcels · Roads, parks & compass</p></div><button className="button secondary" onClick={()=>setExpanded(true)}><Icon name="size"/>Expand layout</button></div>
+  return <section className="real-layout-card" aria-label={t("River Oaks layout selector")}>
+    <div className="real-map-heading"><div><span className="eyebrow">{t("EXPLORE THE VENTURE")}</span><h3><Icon name="map"/>{venture.name}</h3><p>{t('{count} numbered parcels · Roads, parks & compass',{count:planPlots.length})}</p></div><button className="button secondary" onClick={()=>setExpanded(true)}><Icon name="size"/>{t("Expand layout")}</button></div>
 
-    {expanded?<><div className="plan-expanded-placeholder">The layout is open in an expanded view.</div><Modal type="site-map" onClose={()=>setExpanded(false)}><div className="modal-header"><div><h2 id="dialog-title">{venture.name} layout</h2><p>Select a plot at its position on the supplied plan.</p></div><button className="icon-button" aria-label="Close expanded layout" onClick={()=>setExpanded(false)}><Icon name="close"/></button></div><div className="expanded-plan-body">{canvas}</div></Modal></>:canvas}
+    {expanded?<><div className="plan-expanded-placeholder">{t("The layout is open in an expanded view.")}</div><Modal type="site-map" onClose={()=>setExpanded(false)}><div className="modal-header"><div><h2 id="dialog-title">{t('{ventureName} layout',{ventureName:venture.name})}</h2><p>{t("Select a plot at its position on the supplied plan.")}</p></div><button className="icon-button" aria-label={t("Close expanded layout")} onClick={()=>setExpanded(false)}><Icon name="close"/></button></div><div className="expanded-plan-body">{canvas}</div></Modal></>:canvas}
   </section>;
 }

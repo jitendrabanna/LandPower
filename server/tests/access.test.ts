@@ -20,7 +20,7 @@ import type { ManagementSnapshot,ReportQuery } from '../../src/domain/management
 
 const name='radiant_access_test_'+randomBytes(8).toString('hex'),root=new Pool({connectionString:process.env.MIGRATION_DATABASE_URL});
 const u=new URL(process.env.MIGRATION_DATABASE_URL!),v=new URL(process.env.DATABASE_URL!);u.pathname=v.pathname='/'+name;
-const owner=new Pool({connectionString:u.toString()}),pool=new Pool({connectionString:v.toString()}),service=new DatabaseService(pool,protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex'))),work=new WorkspaceService(service),journey=new JourneyService(service),visits=new SiteVisitService(service);
+const owner=new Pool({connectionString:u.toString()}),pool=new Pool({connectionString:v.toString()}),service=new DatabaseService(pool,protection(randomBytes(32).toString('hex'),randomBytes(32).toString('hex'))),work=new WorkspaceService(service),journey=new JourneyService(service,true),visits=new SiteVisitService(service);
 const initial=process.env.DEMO_INITIAL_PASSWORD!,sessions=new Map<string,string>(),originalAccount=randomUUID(),originalCustomer=randomUUID();
 const deny=(p:Promise<unknown>,status:number)=>assert.rejects(p,e=>e instanceof ApiError&&e.status===status);
 const session=(login:string)=>sessions.get(login)!;
@@ -30,7 +30,7 @@ let priorBusiness='',mapping:Awaited<ReturnType<typeof provisionDemoAccounts>>,s
 before(async()=>{
   assert.ok(initial?.length===12,'Set DEMO_INITIAL_PASSWORD in the ignored server test configuration.');
   assert.match(name,/^radiant_access_test_[a-f\d]{16}$/);assert.equal(new URL(process.env.MIGRATION_DATABASE_URL!).pathname,'/postgres');await root.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   const s=newState('access-fixture-v1'),c=s.profiles.find(p=>p.id==='aarav')!;
   await owner.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1)',[JSON.stringify(s)]);
@@ -38,7 +38,7 @@ before(async()=>{
   await owner.query("INSERT INTO rt_accounts(id,login,password_hash,role,name,customer_id,source_profile_id) VALUES($1,'trusted-aarav-alias',$2,'customer',$3,$4,'aarav')",[originalAccount,await passwordHash(randomBytes(24).toString('hex')),c.name,originalCustomer]);
   await visits.submit({operationId:randomUUID(),name:'Earlier guest',mobile:'+919111111111',ventureId:'grove',remarks:'Preserved visit request'},'','before');priorBusiness=business(await state());
   mapping=await provisionDemoAccounts(owner,initial);
-  server=application(service,'http://127.0.0.1:5197',false);await new Promise<void>(r=>server.listen(5197,'127.0.0.1',r));origin='http://127.0.0.1:5197';
+  server=application(service,'http://access.test',false);await new Promise<void>((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});origin='http://127.0.0.1:'+(server.address() as {port:number}).port;
 });
 after(async()=>{if(server)await new Promise<void>(r=>server.close(()=>r()));await pool.end();await owner.end();assert.match(name,/^radiant_access_test_[a-f\d]{16}$/);await root.query(`DROP DATABASE "${name}"`);await root.end();});
 
@@ -152,7 +152,7 @@ test('unrelated username collision rolls back first provisioning completely; com
   await owner.query('INSERT INTO rt_demo_provisioning(key,mapping,completed_at) VALUES($1,$2,$3)',[backup.rows[0].key,JSON.stringify(backup.rows[0].mapping),backup.rows[0].completed_at]);await owner.query("DELETE FROM rt_sessions WHERE account_id=(SELECT id FROM rt_accounts WHERE login='docslp')");await owner.query("DELETE FROM rt_login_aliases WHERE account_id=(SELECT id FROM rt_accounts WHERE login='docslp')");await owner.query("DELETE FROM rt_accounts WHERE login='docslp'");assert.equal((await provisionDemoAccounts(owner,initial)).alreadyCompleted,true);assert.equal((await owner.query("SELECT id FROM rt_accounts WHERE login='docslp'")).rowCount,0);
 });
 test('HTTP headers, wrong-entry UI contract, server logout and direct protected URL denial',async()=>{
-  const post=(path:string,b:unknown,cookie='',csrf='')=>fetch(origin+'/api'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:cookie,'X-CSRF-Token':csrf},body:JSON.stringify(b)});
+  const post=(path:string,b:unknown,cookie='',csrf='')=>fetch(origin+'/api'+path,{method:'POST',headers:{Origin:'http://access.test','Content-Type':'application/json',Cookie:cookie,'X-CSRF-Token':csrf},body:JSON.stringify(b)});
   const r=await post('/signin',{login:'MeeraLP',password:initial,entry:'customer'});assert.equal(r.status,200);const header=r.headers.get('set-cookie')!;assert.match(header,/HttpOnly/);assert.match(header,/SameSite=Strict/);const cookie=header.split(';')[0],me=await (await fetch(origin+'/api/session',{headers:{Cookie:cookie}})).json();assert.equal(me.role,'customer');
   assert.equal((await fetch(origin+'/api/workspace?module=administration',{headers:{Cookie:cookie}})).status,403);assert.equal((await post('/signout',{},cookie,me.csrf)).status,200);assert.equal((await fetch(origin+'/api/session',{headers:{Cookie:cookie}})).status,401);
   assert.equal((await post('/signin',{login:'MeeraLP',password:initial,role:'admin'})).status,400);assert.equal((await fetch(origin+'/api/workspace?module=sales&profile=SalesLP')).status,401);

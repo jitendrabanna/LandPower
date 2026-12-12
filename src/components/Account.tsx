@@ -1,4 +1,4 @@
-import { GalleryImage, useGallery } from './VentureGallery.tsx';
+import { GalleryImage, useGallery } from './GalleryMedia.tsx';
 import { areaText } from '../domain/measurements.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PurchaseSupport } from './Support.tsx';

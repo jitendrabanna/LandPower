@@ -2,9 +2,11 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) { super(message); this.status = status; }
+  code?: string;
+  field?: string;
+  constructor(status: number, message: string, code?: string, field?: string) { super(message); this.status = status; this.code=code; this.field=field; }
 }
-export const fail = (status: number, message: string): never => { throw new ApiError(status, message); };
+export const fail = (status: number, message: string, code?: string, field?: string): never => { throw new ApiError(status, message, code, field); };
 export const hash = (value: string) => createHash('sha256').update(value).digest('hex');
 export const token = () => randomBytes(32).toString('base64url');
 export function canonical(value: unknown): string {

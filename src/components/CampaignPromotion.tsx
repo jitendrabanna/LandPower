@@ -1,25 +1,31 @@
+import {TranslatedContent} from './TranslatedContent.tsx';
+import { usePublicText } from './usePublicText.ts';
 import { useEffect, useRef, useState } from 'react';
 import { api } from '../portal/api.ts';
 import type { PromotionResponse, PublicPromotion, PromotionVenture } from '../domain/campaignPromotion.ts';
 import { isPromotionHome, promotionSession, rememberPromotionOrigin } from '../domain/promotionSession.ts';
 import { Modal } from './shared.tsx';
 import { Icon } from './Icon.tsx';
+import { offerTerms } from '../domain/publicOffer.ts';
 import '../campaign-promotion.css';
 
 export function PromotionCreative({promotion,preview=false,onAction,busy=false}:{promotion:PublicPromotion;preview?:boolean;onAction?:(action:'explore'|'visit')=>void;busy?:boolean}){
-  const p=promotion;
+  const t=usePublicText();
+  const p=promotion,terms=offerTerms(preview?{...p,simulated:false}:p);
   return <div className="cp-layout">
-    <aside className="cp-venture">{p.venture.image&&<img src={p.venture.image} alt={p.venture.name+' site photograph'} width={800} height={600}/>}<div className="cp-venture-copy"><p className="lp-eyebrow">FEATURED VENTURE</p><h3>{p.venture.name}</h3><p className="cp-location"><Icon name="pin"/>{p.venture.location}</p><p>{p.venture.category}</p></div></aside>
-    <section className="cp-content"><div className="cp-decoration" aria-hidden="true">✧</div><div className="cp-kicker"><span className="lp-eyebrow">{p.eyebrow}</span><span className="cp-badge">{preview?'Staff preview':'Demo offer'}</span></div><h2 id={preview?undefined:'cp-title'}>{p.headline}</h2><p className="cp-message">{p.message}</p>
-      <div className="cp-offer"><strong>{p.discount.basisPoints/100}<span>%</span><small> OFF</small></strong><div><b>the {p.discount.basis}</b><span>{p.applicability}</span></div></div>
-      <div className="cp-actions"><button className="lp-button" type="button" disabled={preview||busy} onClick={()=>onAction?.('explore')}>Explore This Venture <span aria-hidden="true">→</span></button><button className="lp-button lp-button-outline" type="button" disabled={preview||busy} onClick={()=>onAction?.('visit')}><Icon name="calendar"/>Book a Site Visit</button></div>
-      {preview&&<p className="cp-disclosure">Preview only · Actions are inactive · No visitor dismissal is recorded.</p>}
-      <details className="cp-details"><summary>View offer details</summary><p>{p.details||p.message}</p><p>{p.discount.basisPoints/100}% off the plot base amount only, on selected currently available plots. Premiums and other charges are not discounted by this campaign. Current plot eligibility and price are checked again in the normal booking flow.</p><p>No date window is configured. Availability follows the campaign’s current Active status and eligible targets. A site-visit request records its source, not discount entitlement.</p></details><p className="cp-disclosure">Demo offer. Prices are simulated.</p>
+    <aside className="cp-venture">{p.venture.image&&<img src={p.venture.image} alt={t("Land Power plotted-development photograph")} width={800} height={600}/>}<div className="cp-venture-copy"><p className="lp-eyebrow">{t("FEATURED VENTURE")}</p><h3>{p.venture.name}</h3>{p.venture.location&&<p className="cp-location"><Icon name="pin"/>{p.venture.location}</p>}<p>{t(p.venture.category)}</p></div></aside>
+    <section className="cp-content"><div className="cp-kicker"><span className="lp-eyebrow">{t(preview?p.eyebrow:terms.available?'Featured offer':'Offer information')}</span>{preview&&<span className="cp-badge">{t("Staff preview")}</span>}</div><h2 id={preview?undefined:'cp-title'}><TranslatedContent source={p.headline} field="headline" translations={p.translations}/></h2><p className="cp-message"><TranslatedContent source={p.message} field="message" translations={p.translations}/></p>
+      <div className={'cp-offer'+(!terms.available?' cp-offer-unavailable':'')}>{terms.available?<><strong>{t('{discount}% OFF',{discount:terms.percentage??''})}</strong><div><b>{t('the plot base price')}</b><span>{t("On selected eligible plots")}</span></div></>:<div><b>{t("Online offer unavailable")}</b><span>{t("Explore the venture or request a visit.")}</span></div>}</div>
+      <p className="cp-essential">{t(terms.essential)}</p>
+      <div className="cp-actions"><button className="lp-button" type="button" disabled={preview||busy} onClick={()=>onAction?.('explore')}>{t("Explore This Venture")}</button><button className="lp-button lp-button-outline" type="button" disabled={preview||busy} onClick={()=>onAction?.('visit')}><Icon name="calendar"/>{t("Book a Site Visit")}</button></div>
+      {preview&&<p className="cp-disclosure">{t("Preview only · Actions are inactive · No visitor dismissal is recorded.")}</p>}
+      <details className="cp-details"><summary>{t("View offer details")}</summary><p>{terms.available?t('Save {discount}% on the base price of selected eligible plots. Premiums and other charges are excluded. Eligibility and the final amount are confirmed during booking.',{discount:terms.percentage??''}):t(terms.detail)}</p>{terms.available&&p.details&&<p><TranslatedContent source={p.details} field="details" translations={p.translations}/></p>}<p>{t(terms.request)}</p></details>
     </section>
   </div>;
 }
 
 export function CampaignPromotion({hash,blocked,onVisit}:{hash:string;blocked:boolean;onVisit:(venture:PromotionVenture,campaignId?:string)=>void}){
+  const t=usePublicText();
   const [view,setView]=useState<PromotionResponse|null>(null),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
   const sequence=useRef(0),flight=useRef(false),current=useRef(view);current.current=view;
   const home=isPromotionHome(hash,location.pathname,import.meta.env.BASE_URL);
@@ -73,5 +79,5 @@ export function CampaignPromotion({hash,blocked,onVisit}:{hash:string;blocked:bo
     finally{flight.current=false;setBusy(false);}
   }
   if(!visible)return null;
-  return <Modal type="lp-campaign" labelId="cp-title" trapFocus onClose={close}><div className="cp-close-bar"><button className="cp-close" aria-label="Close campaign promotion" onClick={close}><Icon name="close"/></button></div>{notice&&<p className="cp-notice" role="status">{notice}</p>}{view.promotion?<PromotionCreative promotion={view.promotion} onAction={kind=>void action(kind)} busy={busy}/>:<section className="cp-unavailable"><p className="lp-eyebrow">CURRENT OFFER</p><h2 id="cp-title">Offer unavailable</h2>{view.venture&&<><p>{view.venture.name}</p><div className="cp-actions"><button className="lp-button" onClick={()=>void action('explore')} disabled={busy}>Explore This Venture</button><button className="lp-button lp-button-outline" onClick={()=>void action('visit')} disabled={busy}>Book a Site Visit</button></div></>}</section>}</Modal>;
+  return <Modal type="lp-campaign" labelId="cp-title" trapFocus onClose={close}><div className="cp-close-bar"><button className="cp-close" aria-label={t("Close campaign promotion")} onClick={close}><Icon name="close"/></button></div>{notice&&<p className="cp-notice" role="status">{t(notice)}</p>}{view.promotion?<PromotionCreative promotion={view.promotion} onAction={kind=>void action(kind)} busy={busy}/>:<section className="cp-unavailable"><p className="lp-eyebrow">{t("CURRENT OFFER")}</p><h2 id="cp-title">{t("Offer unavailable")}</h2>{view.venture&&<><p>{view.venture.name}</p><div className="cp-actions"><button className="lp-button" onClick={()=>void action('explore')} disabled={busy}>{t("Explore This Venture")}</button><button className="lp-button lp-button-outline" onClick={()=>void action('visit')} disabled={busy}>{t("Book a Site Visit")}</button></div></>}</section>}</Modal>;
 }

@@ -1,5 +1,172 @@
 # Radiant Terra — D13 + database booking extension
 
+## I2-08 — Fast loading and subtle motion (11 December 2026)
+
+The public opening view now loads independently of the gallery body, full photographs, chatbot panel and request form. A shared 300px near-view/demand loader retains mounted state and supports direct sections, keyboard focus and deliberate retries. The existing Maps loader and authoritative booking/request rules are preserved. Static production HTML/JS/CSS/SVG use negotiated gzip; new 960px/1920px villa derivatives preserve the originals. No API freshness, permissions or database schema were changed.
+
+Only the villa image animates: 1–1.025 scale, 2.5 seconds each direction. Translated Pause/Resume controls work by keyboard. Manual pause survives overlay/visibility changes; reduced motion keeps the image static. Lower sections use a brief, once-only fade with normal visibility as the fallback. Gallery categories, plot selection/map viewport and pending request recovery retain their existing state and ownership.
+
+Local production measurements: slower-mobile home LCP **10.98–17.11s before → 3.39–3.46s after**, with initial JS delivery **635.6kB → 161.7kB**. Direct venture CLS improved from **.520 → .036 desktop** and **.380 → .012 mobile**. These are local lab results with unthrottled CPU, not field Core Web Vitals or production-readiness claims. The slower-mobile LCP target remains unmet. A configured live Maps SDK and actual OS reduced-motion/hidden-tab transitions were not available for full browser verification; controlled preference changes and the usable map fallback were verified.
+
+Validation passed: **727 application tests, 135 PostgreSQL tests, lint, TypeScript and build**. All 22 audited existing business-table fingerprints match. A fictional lost-response walkthrough recovered exactly one saved pickup request with its original English payload while the UI changed to Telugu. Original brand assets, documents, client/project information and **Developed by INOFICIA TECH PVT LTD** are preserved.
+
+From `D:\Radiant Terra\radiant-terra-demo`, run `npm.cmd run server:start`; in a second terminal run `npm.cmd run dev -- --host 127.0.0.1 --port 5183`. Reuse existing listeners. Open [the local website](http://127.0.0.1:5183/#home). Use `npm.cmd run check` and `npm.cmd run test:access` for verification. The API is on 5283; the existing `.env.server` and PostgreSQL configuration are retained. No setup, provisioning or reset is needed for this increment.
+
+[I2-08 report, loading summary, measurements, walkthrough and screenshots](verification/i2-08/REPORT.md) · [exact source/build checkpoint](verification/i2-08/checkpoint.json). No deployment or I2-09 work was performed. Earlier sections below retain their original increment-specific evidence.
+
+## I2-06 — Guided assistant and Sales enquiries (11 December 2026)
+
+One shared, lazy-loaded **Land Power Assistant** is available on public pages. It has exactly ten stable FAQ choices and a separate **Others** action. It opens only on request, retains the current answer/draft in memory across public navigation and close/reopen, and stays out of account/employee workspaces. The floating panel is a named non-modal region with Escape, focus return, a scrollable body and mobile viewport handling. Existing modal forms temporarily hide it.
+
+Answers reuse public venture choices, the shared inventory/price/campaign projection and I2-03 reviewed phase facts. They never read a private workspace. Simulated prices/offers remain unavailable as commercial promises; missing content, no current offer and a failed read remain distinct. Current River Oaks Phase-II facts identify Ragolu/Srikakulam and its verified AP RERA reference; withheld layout approvals/maps/nearby claims remain withheld. The [report](verification/i2-06/REPORT.md) lists all ten questions and their sources.
+
+**Others** requires question, name and international mobile; email is optional. **Request a Callback** permits an empty note and stores explicit callback intent. Topic follow-ups prefill an editable question. The forms use the I2-05 validator and `/api/enquiries`, preserving canonical Sales records, assignment, session ownership, abuse limits and atomic operation receipts. Sales list/detail identifies **Website chatbot**, question/callback/topic, language and venture/plot; opening FAQs or forms creates nothing. The existing visit modal handles both site visits and pickup, with pickup preselected only for the pickup action. Location sharing is still explicit and optional.
+
+An immutable original payload and operation ID survive pending/uncertain outcomes. Fields/context stay locked until recovery or a definitive rejection. Closing does not cancel a write; exact retry returns one durable reference. A definitive validation rejection permits a corrected new attempt. A genuinely new enquiry gets a new ID after the prior outcome is resolved. Successful sends clear contact drafts. Account changes invalidate old UI responses; no contact text, transcript or coordinates are stored in localStorage/analytics. Drafts remain visibly bound to their original venture/plot unless the visitor explicitly changes that context. Public answer requests use separate sequence/context guards.
+
+No database schema migration, new CRM, external AI, notification provider, dependency or deployment was added. English is complete; available Telugu/Hindi/Odia labels/questions use the existing locale with readable English fallback for remaining copy. Full translations remain I2-07. Existing data, account credentials, brand assets and **Developed by INOFICIA TECH PVT LTD** are retained.
+
+Use the existing local configuration and running services. If stopped, from `D:\Radiant Terra\radiant-terra-demo`, start PostgreSQL with `npm.cmd run db:start`, then run these in separate terminals:
+
+```powershell
+npm.cmd run server:start
+npm.cmd run dev -- --host 127.0.0.1 --port 5183
+```
+
+[Open the local website](http://127.0.0.1:5183/) and select the bottom-right chat bubble. Do not provision/reset existing accounts to start it. Run `npm.cmd run check` and `npm.cmd run test:access` for verification. Result: **709 application tests, 133 PostgreSQL tests, lint, TypeScript and build passed**. The existing large shared demo-bundle warning remains. See the [acceptance report and screenshots](verification/i2-06/REPORT.md) and [exact working-tree checkpoint](verification/i2-06/checkpoint.json). This increment stops at I2-06; it does not claim production readiness or authorise deployment.
+
+## I2-05 — Matching customer requests and pickup (11 December 2026)
+
+The public **Book a Site Visit** and **Send an Enquiry** now share `CustomerRequestDialog`, the existing native `Modal`, privacy notice, authenticated customer context and PostgreSQL Sales service. The warm ivory/green/gold design uses the existing venture photograph, exact venture/plot IDs, a compact mobile summary and a shorter enquiry form. Anonymous submissions remain supported. The explicitly labelled local simulation workspace remains separate; public entry points use the database.
+
+Site visits default to **I'll come to the site**. **Request pickup** accepts an address/landmark, a validated HTTPS Google Maps link, or explicitly shared coordinates; every supplied method is checked. Address format requires at least ten characters and a number or three words, and rejects known country/Indian-state-only values. This is not address verification: Sales must confirm the actual meeting point. Switching back to self-arrival clears/omits all pickup fields. Changing the venture clears incompatible context.
+
+Location is requested only on **Share current location**, once, with fresh-position and ten-second timeout settings plus an independent ten-second UI deadline. Manual entry remains usable; cancel, remove, mode/venture changes, submit and unmount invalidate older callbacks. Coordinates, accuracy and timestamp stay in the active form until submission. No IP inference, reverse geocoding, SDK/key, route parameters, analytics or shared browser-storage location cache was added.
+
+Optional date and daypart remain independent IST preferences. A time without a date does not imply today or an appointment. Contact fields are editable but never establish identity or overwrite the customer profile. The existing locale preference is retained; new field/action labels are provided for English, Telugu, Hindi and Odia. Complete supporting-copy, option and validation-message translation remains I2-07.
+
+`src/services/customerRequests.ts` calls the existing `/api/site-visits` or `/api/enquiries` endpoint. `server/site-visits.ts` writes one canonical enquiry in `rt_demo_journey.state.sales.enquiries` and its terminal reference in the existing `rt_site_visit_requests` / `rt_public_enquiry_requests` transaction. The shared advisory lock serializes this with other Sales writers. **No additional table or SQL migration is needed:** version-2 structured request metadata extends the existing JSON record. Legacy records remain readable without invented travel choices or historical timestamps.
+
+Metadata records language/calling code, exact source and campaign, IST preferences, self/pickup mode and supplied pickup details. Existing Sales users open it under **Sales enquiries → saved enquiry → Overview → Site-visit request**. Address, supplied link and explicitly shared pin are separately labelled. Old records show Travel not recorded. Private pickup details are excluded from public responses, customer account projections and Management reporting.
+
+One form attempt keeps one operation ID and original payload. Double-clicks are blocked and independently deduplicated by the service. An uncertain response retains the form and offers **Recover the same request**; exact replay returns the original reference before checking today's dates/campaign availability. Changed payload with an old key conflicts. A failed database transaction produces no enquiry/reference or success message. Recovery is transient to the open form: do not begin another request after closing an uncertain attempt without checking its outcome with Sales. No request-notification integration is configured, so no email/SMS or delivery claim is made. Saving creates no plot hold, appointment, transport guarantee or offer entitlement.
+
+[I2-05 acceptance report, walkthrough and screenshots](verification/i2-05/REPORT.md) · [Exact checkpoint](verification/i2-05/checkpoint.json). Final validation: lint, **699 application tests**, TypeScript/build and **125 PostgreSQL tests** passed. All **22 existing local business-table fingerprints** matched; the isolated browser walkthrough created three requests and preserved all other business state/scenarios. Existing older review port 5184 still has its prior source-validation failure; use working local 5183 or the isolated 5195 walkthrough. No deployment or later increment is included.
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+# Separate terminals, only when the corresponding service is stopped:
+npm.cmd run server:start
+npm.cmd run dev -- --host 127.0.0.1 --port 5183
+# Verification (the existing test configuration uses isolated databases):
+npm.cmd run check
+npm.cmd run test:access
+```
+
+[Local website](http://127.0.0.1:5183/) · [Employee sign-in](http://127.0.0.1:5183/portal?entry=employee). Existing `.env.server`, PostgreSQL configuration, package/lockfile and branding/developer attribution are retained.
+
+## I2-04 — Marketing venture photographs (11 December 2026)
+
+Marketing → **Venture photographs** now shows the assigned venture, canonical count, Add Photos and individual Remove actions. Select multiple files, review/remove pending previews, then use **one Upload** action. Each file is committed separately using the existing service; a partial failure retains the successful drafts and remaining selections. An uncertain response exposes **Recover previous save** and reuses the original operation before accepting another change. Success is shown only after the durable mutation and canonical gallery read. The selected venture is remembered per staff ID as an optional session-storage navigation preference; media and authority are never stored there.
+
+The established **Draft → Published** workflow remains. New uploads use “Untitled photograph”, not a public filename; edit the title, caption, alternative text, category and visibility to publish. Existing category, order, cover, hero and replacement controls remain under **Edit details**. Drafts and published associations both count toward the **10-photo limit**. At capacity Add Photos is disabled; removal stays available. The service serializes all association creation against the venture row, checks the current revision and counts again inside the same PostgreSQL transaction. Two requests competing for a ninth gallery's final slot cannot create an eleventh photo. Normal API/seed writers use this same check; the database owner can still create exceptional legacy fixtures, which public reads safely cap.
+
+The current session must be active with the existing Marketing/Admin role, `campaigns:view` or `campaigns:change` capability as appropriate, and an exact `rt_gallery_assignments` entry for the requested venture. Display names such as MarketingLP convey no authority. Existing CSRF/origin checks, current access revisions and terminal-operation identity are reused. Public readers return an explicit published image/display projection; private state, positions, uploader, provenance and internal revisions are omitted. Public association responses remain `no-store`.
+
+Originals, 480px WebP thumbnails and up-to-1600px WebP display images remain in PostgreSQL `rt_gallery_media` bytea columns. UUIDs are storage identities; filenames are metadata. Central limits in `src/domain/gallery.ts` retain the existing **JPEG/PNG/WebP, 8 MiB and 20 million pixels, single-frame** policy. Sharp validates actual bytes, rejects undecodable/active formats, applies orientation and generates variants. The gallery grid loads thumbnails lazily with reserved 4:3 dimensions; the lightbox loads the display variant. Existing versioned URLs and `no-store` prevent replacement staleness. See [MDN image attributes](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img) and [OWASP upload validation](https://cheatsheetseries.owasp.org/cheatsheets/File_Upload_Cheat_Sheet.html).
+
+Migration **8**, `server/gallery-capacity.sql`, adds only `gallery_removed_at` and its managed-collection index. **Remove detaches the association, not its file**: caption/category/order/publication evidence and bytes remain stored; published image URLs continue to work for existing references. Removed drafts remain private. There is no new physical deletion or restore subsystem. The legacy Archive endpoint retains its prior semantics, but the new UI uses Remove. Cover/hero selection moves to the remaining published collection. No campaign asset references are rewritten.
+
+Legacy managed collections above ten remain intact and fully visible to assigned staff, with an explanatory actual count. Additions stay blocked until fewer than ten remain. Public SQL returns the first ten published, nonremoved associations by existing `position,id`; category filters use that same ten. No migration truncates rows, resets metadata or alters publication flags. The existing local dataset had ten published River Oaks photos and no over-capacity gallery; all **22 checked table fingerprints** matched before/after migration. The port-5184 review dataset intentionally has zero photos and was not silently seeded.
+
+Public rendering: `src/components/VentureGallery.tsx`, `src/venture-gallery.css`; mutations/source: `server/gallery.ts`; staff UI: `src/portal/GalleryManager.tsx`; scoped revision notifications: `src/services/galleryUpdates.ts`. The same persisted source supplies both views. A successful mutation broadcasts only venture/revision to same-origin tabs; public views refetch with request ordering/revision guards, plus existing focus/visibility/30-second refresh. A read failure shows Retry, distinct from a genuine empty gallery. Five columns at 1366–1440px form two rows for ten photos; narrower screens use fewer columns. Locale preference remains unchanged; full gallery translation is still I2-07.
+
+**Verification:** baseline and final lint, TypeScript/build and **691 application tests pass**. The full isolated server suite passes **119/119**, including **10 new gallery tests** for permissions, exact replay, concurrent capacity, retained legacy records, real rollback and publication. Browser checks include multi-file previews, capacity feedback, partial-batch failure/retry without duplicates, removal, Draft/Published separation, cross-tab publication refresh, reload persistence, categories and keyboard/lightbox focus. Actual screenshots and the complete [12-check report](verification/i2-04/REPORT.md) are retained with the [source checkpoint](verification/i2-04/checkpoint.json). Existing Portal bundle-size advice remains. Gallery verification does not certify deployment, provider setup or overall platform launch readiness.
+
+Use the existing local configuration; do not reset or provision accounts again:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run db:migrate
+npm.cmd run check
+# In separate terminals only if these services are not already running:
+npm.cmd run server:start
+npm.cmd run dev -- --host 127.0.0.1 --port 5183
+```
+
+The existing [local public gallery](http://127.0.0.1:5183/#projects/river-oaks-phase-ii?section=gallery) and [employee entry](http://127.0.0.1:5183/portal?entry=employee#gallery) are running. The separate [isolated gallery walkthrough](http://127.0.0.1:5193/#projects/river-oaks-phase-ii?section=gallery) uses approved photos uploaded/published through normal services into a named disposable database; no original gallery was removed for verification. Its initial Marketing credentials are test-only in `verification/i2-04-review.ts`, never production credentials. To resume that retained fixture with the existing `.env.access-tests`, run `node --env-file=.env.access-tests verification/i2-04-serve.ts` only when port 5193 is free. Nothing was deployed and no later increment was started.
+
+## I2-03 — Phase-II facts and geographic map support (11 December 2026)
+
+River Oaks Phase-II now displays **Ragolu, Srikakulam, Andhra Pradesh** and **AP RERA P01190103045**, with the registered project/legal promoter, copy action and official register link in Documents. The corporate Visakhapatnam header stays unchanged. Public locations share `src/config/venturePublicFacts.ts`, keyed by existing venture `grove` and phase `river-oaks-phase-2`; `server/public-plots.ts` adds its public projection without rewriting inventory or historical evidence. Explicit publication state separates established facts from withheld optional data. The [source review](reference/i2-03-evidence.md) records source limitations and missing evidence.
+
+**The aligned satellite overlay is not validated or enabled for the real site.** The supplied layout is a perspective photograph with pixel-coordinate traces, not geographic parcel geometry. There is no confirmed Phase-II entrance or configured Maps key. Plan remains the initial working view; Satellite explains the limitation and offers Plan. LP No. 44/2019, the supplied map CID and nearby-place claims remain unpublished pending phase/entrance confirmation. No distances, coordinates, registration-validity claim or sample satellite overlay were invented.
+
+The optional renderer uses supported Google Map / Polygon / OverlayView APIs with shared inventory selection/status, translucent fills, labels, selected outline, fit/zoom/pan and expanded-view viewport preservation. `ventureGeography.ts` validates owner-supplied WGS84 EPSG:4326 **[longitude, latitude]** rings, exact phase/venture, finite bounds, source/independent-review evidence and stable plot-ID joins. Missing shapes stay in Plan/List; duplicate, foreign or invalid shapes reject the overlay. A validation pass does not replace a survey/control-point accuracy review. No Drawing Library, imagery tracing, geolocation, new roles or GIS editor was added.
+
+Maps setup checklist, **after** obtaining and reviewing the correct geometry/entrance:
+
+1. Use an existing authorised Google Cloud project with its billing prerequisite satisfied and enable **Maps JavaScript API**. This increment creates no cloud resources or billing commitments.
+2. Set `VITE_GOOGLE_MAPS_API_KEY` in the existing Vite build environment or ignored `.env.local`, then rebuild. This is a browser-delivered key, **not a secret**. Never reuse a server credential. No map ID, Places, Routes or Drawing API is required by this implementation.
+3. Restrict the key to Maps JavaScript API and exact approved website/referrer origins. Local examples: `http://localhost:5183/*`, `http://127.0.0.1:5183/*`, `http://127.0.0.1:5184/*`. Add only actual authorised HTTPS UAT/production hosts; use separate environment keys where appropriate. Do not permit all websites.
+4. Add reviewed geometry/destination to the existing venture configuration with its evidence reference and explicit publication state. Do not use the photographed plan's rectangle as geographic bounds. Review independent survey controls and stable parcel mapping before publication.
+5. Check [Google's CSP guidance](https://developers.google.com/maps/documentation/javascript/content-security-policy) against the configured build. The server uses explicit Maps host allowlists, retains frame/form protections and does not add script `unsafe-inline` or `unsafe-eval`. Actual Google provider/CSP compatibility, attribution, tile/network failure handling and alignment remain unrun until a key/data are supplied; do not claim readiness from loader-unit tests alone.
+6. Retain visible Google attribution and applicable terms/privacy disclosures, and check key restrictions on each intended origin. The loader makes no Maps request until the relevant eligible view is opened, deduplicates requests, times out after 20 seconds and supports explicit retry for network errors. Authentication/configuration rejection requires correcting configuration and reloading; it is never treated as map success.
+
+Actual verification: **691 application tests**, lint, TypeScript and production build pass; **16 focused checks** pass. Browser checks at 1366, 390 and 320 pixels verify facts, copy action, no page overflow, original plan/expanded view, satellite fallback, selected restricted plot/List synchronization and locale preference. Eight geography/loader tests use clearly fictional isolated data. The inherited Portal bundle advisory and existing review Sales-data error (site-visit options cannot load) remain. No customer request was submitted, no database reset/migration was performed, and nothing was deployed.
+
+Local preview: [River Oaks Phase-II](http://127.0.0.1:5184/#projects/river-oaks-phase-ii). With the existing PostgreSQL instance and ignored `.env.access-review`:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run build
+npm.cmd run access:review
+```
+
+Reuse the running port-5184 review process; do not start a duplicate or provision/reset existing accounts. See the [13-check acceptance report](verification/i2-03/REPORT.md), screenshots and [exact working-tree checkpoint](verification/i2-03/checkpoint.json). I2-04 and later increments were not started.
+
+## I2-01 — Compact public header (11 December 2026)
+
+The shared public header now uses one compact row (about 93 CSS pixels, previously 193) with the original Land Power logo, current location, navigation, language selection, actual session actions and the existing site-visit flow. Below 1350 pixels it becomes a 73-pixel top row with a scrollable inline menu. The homepage, company/service/development pages and River Oaks venture page share the same component. Department and account pages keep their established shell.
+
+English, Telugu, Hindi and Odia immediately translate the **public header/menu only**, including accessible control names and customer/staff account actions. The preference uses the dedicated `land-power.header-locale` key, falls back to English for invalid values and stays usable in memory if storage is blocked. Proper names, routes, plot/campaign context and authentication are preserved. The translated header has its own `lang`; the English document remains English. Page copy, forms, validation and chatbot translation remain for I2-07. No translation package or new media was added.
+
+Public spacing and action styles are scoped in `src/public-shell.css`. Decorative trailing CTA arrows were removed from campaign, site-visit, enquiry, continuation and workspace-launch actions. Functional chevrons, back controls, map zoom, previous/next controls and new-window indicators remain.
+
+**Actual checks:** baseline 670 tests passed; updated lint, TypeScript/build and **675 application tests** passed. Browser checks cover all four languages at desktop/mobile widths, 320-pixel menu overflow, navigation/anchors, customer and staff sessions, campaign-to-venture context and isolated site-visit form validation. The saved local review dataset has an existing Sales validation error that prevents its site-visit options from loading; it was preserved, and the same form passed in the existing isolated fixture. The large Portal chunk advisory remains. No deployment or overall launch-readiness claim is made.
+
+Local preview: [Land Power](http://127.0.0.1:5184/). Use the existing PostgreSQL setup and ignored `.env.access-review`:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run build
+npm.cmd run access:review
+```
+
+Reuse the running review process if port 5184 is already occupied. See the [12-point acceptance report and walkthrough](verification/i2-01/REPORT.md), [browser measurements](verification/i2-01/browser-metrics.json), and [source checkpoint](verification/i2-01/checkpoint.json). No database reset, migration, credential or role change was performed for this increment.
+
+## Land Power Enhancement 05C — Shared workspaces and Management charts (10 December 2026)
+
+**Review locally: [Employee entry](http://127.0.0.1:5184/portal?entry=employee).** This increment applies the approved ivory/gold/dark-green design to customer account flows and all eight departments, preserving the 05A authenticated navigation and 05B user-management rules. Shared headers, summary cards, pagination, forms, tables and focus-contained dialogs replace inconsistent operational styling. Public copy, the original logo, real plot geometry/measurements and current developer credit are preserved.
+
+Management now includes recorded plot-status bars, collected/outstanding comparisons over the **same complete-financial cohort**, separate enquiry/appointment/purchase counts, and original-booking/payment activity trends. Charts use the accepted authorized snapshot and provide exact-value tables and scoped read-only report links. Current position remains distinct from IST period activity. Accepted value, dues and financial coverage remain separate; partial/unknown values are not displayed as verified zeros. Refresh failure retains the old capture; CSV exports all matching permitted rows from that same snapshot. No historical balance, unsupported conversion funnel or synthetic trend was introduced.
+
+Sales has actual KPI/queue shortcuts, stable sorting and ten-row pagination; Inventory has stable sorting and twenty-row pagination. A safe captured appointment projection was added to Management without a schema migration or new business records. **Recharts 3.11.3** provides lazy-loaded native SVG charts; the existing services remain authoritative.
+
+Existing local setup:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run build
+npm.cmd run access:review
+```
+
+Reuse the already-running port-5184 review process instead of starting a duplicate. PostgreSQL and the existing ignored `.env.access-review` are required; do not provision/reset accounts just to start. This verification used the isolated review database, did not deploy UAT, and changed no credentials. Fresh installation uses `npm.cmd ci --include=dev` after stopping this project's processes holding native dependency files.
+
+**Verified:** lint, TypeScript/build, **670 application tests** (including **11 focused 05C tests**) and **109 PostgreSQL/API tests** passed. Browser evidence covers all eight departments, representative forms/details, customer flows, mobile/tablet layouts, actual CSV download and failed-refresh recovery. Read-only before/after hashes confirm preservation after reporting operations. Email/SMS providers remain unconfigured; actual delivery is unavailable. The pre-existing large Portal bundle warning and one low transitive dependency advisory remain documented.
+
+See [implementation, definitions and walkthrough](verification/workspaces/REPORT.md), [complete route/state coverage and screenshots](verification/workspaces/COVERAGE.md), and [precise source/evidence checkpoint](verification/workspaces/checkpoint.json). Older sections below are retained as delivery history; the current 05A/05B server authorization model remains in force.
+
 ## Land Power Enhancement 05B — Administration and user management (9 December 2026)
 
 **Local review: [Employee entry](http://127.0.0.1:5184/portal?entry=employee#administration).** This increment uses the existing, isolated 05A PostgreSQL review database. It has not been deployed to shared UAT. The original Land Power logo, package `radiant-terra-demo`, internal project `M_Inoficia_RL`, and current developer credit are preserved. See [the 05B verification and walkthrough report](verification/admin-access/REPORT.md) and [the exact source checkpoint](verification/admin-access/checkpoint.json). The older delivery-stage sections below remain historical documentation; this section supersedes their local-profile Administration editor and fixed-only permission descriptions.
@@ -153,7 +320,7 @@ Production delivery, real-device autofill, inbox/SMS arrival, accessibility scre
 
 The homepage now reuses the exact villa photograph already shown beside “A real estate partner with a human soul.” The original was recovered from `https://www.landpower.in/assets/hero/hero.png` at **2752 × 1536** and encoded without resizing as `public/assets/land-power/villa-2752.webp` (708,852 bytes). Existing smaller image variants remain for responsive delivery, and the company section retains its image. The hero uses proportional `object-fit: cover`, responsive positioning and a dark gradient for the unchanged headline/buttons. Logo, navigation, typography, property search and gold/ivory theme remain intact.
 
-`src/domain/publicMarketing.ts` is the shared public business-contact source. Mobile display is **+91 9573166341**, telephone destination is `tel:+919573166341`, and WhatsApp targets `919573166341` with the existing message text preserved. The landline and two business email addresses are stored in this public configuration only as **0891-XXXXXXX**, **info@XXXXXXXX.XX** and **sales@XXXXXXXX.XX**. They render as non-clickable text in the contact section, site-visit dialog and policy contact blocks. The HTML/no-JavaScript fallback is updated too. There is no CSS-only hiding or underlying old mail/call destination. Private backend recipients, credentials, customer/staff records and historical evidence were not changed.
+`src/domain/publicMarketing.ts` is the shared public business-contact source. Mobile display is **+91 9573166341**, telephone destination is `tel:+919573166341`, and WhatsApp targets `919573166341` with the existing message text preserved. I2-09 keeps the withheld landline and two business email addresses as `null` and omits their rows. Policy contact uses the existing approved mobile. No placeholder destination or invented replacement is published. The HTML/no-JavaScript fallback is updated too. There is no CSS-only hiding or underlying old mail/call destination. Private backend recipients, credentials, customer/staff records and historical evidence were not changed.
 
 Files changed for this request: `src/domain/publicMarketing.ts`, `src/components/PublicHomepage.tsx`, `src/components/PublicSections.tsx`, `src/components/PublicContent.tsx`, `src/components/MarketingPhoto.tsx`, `src/public-homepage.css`, `src/public-content.css`, `index.html`, `tests/public-marketing.test.ts`, the new full-resolution villa WebP, and this README. Earlier customer-verification work remains separate and preserved.
 
@@ -772,3 +939,54 @@ Enhancement 01's shared site-visit form/backend now accepts an optional stable `
 The **Saved demo & controls** link opens `#explore?mode=local`, preserving the earlier browser-only profiles, saved journeys and failure controls. This is an explicit separate simulation mode; its records are not silently imported into the server catalogue. Existing fictional Meadows booking remains in that mode, while River Oaks uses its normal authenticated server booking review. Public/customer browsing uses no private profile cache and grants no additional staff access.
 
 Startup remains `npm.cmd run db:start`, `npm.cmd run server:start`, and, in another terminal, `npm.cmd run dev` from this folder; preview is `http://127.0.0.1:5183/`. No Enhancement 03 migration is required. Run `npm.cmd run check` and `npm.cmd run test:server`; focused checks: `node --test tests/plot-browse.test.ts`. The server tests use isolated databases. See [Enhancement 03 report](verification/venture-sync/REPORT.md) for the source map, context contract, actual results, preserved-data checksums, screenshot evidence, exact review commands and limitations. No UAT deployment or Enhancement 04–06 work was performed.
+# I2-02 — Public content and compact venture presentation
+
+The River Oaks public introduction is compact, with its duplicate hero photograph removed. The original popup photograph and gallery component remain. The campaign popup and single venture offer band share `src/domain/publicOffer.ts` terms and use the established campaign resolver; they do not calculate a new discount. Styling is scoped in `src/public-venture.css`. Equivalent homepage, Projects, popup and direct links use `VenturePage` and `SharedPlotBrowser`.
+
+**Current source limitation:** `server/public-plots.ts` still returns `simulation: true`, and `campaignPromotion.ts` marks normal promotions `simulated: true`. Public pages therefore show unavailable/contact guidance rather than advertise sample percentages, prices or a real reservation. Price filtering/sorting is unavailable for this source; an existing price-filter URL is explicitly explained and can be cleared. The separately identified exploration simulation retains its authenticated simulation entry. No commercial source, payment integration, status, accepted price or booking rule was replaced.
+
+Campaign ownership remains D03 (`campaignsIn`, `eligiblePromotion`, `offerForPlot`, `priceFor`); inventory ownership and allocation checks remain D02/current source services. `campaignAvailability` is a read-only public status projection for old links and exhausted targets. Only actual Ended status produces an ended message; unsupported date evidence is unavailable, not an invented deadline. A campaign URL is attribution, never eligibility. Both current inventory and promotion provenance must support a genuine offer before its benefit appears in the band.
+
+The optional phase location is omitted because it has not been established. `publicVentureLocation` currently returns null; the corporate Visakhapatnam header is not phase-location evidence. I2-03 owns future verification. Gallery management remains I2-04. Existing header language preference/translations are preserved; new body copy is English pending I2-07.
+
+No reset, database migration, source reseeding or deployment is required. Use the existing PostgreSQL review environment:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run check
+npm.cmd run access:review
+```
+
+Reuse the running port-5184 process rather than starting a duplicate. See [I2-02 report](verification/i2-02/REPORT.md) for all 12 acceptance checks, actual screenshots, exact working-tree checkpoint and known limitations. The existing review database has a Sales validation problem that blocks site-visit options. It was retained unchanged; isolated read-only fixtures verified presentation and context without submitting customer requests.
+
+## I2-07 — English, Telugu, Hindi and Odia public journey
+
+The existing header/mobile language control now translates the public shell, homepage/editorial/services/policies, venture/plot browsing, offers, gallery/lightbox, location/documents, site-visit/enquiry forms and all ten guided-assistant FAQs. Supported IDs remain `en`, `te`, `hi`, `or`. Native copy is grouped in `src/locales/`; `publicLocale.ts` supplies whole-message interpolation, English fallback metadata and explicit locale formatting. Existing header/request/chat/map dictionaries share the same preference. No external translator receives customer data.
+
+Preference precedence is current explicit selection, then a valid saved `land-power.header-locale`, then English. Startup reads it synchronously; blocked storage still permits session switching. No language URL, new provider or profile preference service was added. Business IDs, currency, units, rounding, India visit timezone and canonical date values remain unchanged. Native script CSS permits natural wrapping and uses available Telugu/Devanagari/Odia font families. Public document language follows the choice; all four layouts remain LTR.
+
+Language changes retain route/query context, selection/filter/list state, open gallery/chat/dialog, customer-written text, pickup/date preferences and validation. A pending or uncertain request keeps its original payload, submitted language and idempotency key. Retry recovers the same request even when progress/errors are displayed in a different language. Authorised Sales sees the recorded language and original Unicode text. Shared geolocation generations and customer-session isolation still govern callbacks.
+
+**Translation maintenance:** Marketing → Venture photographs → Edit details → Public translations; and Marketing → campaign editor → Homepage popup presentation → Public translations. Enter the native fields, mark them checked against the current English source, then use the existing Save. This is source attestation within the normal editor, not a second approval workflow. Changes to source text/offer terms flag native text as needing update. Public readers withhold stale translations and use current English (`lang=en` where applicable), never an older claim. The same gallery/campaign IDs and ten-photo capacity apply in every language. Current baseline content also has exact-source catalog translations; future editable content uses those existing Marketing paths. Fixed editorial/configuration text is maintained alongside its English catalog source.
+
+**Additive migration:** schema migration 9 adds nullable gallery translations. Run `npm.cmd run db:migrate` before restarting the API. It preserves existing data and does not create native copies of inventories or rewrite documents. It has already been applied to the current local preview. The complete local startup remains:
+
+```powershell
+Set-Location -LiteralPath 'D:\Radiant Terra\radiant-terra-demo'
+npm.cmd run db:start
+npm.cmd run db:migrate
+npm.cmd run server:start
+```
+
+In a second terminal run `npm.cmd run dev`; open `http://127.0.0.1:5183/#home`. Reuse running services instead of starting duplicate listeners. Run `npm.cmd run check`, `npm.cmd run test:access` (existing isolated test configuration), and `node verification/i2-07-coverage.ts` for verification.
+
+Actual results: **720 application tests and 135 server tests passed**, lint/typecheck/build passed, 752 catalog source rows with no audited missing entries, 22 existing database-table fingerprints preserved. Four-language desktop/mobile evidence and five fictional saved/recovered enquiries are documented in the [I2-07 report](verification/i2-07/REPORT.md), with exact gaps, test boundaries and [checkpoint](verification/i2-07/checkpoint.json). The server test harness now uses an ephemeral port to avoid collisions with a review server. A non-fatal internal Portal bundle-size advisory remains for I2-08.
+
+Native-speaker/business approval has **not** occurred. Browser-controlled permission prompts/date pickers, external maps/pages and authentic document pixels retain their own language. Approved names, identifiers, original addresses and the exact **Developed by INOFICIA TECH PVT LTD** credit are preserved. Unrelated internal employee/customer workspaces remain outside this public-journey translation scope. No deployment was performed; I2-08 and I2-09 were not started.
+
+
+## I2-09 public-launch verification
+
+See [the evidence-based report](verification/i2-09/REPORT.md), [source/build checkpoint](verification/i2-09/checkpoint.json) and [screenshots](verification/i2-09/gallery-final.png). Local check: 727 application tests, 135 PostgreSQL tests, lint/typecheck/build passed. Six isolated browser requests reached Sales; Marketing upload/public readback and limits were checked. Existing business data and original assets were preserved.
+
+New simulated booking/payment success is denied by the normal server and public UI; historical outcomes remain recoverable. Public choices exclude fictional seed ventures without deleting their internal history. Withheld contacts are absent rather than shown as placeholders. The final report supersedes earlier readiness statements for the combined public-launch scope: **NOT YET READY** pending authoritative inventory/offer and geography evidence, providers, native/language reviews and target-environment verification. No deployment was performed.

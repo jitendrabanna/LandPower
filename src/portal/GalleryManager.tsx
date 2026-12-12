@@ -1,54 +1,190 @@
+import {TranslationEditor} from '../components/TranslationEditor.tsx';
+import {galleryTranslationSource} from '../domain/contentTranslations.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, HttpError } from './api.ts';
 import type { Session } from './api.ts';
-import { GALLERY_CATEGORIES } from '../domain/gallery.ts';
+import { GALLERY_CATEGORIES, GALLERY_MIME_TYPES, MAX_GALLERY_IMAGE_BYTES, MAX_GALLERY_PHOTOS, gallerySlots } from '../domain/gallery.ts';
 import type { Gallery, GalleryMedia } from '../domain/gallery.ts';
+import { notifyGalleryChanged } from '../services/galleryUpdates.ts';
+import '../venture-gallery.css';
 
-type Upload={id:string;file:File;preview:string;progress:number;error:string;done:boolean;request?:unknown};
-function postUpload(body:unknown,csrf:string,onProgress:(n:number)=>void):Promise<{revision:number}>{return new Promise((resolve,reject)=>{
-  const xhr=new XMLHttpRequest();xhr.open('POST','/api/gallery-change');xhr.setRequestHeader('Content-Type','application/json');xhr.setRequestHeader('X-CSRF-Token',csrf);
-  xhr.upload.onprogress=e=>{if(e.lengthComputable)onProgress(Math.round(e.loaded/e.total*100));};
-  xhr.onload=()=>{try{const result=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300)resolve(result);else reject(new HttpError(xhr.status,result.message||'Upload failed.'));}catch{reject(new HttpError(503,'Upload result could not be confirmed. Retry this file to recover its result.'));}};
-  xhr.onerror=()=>reject(new HttpError(0,'Connection lost. Retry this file to recover its result.'));xhr.send(JSON.stringify(body));
-});}
-async function encoded(file:File){return new Promise<string>((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('File could not be read.'));reader.readAsDataURL(file);});}
-export function GalleryManager({session,onRevoked}:{session:Session;onRevoked:()=>void}){
-  const [assignments,setAssignments]=useState<{ventureId:string}[]>([]),[venture,setVenture]=useState(''),[gallery,setGallery]=useState<Gallery|null>(null),[uploads,setUploads]=useState<Upload[]>([]),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('');
-  const sequence=useRef(0),current=useRef<Gallery|null>(null),lock=useRef(false),pending=useRef<unknown>(null),urls=useRef<string[]>([]),alive=useRef(true);
-  useEffect(()=>{alive.current=true;const previews=urls.current;return()=>{alive.current=false;previews.forEach(URL.revokeObjectURL);};},[]);
-  const failure=useCallback((e:unknown)=>{if(!alive.current)return;if(e instanceof HttpError&&e.status===401)onRevoked();setError((e as Error).message);},[onRevoked]);
-  const load=useCallback(async()=>{if(!venture)return;const n=++sequence.current;try{const data=await api<Gallery>('/gallery/'+venture+'?manage=1');if(alive.current&&sequence.current===n){current.current=data;setGallery(data);}}catch(e){failure(e);}},[venture,failure]);
-  useEffect(()=>{let active=true;void api<{ventureId:string}[]>('/gallery/assignments').then(a=>{if(active){setAssignments(a);setVenture(a[0]?.ventureId??'');}}).catch(failure);return()=>{active=false;};},[failure]);
-  useEffect(()=>{current.current=null;setGallery(null);void load();},[load]);
-  const change=async(action:string,data:unknown)=>{
-    if(lock.current||!current.current)return false;lock.current=true;setBusy(true);setError('');setMessage('');
-    const body=pending.current??{ventureId:venture,operationId:crypto.randomUUID(),expectedRevision:current.current.revision,action,data};pending.current=body;
-    try{await api('/gallery-change',body,session.csrf);pending.current=null;await load();setMessage('Gallery changes saved. Published photos are available to visitors.');return true;}
-    catch(e){if(e instanceof HttpError&&e.status>=400&&e.status<500)pending.current=null;failure(e);return false;}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+type Upload = { id: string; file: File; preview: string; error: string; done: boolean };
+type Request = { ventureId: string; operationId: string; expectedRevision: number; action: string; data: unknown };
+type Pending = { body: Request; uploadId?: string };
+const ventureName = (id: string) => id === 'grove' ? 'River Oaks Phase-II' : 'Radiant Meadows';
+function fileError(file: File) {
+  if (file.size > MAX_GALLERY_IMAGE_BYTES) return 'Image exceeds 8 MB. Choose a smaller file.';
+  if (!file.size || !(GALLERY_MIME_TYPES as readonly string[]).includes(file.type)) return 'Choose a JPEG, PNG or WebP image.';
+  return '';
+}
+async function encoded(file: File) {
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1]);
+    reader.onerror = () => reject(new Error('File could not be read. Choose it again.'));
+    reader.readAsDataURL(file);
+  });
+}
+export function GalleryManager({ session, onRevoked }: { session: Session; onRevoked: () => void }) {
+  const [assignments, setAssignments] = useState<{ventureId:string}[]>([]), [venture, setVenture] = useState('');
+  const [gallery, setGallery] = useState<Gallery | null>(null), [uploads, setUploads] = useState<Upload[]>([]);
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [message, setMessage] = useState(''), [recover, setRecover] = useState(false), [denied, setDenied] = useState(false), [loading, setLoading] = useState(true);
+  const current = useRef<Gallery | null>(null), pending = useRef<Pending | null>(null), lock = useRef(false), generation = useRef(0), query = useRef(0), alive = useRef(true), urls = useRef(new Set<string>()), chooser = useRef<HTMLInputElement>(null);
+  const preference = 'land-power-gallery-venture:' + session.id;
+  const canChange = !denied && (session.role === 'admin' || !!session.permissions?.includes('campaigns:change'));
+  useEffect(() => { alive.current = true; const previews = urls.current, scopeCounter = generation; return () => { alive.current = false; scopeCounter.current++; previews.forEach(URL.revokeObjectURL); }; }, []);
+  const failure = useCallback((e: unknown) => {
+    if (!alive.current) return;
+    if (e instanceof HttpError && [401, 403, 499].includes(e.status)) {
+      generation.current++; current.current = null; pending.current = null;
+      setGallery(null); setUploads([]); setRecover(false); setDenied(true);
+      if (e.status === 401 || e.status === 499) onRevoked();
+    }
+    setError((e as Error).message);
+  }, [onRevoked]);
+  const load = useCallback(async (scope = generation.current) => {
+    if (!venture) return null;
+    const request = ++query.current;
+    const data = await api<Gallery>('/gallery/' + venture + '?manage=1');
+    if (!alive.current || scope !== generation.current || request !== query.current || data.ventureId !== venture) return null;
+    current.current = data; setGallery(data); return data;
+  }, [venture]);
+  const refresh = useCallback(async () => {
+    const scope = generation.current;
+    setLoading(true);
+    try { if (await load(scope)) setError(''); }
+    catch (e) { if (alive.current && scope === generation.current) failure(e); }
+    finally { if (alive.current && scope === generation.current) setLoading(false); }
+  }, [load, failure]);
+  useEffect(() => {
+    let active = true;
+    void api<{ventureId:string}[]>('/gallery/assignments').then(a => {
+      if (!active) return;
+      let preferred = ''; try { preferred = sessionStorage.getItem(preference) ?? ''; } catch { /* Navigation preference is optional. */ }
+      setAssignments(a); setVenture(a.find(v => v.ventureId === preferred)?.ventureId ?? a[0]?.ventureId ?? ''); setLoading(false);
+    }).catch(e => { if (active) { failure(e); setLoading(false); } });
+    return () => { active = false; };
+  }, [preference, failure]);
+  useEffect(() => {
+    generation.current++; current.current = null; setGallery(null);
+    void refresh();
+    const scopeCounter = generation, queryCounter = query; return () => { scopeCounter.current++; queryCounter.current++; };
+  }, [refresh]);
+  const updateUpload = (id: string, patch: Partial<Upload>) => setUploads(old => old.map(row => row.id === id ? {...row, ...patch} : row));
+  const execute = async (operation: Pending, scope: number) => {
+    pending.current = operation; setRecover(true);
+    try {
+      const result = await api<{id:string;revision:number}>('/gallery-change', operation.body, session.csrf);
+      if (!alive.current || generation.current !== scope) return false;
+      notifyGalleryChanged(venture, result.revision);
+      // An acknowledged commit still needs a canonical read before presenting current state.
+      if (!await load(scope)) return false;
+      pending.current = null; setRecover(false);
+      if (operation.uploadId) updateUpload(operation.uploadId, { done: true, error: '' });
+      return true;
+    } catch (e) {
+      if (!alive.current || generation.current !== scope) return false;
+      const definite = e instanceof HttpError && e.status >= 400 && e.status < 500;
+      if (definite) { pending.current = null; setRecover(false); }
+      if (operation.uploadId) updateUpload(operation.uploadId, { error: (e as Error).message });
+      failure(e);
+      if (e instanceof HttpError && e.status === 409) {
+        try { await load(scope); } catch (readError) { failure(readError); }
+      }
+      return false;
+    }
   };
-  const choose=(files:FileList|null)=>{if(!files)return;const rows=Array.from(files).map(file=>{const preview=URL.createObjectURL(file);urls.current.push(preview);return {id:crypto.randomUUID(),file,preview,progress:0,error:file.size>8*1024*1024?'Image exceeds 8 MB. Choose a smaller file.':'',done:false};});setUploads(old=>[...old,...rows]);};
-  const upload=async(row:Upload)=>{
-    if(lock.current||!current.current||row.done||row.file.size>8*1024*1024)return;lock.current=true;setBusy(true);
-    const update=(patch:Partial<Upload>)=>{if(alive.current)setUploads(old=>old.map(r=>r.id===row.id?{...r,...patch}:r));};
-    try{const request=row.request??{ventureId:venture,operationId:row.id,expectedRevision:current.current.revision,action:'upload',data:{filename:row.file.name,base64:await encoded(row.file)}};update({request,error:'',progress:0});await postUpload(request,session.csrf,n=>update({progress:n}));update({done:true,progress:100});await load();}
-    catch(e){update({error:(e as Error).message,...(e instanceof HttpError&&e.status>=400&&e.status<500?{request:undefined,id:crypto.randomUUID()}: {})});}
-    finally{lock.current=false;if(alive.current)setBusy(false);}
+  const change = async (action: string, data: unknown) => {
+    if (lock.current || !current.current || !canChange || pending.current) return false;
+    lock.current = true; setBusy(true); setError(''); setMessage(''); const scope = generation.current;
+    try {
+      const ok = await execute({body: { ventureId: venture, operationId: crypto.randomUUID(), expectedRevision: current.current.revision, action, data }}, scope);
+      if (ok) setMessage(action === 'remove' ? 'Photograph removed from this gallery.' : 'Photograph changes saved.');
+      return ok;
+    } finally { lock.current = false; if (alive.current && scope === generation.current) setBusy(false); }
   };
-  const cover=gallery?.media.find(m=>m.cover);
-  return <section className="gallery-manager"><div className="gallery-toolbar"><div><p className="eyebrow">Marketing workspace</p><h1>Venture gallery</h1><p>{session.name} · Assigned media access</p></div><label>Venture / phase<select value={venture} disabled={busy||uploads.some(u=>!u.done)||!!pending.current} onChange={e=>{setVenture(e.target.value);setUploads([]);setError('');}}>{assignments.map(a=><option key={a.ventureId} value={a.ventureId}>{a.ventureId==='grove'?'River Oaks Phase-II':'Radiant Meadows · Fictional demo'}</option>)}</select></label>{cover&&<img className="gallery-cover" src={cover.thumbnail} alt={'Current cover: '+cover.title}/>}</div>
-    {!assignments.length&&<p>No venture galleries are assigned to this account.</p>}{venture&&<><p>{gallery?.media.filter(m=>m.state==='published').length??0} published · {gallery?.media.filter(m=>m.state==='draft').length??0} drafts</p><div className="gallery-toolbar"><label>Upload photos<input type="file" multiple accept="image/jpeg,image/png,image/webp" disabled={busy||!gallery} onChange={e=>{choose(e.target.files);e.target.value='';}}/><small>JPEG, PNG or WebP · 8 MB and 20 megapixels per image · Images start as drafts.</small></label><button className="button secondary" disabled={busy} onClick={()=>void load()}>Refresh gallery</button><a href="/#projects/river-oaks-phase-ii?section=gallery" target="_blank" rel="noreferrer">View public gallery</a></div></>}
-    {error&&<p role="alert" className="portal-error">{error}</p>}{!!pending.current&&!busy&&<button className="button primary" onClick={()=>void change('',{})}>Recover previous save</button>}{message&&<p role="status">{message}</p>}
-    {uploads.map(row=><div className="gallery-upload-row" key={row.id}><img src={row.preview} alt={'Preview of '+row.file.name}/><span>{row.file.name}</span><progress max="100" value={row.progress} aria-label={'Upload progress for '+row.file.name}/>{row.done?<strong>Saved as draft</strong>:<button disabled={busy||!!pending.current||row.file.size>8*1024*1024} className="button secondary" onClick={()=>void upload(row)}>{row.error?'Retry file':'Upload file'}</button>}{row.error&&<p role="alert">{row.error}</p>}<button className="text-button" disabled={busy||!!row.request&&!row.done} onClick={()=>setUploads(old=>old.filter(r=>r.id!==row.id))}>Dismiss</button></div>)}
-    <div className="gallery-manager-grid">{gallery?.media.map((m,i)=><GalleryEditor key={m.id+':'+m.revision} media={m} busy={busy||!!pending.current} onSave={change} onMove={delta=>{const ids=gallery.media.map(x=>x.id);[ids[i],ids[i+delta]]=[ids[i+delta],ids[i]];void change('reorder',{ids});}} first={i===0} last={i===gallery.media.length-1}/>)}</div>
+  const recoverSave = async () => {
+    if (lock.current || !pending.current || !canChange) return;
+    lock.current = true; setBusy(true); setError(''); const scope = generation.current;
+    try { if (await execute(pending.current, scope)) setMessage('Previous save confirmed. The current gallery has been refreshed.'); }
+    finally { lock.current = false; if (alive.current && scope === generation.current) setBusy(false); }
+  };
+  const choose = (files: FileList | null) => {
+    if (!files) return;
+    const rows = Array.from(files).map(file => {
+      const preview = URL.createObjectURL(file); urls.current.add(preview);
+      return { id: crypto.randomUUID(), file, preview, error: fileError(file), done: false };
+    });
+    uploads.filter(row => row.done).forEach(row => { URL.revokeObjectURL(row.preview); urls.current.delete(row.preview); });
+    setUploads(old => [...old.filter(row => !row.done), ...rows]); setMessage('');
+  };
+  const uploadBatch = async () => {
+    const waiting = uploads.filter(row => !row.done);
+    if (lock.current || pending.current || !current.current || !canChange || !waiting.length || waiting.some(row => fileError(row.file)) || waiting.length > gallerySlots(current.current.managedCount)) return;
+    lock.current = true; setBusy(true); setError(''); setMessage(''); const scope = generation.current;
+    let completed = 0;
+    try {
+      for (const [index, row] of waiting.entries()) {
+        setMessage(`Uploading ${index + 1} of ${waiting.length}…`);
+        const base64 = await encoded(row.file);
+        if (!alive.current || generation.current !== scope || !current.current) return;
+        const ok = await execute({uploadId: row.id, body: { ventureId: venture, operationId: crypto.randomUUID(), expectedRevision: current.current.revision, action: 'upload', data: { filename: row.file.name, base64 } }}, scope);
+        if (!ok) break;
+        completed++;
+      }
+      if (alive.current && generation.current === scope) setMessage(`${completed} of ${waiting.length} photos saved as drafts.${completed < waiting.length ? ' Remaining files are kept below; review the error before retrying.' : ' Edit each photo’s details and visibility to publish.'}`);
+    } catch (e) { if (alive.current && generation.current === scope) { failure(e); setMessage('Upload stopped. Your remaining selections are kept below.'); } }
+    finally { lock.current = false; if (alive.current && generation.current === scope) setBusy(false); }
+  };
+  const waiting = uploads.filter(row => !row.done), slots = gallery ? gallerySlots(gallery.managedCount) : 0;
+  const removePending = (row: Upload) => { URL.revokeObjectURL(row.preview); urls.current.delete(row.preview); setUploads(old => old.filter(item => item.id !== row.id)); };
+  const chooseVenture = (id: string) => {
+    if (waiting.length && !window.confirm('Discard the selected files and change venture?')) return;
+    generation.current++; query.current++; current.current = null; setGallery(null); setUploads([]); urls.current.forEach(URL.revokeObjectURL); urls.current.clear();
+    setError(''); setMessage(''); setVenture(id); try { sessionStorage.setItem(preference, id); } catch { /* Optional preference. */ }
+  };
+  return <section className="gallery-manager venture-photo-manager">
+    <p className="eyebrow">Marketing / Venture photographs</p><h1>Venture photographs</h1><p>Manage the photographs shown on each venture page.</p>
+    <div className="gallery-management-bar"><label>Venture<select value={venture} disabled={busy || recover || denied} onChange={e => chooseVenture(e.target.value)}>{assignments.map(a => <option key={a.ventureId} value={a.ventureId}>{ventureName(a.ventureId)}</option>)}</select></label>
+      {gallery && <strong className="gallery-count">{gallery.managedCount} of {MAX_GALLERY_PHOTOS} photos</strong>}
+      <div className="gallery-primary-actions">{venture === 'grove' && <a className="button secondary" href="/#projects/river-oaks-phase-ii?section=gallery" target="_blank" rel="noreferrer">View public gallery</a>}
+        <input ref={chooser} type="file" hidden multiple accept={GALLERY_MIME_TYPES.join(',')} disabled={busy || recover || !gallery || slots === 0 || !canChange} onChange={e => { choose(e.target.files); e.target.value = ''; }}/>
+        <button className="button primary" disabled={busy || recover || !gallery || slots === 0 || !canChange} onClick={() => chooser.current?.click()}>Add Photos</button>
+      </div>
+    </div>
+    {loading && <p role="status">Loading photographs…</p>}
+    {!loading && !assignments.length && !error && <p>No venture galleries are assigned to this account.</p>}
+    {gallery && <>
+      {gallery.managedCount >= MAX_GALLERY_PHOTOS && <p className="gallery-capacity" role="status">{gallery.managedCount} of {MAX_GALLERY_PHOTOS} photos. Remove a photo to add another.{gallery.managedCount > MAX_GALLERY_PHOTOS && ' All existing photographs are retained here. Visitors see the first 10 published photos in gallery order; filters use that same set.'}</p>}
+      <p className="gallery-policy">{gallery.media.filter(m => m.state === 'published').length} published · {gallery.media.filter(m => m.state === 'draft').length} drafts. Drafts count toward the limit. JPEG, PNG or WebP · 8 MB and 20 megapixels per image.</p>
+    </>}
+    {error && <p role="alert" className="portal-error">{error}</p>}
+    {recover && !busy && <button className="button primary" disabled={!canChange} onClick={() => void recoverSave()}>Recover previous save</button>}
+    {message && <p role="status">{message}</p>}
+    {!!uploads.length && <section className="gallery-pending" aria-label="Selected photographs"><h2>Selected photographs</h2><p>Uploads start as drafts. Add a title, alternative text and choose Published when ready.</p>
+      {waiting.length > slots && <p role="alert">{slots} {slots === 1 ? 'slot is' : 'slots are'} available; {waiting.length} files selected. Remove {waiting.length - slots} pending {waiting.length - slots === 1 ? 'file' : 'files'} before uploading.</p>}
+      <div className="gallery-pending-grid">{uploads.map(row => <article key={row.id}><img src={row.preview} alt={'Preview of ' + row.file.name}/><strong>{row.file.name}</strong>{row.done ? <span>Saved as draft</span> : <span>Pending</span>}{row.error && <p role="alert">{row.error}</p>}<button className="text-button" disabled={busy || recover} onClick={() => removePending(row)}>{row.done ? 'Dismiss' : 'Remove selection'}</button></article>)}</div>
+      <button className="button primary" disabled={busy || recover || !canChange || !waiting.length || waiting.length > slots || waiting.some(row => !!fileError(row.file))} onClick={() => void uploadBatch()}>{busy ? 'Please wait…' : 'Upload'}</button>
+    </section>}
+    <div className="gallery-manager-grid">{gallery?.media.map((m, i) => <GalleryEditor key={m.id + ':' + m.revision} media={m} venture={ventureName(venture)} busy={busy || recover || !canChange} onSave={change} onMove={delta => { const ids = gallery.media.map(x => x.id); [ids[i], ids[i + delta]] = [ids[i + delta], ids[i]]; void change('reorder', {ids}); }} first={i === 0} last={i === gallery.media.length - 1}/>)}</div>
+    {gallery && !gallery.managedCount && <p>No photographs in this venture gallery. Add Photos to begin.</p>}
+    {venture && <button className="text-button gallery-refresh" disabled={busy || recover || denied} onClick={() => void refresh()}>Refresh gallery</button>}
   </section>;
 }
-function GalleryEditor({media:m,busy,onSave,onMove,first,last}:{media:GalleryMedia;busy:boolean;onSave:(a:string,d:unknown)=>Promise<boolean>;onMove:(d:number)=>void;first:boolean;last:boolean}){
-  const [draft,setDraft]=useState({title:m.title,caption:m.caption,alt:m.alt,category:m.category,state:m.state}),[error,setError]=useState('');
-  return <article className="gallery-edit-card"><img src={m.thumbnail} alt={m.alt||'Unpublished image preview'}/><strong>{m.state==='published'?'Published':'Draft'}{m.cover?' · Cover':''}{m.hero?' · Hero':''}</strong>
-    {(['title','caption','alt'] as const).map(key=><label key={key}>{key==='alt'?'Alternative text':key==='caption'?'Caption':'Title'}{key==='caption'?<textarea value={draft[key]} maxLength={600} disabled={busy} onChange={e=>setDraft({...draft,[key]:e.target.value})}/>:<input value={draft[key]} maxLength={key==='title'?120:300} disabled={busy} onChange={e=>setDraft({...draft,[key]:e.target.value})}/>}</label>)}
-    <label>Category<select value={draft.category} disabled={busy} onChange={e=>setDraft({...draft,category:e.target.value})}>{GALLERY_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label><label>Visibility<select value={draft.state} disabled={busy} onChange={e=>setDraft({...draft,state:e.target.value as 'draft'|'published'})}><option value="draft">Draft</option><option value="published">Published</option></select></label>
-    <button className="button primary" disabled={busy} onClick={()=>void onSave('edit',{id:m.id,...draft})}>Save details &amp; visibility</button><div className="gallery-edit-actions"><button className="button secondary" disabled={busy||m.state!=='published'||m.cover} onClick={()=>void onSave('cover',{id:m.id})}>Use as cover</button><button className="button secondary" disabled={busy||m.state!=='published'||m.hero} onClick={()=>void onSave('hero',{id:m.id})}>Use as hero</button><button disabled={busy||first} onClick={()=>onMove(-1)}>Move earlier</button><button disabled={busy||last} onClick={()=>onMove(1)}>Move later</button></div>
-    <label>Replace image<input type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{const f=e.target.files?.[0];if(f){if(f.size>8*1024*1024){setError('Choose an image smaller than 8 MB.');return;}void encoded(f).then(base64=>onSave('replace',{id:m.id,filename:f.name,base64})).catch(e=>setError(e.message));}e.target.value='';}}/></label>{error&&<p role="alert">{error}</p>}<button className="text-button" disabled={busy} onClick={()=>{if(window.confirm('Archive this image? It will be removed from the public gallery and cannot be restored by rerunning the seed.'))void onSave('archive',{id:m.id});}}>Archive image</button>
+function GalleryEditor({media: m, venture, busy, onSave, onMove, first, last}: {media:GalleryMedia; venture:string; busy:boolean; onSave:(action:string, data:unknown)=>Promise<boolean>; onMove:(delta:number)=>void; first:boolean; last:boolean}) {
+  const [draft, setDraft] = useState({title:m.title, caption:m.caption, alt:m.alt, category:m.category, state:m.state,translations:m.translations}), [error, setError] = useState(''), [reading, setReading] = useState(false);
+  const active = useRef(true); useEffect(() => { active.current = true; return () => {active.current = false;}; }, []);
+  return <article className="gallery-edit-card"><img src={m.thumbnail} alt={m.alt || 'Unpublished photograph preview'} width={m.width} height={m.height} loading="lazy" decoding="async"/>
+    <div className="gallery-card-caption"><strong>{m.title}</strong><button className="text-button" disabled={busy || reading} aria-label={'Remove ' + m.title} onClick={() => { if (window.confirm(`Remove “${m.title}” from ${venture}’s gallery? Its stored image will remain available to existing uses.`)) void onSave('remove', {id:m.id}); }}>Remove</button></div>
+    <small>{m.state === 'published' ? 'Published' : 'Draft'}{m.cover ? ' · Cover' : ''}{m.hero ? ' · Hero' : ''}</small>
+    <details><summary>Edit details</summary><div className="gallery-editor-fields">
+      {(['title','caption','alt'] as const).map(key => <label key={key}>{key === 'alt' ? 'Alternative text' : key === 'caption' ? 'Caption' : 'Title'}{key === 'caption' ? <textarea value={draft[key]} maxLength={600} disabled={busy} onChange={e => setDraft({...draft, [key]:e.target.value})}/> : <input value={draft[key]} maxLength={key === 'title' ? 120 : 300} disabled={busy} onChange={e => setDraft({...draft, [key]:e.target.value})}/>}</label>)}
+      <label>Category<select value={draft.category} disabled={busy} onChange={e => setDraft({...draft, category:e.target.value})}>{GALLERY_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
+      <label>Visibility<select value={draft.state} disabled={busy} onChange={e => setDraft({...draft, state:e.target.value as 'draft'|'published'})}><option value="draft">Draft</option><option value="published">Published</option></select></label>
+      <TranslationEditor source={galleryTranslationSource(draft)} fields={{title:{label:'Title',english:draft.title,max:240},caption:{label:'Caption',english:draft.caption,max:1200},alt:{label:'Alternative text',english:draft.alt,max:600}}} value={draft.translations} disabled={busy} onChange={translations=>setDraft({...draft,translations})}/><button className="button primary" disabled={busy || reading} onClick={() => void onSave('edit', {id:m.id, ...draft})}>Save details &amp; visibility</button>
+      <div className="gallery-edit-actions"><button className="button secondary" disabled={busy || m.state !== 'published' || m.cover} onClick={() => void onSave('cover',{id:m.id})}>Use as cover</button><button className="button secondary" disabled={busy || m.state !== 'published' || m.hero} onClick={() => void onSave('hero',{id:m.id})}>Use as hero</button><button disabled={busy || first} onClick={() => onMove(-1)}>Move earlier</button><button disabled={busy || last} onClick={() => onMove(1)}>Move later</button></div>
+      <label>Replace image<input type="file" accept={GALLERY_MIME_TYPES.join(',')} disabled={busy || reading} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; const invalid = fileError(file); if (invalid) {setError(invalid); return;} setReading(true); void encoded(file).then(base64 => {if (active.current) return onSave('replace',{id:m.id, filename:file.name, base64});}).catch(e => {if (active.current) setError(e.message);}).finally(() => {if (active.current) setReading(false);}); }}/></label>
+      {error && <p role="alert">{error}</p>}
+    </div></details>
   </article>;
 }

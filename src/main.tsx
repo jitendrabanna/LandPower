@@ -15,6 +15,9 @@ import './public-content.css';
 import './phase2.css';
 import './phase3.css';
 import './workspace-theme.css';
+import './public-shell.css';
+import './public-venture.css';
+import './public-performance.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('The application root was not found.');

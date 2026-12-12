@@ -28,7 +28,7 @@ let admin='',csrf='',customer='',customerId='',sales='',marketing='';
 const denied=(p:Promise<unknown>,status:number)=>assert.rejects(p,e=>e instanceof ApiError&&e.status===status);
 before(async()=>{
   assert.match(name,/^radiant_phase3_test_[a-f0-9]{16}$/);await management.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','simplified-signup.sql','account-access.sql','admin-users.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
   const db=await pool.connect();try{await grantRuntime(db);}finally{db.release();}
   for(const role of ['admin','sales','marketing'])await pool.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[role==='admin'?adminId:randomUUID(),role,await passwordHash(password),role,'Phase Three '+role]);
   admin=await service.signIn({login:'admin',password},'admin');csrf=(await service.me(admin)).csrf;

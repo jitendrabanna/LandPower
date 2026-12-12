@@ -30,7 +30,7 @@ const password='Isolated testing passphrase 2026!';
 let adminSession='',adminCsrf='',adminId='',server:Server,base='';
 let serial=10000000000;
 const customer=()=>({name:'Fictional Test Customer',email:`customer-${randomUUID()}@example.test`,mobile:'+91 00000 00000',location:'Fictional City, India',aadhaar:'2'+(++serial),pan:''});
-const gallery=new GalleryService(service),journey=new JourneyService(service);
+const gallery=new GalleryService(service),journey=new JourneyService(service,true);
 let marketingSession='',marketingCsrf='',marketingId='';
 const action=async(name:string,data:unknown,session=adminSession,csrf=adminCsrf,operationId=randomUUID())=>service.mutate(session,csrf,name,{operationId,data});
 const rejects=(work:Promise<unknown>,status:number)=>assert.rejects(work,e=>e instanceof ApiError&&e.status===status);
@@ -44,6 +44,8 @@ before(async()=>{
   await pool.query(readFileSync(new URL('../simplified-signup.sql',import.meta.url),'utf8'));
   await pool.query(readFileSync(new URL('../account-access.sql',import.meta.url),'utf8'));
   await pool.query(readFileSync(new URL('../admin-users.sql',import.meta.url),'utf8'));
+  await pool.query(readFileSync(new URL('../gallery-capacity.sql',import.meta.url),'utf8'));
+  await pool.query(readFileSync(new URL('../public-translations.sql',import.meta.url),'utf8'));
   const grantConnection=await pool.connect();try{await grantRuntime(grantConnection);}finally{grantConnection.release();}
   adminId=randomUUID();await pool.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[adminId,'test-admin',await passwordHash(password),'admin','Fictional staff']);
   adminSession=await service.signIn({login:'test-admin',password},'test-admin-ip');adminCsrf=(await service.me(adminSession)).csrf;
@@ -182,6 +184,9 @@ test('gallery mutations enforce assignment, identity, CSRF, safe decoding, confl
   const replacement=await sharp(bytes).webp().toBuffer(),replace=await gallery.list('grove',marketingSession);await gallery.change(marketingSession,marketingCsrf,{ventureId:'grove',operationId:randomUUID(),expectedRevision:replace.revision,action:'replace',data:{id:draft.id,filename:'replace.webp',base64:replacement.toString('base64')}});assert.ok((await gallery.asset(String(draft.id),'original','')).bytes.equals(replacement));
   const unpublish=await gallery.list('grove',marketingSession);await gallery.change(marketingSession,marketingCsrf,{...edit,operationId:randomUUID(),expectedRevision:unpublish.revision,data:{...edit.data,state:'draft'}});
   await rejects(gallery.asset(String(draft.id),'thumbnail',''),401);assert.equal((await gallery.list('grove')).media.filter(m=>m.cover).length,1);assert.equal((await gallery.list('meadows')).media.length,0);
+  // Return this isolated test's slot for the later independent HTTP upload.
+  const cleanup=await gallery.list('grove',marketingSession);
+  await gallery.change(marketingSession,marketingCsrf,{ventureId:'grove',operationId:randomUUID(),expectedRevision:cleanup.revision,action:'remove',data:{id:draft.id}});
   await rejects(service.customers(marketingSession,'Test'),403);await rejects(service.reservations(marketingSession),403);await rejects(action('reserve',{},marketingSession,marketingCsrf),403);await rejects(journey.account(marketingSession),403);
 });
 
@@ -211,6 +216,19 @@ test('customer booking is session-bound, atomic and idempotent; stale quotes and
   const category=after.categories[0],support={operationId:randomUUID(),action:'support',data:{purchaseId:purchase.id,action:'request-create',target:{categoryId:category.id},expected:{categoryRevision:category.revision},fields:{subject:'Local test request',description:'Fictional request for isolated verification.'}}};
   await rejects(journey.change(b.session,b.me.csrf,support),404);await journey.change(a.session,a.me.csrf,support);
   const final=await journey.account(a.session);assert.equal(final.details[0].support.rows.length,1);assert.equal(final.details[0].documents[0].submissions.length,1);
+  // Public service cannot create simulated financial success, even with valid old review data.
+  const live=new JourneyService(service),snapshot=await pool.query('SELECT state,revision FROM rt_demo_journey WHERE id=1'),count=await pool.query('SELECT count(*) FROM rt_operations');
+  await rejects(live.quote(a.session,available[1].id),409);
+  await rejects(live.change(a.session,a.me.csrf,{operationId:randomUUID(),action:'book',data}),409);
+  await rejects(live.change(a.session,a.me.csrf,{...pay,operationId:randomUUID()}),409);
+  await rejects(live.change('',a.me.csrf,{...pay,operationId:randomUUID()}),401);
+  assert.deepEqual(await live.change(a.session,a.me.csrf,{operationId:op,action:'book',data}),results[0]);
+  assert.deepEqual(await live.change(a.session,a.me.csrf,pay),paid);
+  await rejects(live.change(b.session,b.me.csrf,pay),409);
+  await rejects(live.change(a.session,a.me.csrf,{...pay,data:{}}),409);
+  assert.deepEqual((await pool.query('SELECT state,revision FROM rt_demo_journey WHERE id=1')).rows,snapshot.rows);
+  assert.deepEqual((await pool.query('SELECT count(*) FROM rt_operations')).rows,count.rows);
+  assert.deepEqual((await live.account(a.session)).purchases,final.purchases);
   const before=(await pool.query('SELECT revision FROM rt_demo_journey WHERE id=1')).rows[0].revision;await journey.account(a.session);await journey.account(b.session);assert.equal((await pool.query('SELECT revision FROM rt_demo_journey WHERE id=1')).rows[0].revision,before);
 });
 

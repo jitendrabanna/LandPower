@@ -7,6 +7,7 @@ import { SiteVisitService } from './site-visits.ts';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
+import {encodeStatic} from './static-encoding.ts';
 import { resolve, extname, sep } from 'node:path';
 import { ApiError, exact, fail, text } from './security.ts';
 import { cityProvider } from './customer-providers.ts';
@@ -44,6 +45,7 @@ export function application(service: DatabaseService, origin: string, secure: bo
       const address=req.socket.remoteAddress||'unknown'; // Never trust a caller-supplied forwarding header.
       if(path==='/api/campaign-promotion'&&req.method==='GET'){if([...url.searchParams.keys()].some(k=>k!=='id'))fail(400,'Unsupported promotion query.');send(200,await promotions.read(url.searchParams.get('id')??undefined));return;}
       if(path==='/api/site-visits/options'&&req.method==='GET'){send(200,await siteVisits.options());return;}
+      if(path==='/api/public/venture-choices'&&req.method==='GET'){if(url.search)fail(400,'Unsupported venture query.');send(200,await siteVisits.choices());return;}
       if(path==='/api/sales/enquiries'&&req.method==='GET'){send(200,await workspace.salesInbox(session(req)));return;}
       if(path==='/api/registration-options'&&req.method==='GET'){const channels=channelsFor(service.activation.provider);send(200,{verificationAvailable:channels.length===2,channels,policy:SIGNUP_POLICY,activationPolicy:ACTIVATION_POLICY,simulatedVerification:!!service.signup.provider.testOnly,locationAvailable:cities.configured});return;}
       if(path==='/api/customer-directory'&&req.method==='GET'){send(200,await service.customerDirectory(session(req),url.searchParams.get('q')||'',url.searchParams.get('page')||'1'));return;}
@@ -108,7 +110,7 @@ export function application(service: DatabaseService, origin: string, secure: bo
       const expected=error instanceof ApiError;
       // Do not log request bodies, SQL error detail, identity values, passwords or session tokens.
       if(!expected)process.stderr.write('A server request could not complete. Review database availability and configuration.\n');
-      if(!res.headersSent)send(expected?error.status:503,{message:expected?error.message:'The result could not be confirmed. Recover the original request before trying again.'});
+      if(!res.headersSent)send(expected?error.status:503,{message:expected?error.message:'The result could not be confirmed. Recover the original request before trying again.',...(expected&&error.code?{code:error.code,field:error.field}:{})});
       else res.end();
     }
   });
@@ -120,8 +122,8 @@ async function readJson(req:IncomingMessage,limit=16384):Promise<unknown> {
 }
 async function staticFile(req:IncomingMessage,res:ServerResponse,path:string,root?:string) {
   if(!root||req.method!=='GET'){res.writeHead(404);res.end('Not found');return;}
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self' https://maps.googleapis.com https://maps.gstatic.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com; connect-src 'self' https://*.googleapis.com https://*.gstatic.com https://*.google.com; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
   const base=resolve(root), target=resolve(base,'.'+(path==='/'||path==='/portal'||path==='/portal/'?'/index.html':decodeURIComponent(path)));
   if(!target.startsWith(base+sep)){res.writeHead(404);res.end('Not found');return;}
-  try{const bytes=await readFile(target);const mime:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};res.writeHead(200,{'Content-Type':mime[extname(target)]||'application/octet-stream'});res.end(bytes);}catch{res.writeHead(404);res.end('Not found');}
+  try{const raw=await readFile(target),encoded=await encodeStatic(raw,extname(target),req.headers['accept-encoding']);const mime:Record<string,string>={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2'};res.setHeader('Vary','Accept-Encoding');if(encoded.encoding)res.setHeader('Content-Encoding',encoded.encoding);res.writeHead(200,{'Content-Type':mime[extname(target)]||'application/octet-stream','Content-Length':encoded.bytes.length});res.end(encoded.bytes);}catch{res.writeHead(404);res.end('Not found');}
 }

@@ -1,3 +1,4 @@
+import {usePublicText} from './usePublicText.ts';
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { areaText, measurementLabel } from '../domain/measurements.ts';
@@ -8,16 +9,18 @@ import { money } from '../utils/format.ts';
 import { Icon } from './Icon.tsx';
 import type { IconName } from './Icon.tsx';
 
-export function Badge({ status, label = status }: { status: string; label?: string }) {
-  return <span className={`badge status-${status.toLowerCase().replaceAll(' ', '-')}`}>{label}</span>;
+export function Badge({ status, label = status,localized=false }: { status: string; label?: string;localized?:boolean }) {
+  const t=usePublicText();
+  return <span className={`badge status-${status.toLowerCase().replaceAll(' ', '-')}`}>{localized?t(label):label}</span>;
 }
-export function PlotFacts({ plot, compact = false }: { plot: Plot; compact?: boolean }) {
+export function PlotFacts({ plot, compact = false, publicView = false }: { plot: Plot; compact?: boolean; publicView?: boolean }) {
+  const t=usePublicText();
   const facts: [IconName, string, string][] = [
-    ['layers', plot.sourceMissing?'Unavailable':`${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceMissing?'Unverified':plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':plot.sitePlan?'Dimensions · demo':'Dimensions'],
+    ['layers', plot.sourceMissing?'Unavailable':`${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceMissing?'Unverified':plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':plot.sitePlan&&!publicView?'Dimensions · demo':'Dimensions'],
     ['compass', plot.facing, plot.sitePlan?'Plan-facing*':'Facing'], ['road', `${plot.road} ft`, 'Road'],
   ];
   return <dl className={`plot-facts ${compact ? 'compact' : ''}`}>
-    {facts.map(([icon, value, label]) => <div key={label}><Icon name={icon} /><span><dt>{label}</dt><dd>{value}</dd></span></div>)}
+    {facts.map(([icon, value, label]) => <div key={label}><Icon name={icon} /><span><dt>{publicView?t(label):label}</dt><dd>{publicView?t(value):value}</dd></span></div>)}
   </dl>;
 }
 export function PriceBreakdown({ plot, offer, label = 'Sale price', balance = false }: { plot: Plot; offer: SampleOffer; label?: string; balance?: boolean }) {
@@ -43,15 +46,18 @@ export function ProfileSelect({ profiles, value, onChange, label, disabled = fal
     if (profile) onChange(profile.id);
   }}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>;
 }
-export function Modal({ type, onClose, children, labelId='dialog-title', trapFocus=true }: { type: string; onClose: () => void; children: ReactNode; labelId?:string; trapFocus?:boolean }) {
+export function Modal({ type, onClose, children, labelId='dialog-title', trapFocus=true, fallbackFocus }: { type: string; onClose: () => void; children: ReactNode; labelId?:string; trapFocus?:boolean; fallbackFocus?:()=>HTMLElement|null }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const fallback=useRef(fallbackFocus);
   useEffect(() => {
     const dialog = ref.current;
+    const restoreFallback = fallback.current;
     const previous = document.activeElement;
     dialog?.showModal();
     return () => {
       dialog?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      if (previous instanceof HTMLElement && previous.isConnected && previous!==document.body && previous.getClientRects().length>0) previous.focus();
+      else restoreFallback?.()?.focus();
     };
   }, []);
   return <dialog ref={ref} className={`modal lp-dialog ${type}-modal`} aria-labelledby={labelId}

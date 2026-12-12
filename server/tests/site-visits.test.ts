@@ -23,7 +23,7 @@ const secrets=protection(randomBytes(32).toString('hex'),randomBytes(32).toStrin
 const service=new DatabaseService(runtime,secrets,new FixtureVerification()),visits=new SiteVisitService(service),workspace=new WorkspaceService(service),journey=new JourneyService(service);
 const password=randomBytes(24).toString('base64url');let sales='',admin='',customer='',marketing='',csrf='',base='';
 const server=application(service,'http://site-visit.test',false);
-const input=(extra={})=>({operationId:randomUUID(),name:'Isolated Visit Test',mobile:'+974 5555 0101',email:'',ventureId:null,...extra});
+function input<T extends object>(extra:T={} as T){const base={operationId:randomUUID(),name:'Isolated Visit Test',mobile:'+974 5555 0101',email:'',ventureId:'grove'};return {...base,...extra} as Omit<typeof base,keyof T>&T;}
 const denied=(p:Promise<unknown>,status:number)=>assert.rejects(p,e=>e instanceof ApiError&&e.status===status);
 const state=()=>service.transaction(db=>journey.state(db));
 const unrelated=(s:Awaited<ReturnType<typeof state>>)=>{const c=structuredClone(s);delete (c as Partial<typeof c>).sales;delete (c as Partial<typeof c>).revision;return c;};
@@ -31,7 +31,7 @@ const unrelated=(s:Awaited<ReturnType<typeof state>>)=>{const c=structuredClone(
 
 before(async()=>{
   assert.match(name,/^radiant_sitevisit_test_[a-f0-9]{16}$/);await manager.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   for(const role of ['admin','sales','marketing'])await owner.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[randomUUID(),role,await passwordHash(password),role,'Isolated Visit '+role]);
   sales=await service.signIn({login:'sales',password},'sales');admin=await service.signIn({login:'admin',password},'admin');marketing=await service.signIn({login:'marketing',password},'marketing');csrf=(await service.me(sales)).csrf;
@@ -40,13 +40,14 @@ before(async()=>{
 });
 after(async()=>{await new Promise<void>(resolve=>server.close(()=>resolve()));await runtime.end();await owner.end();assert.match(name,/^radiant_sitevisit_test_[a-f0-9]{16}$/);await manager.query(`DROP DATABASE "${name}"`);await manager.end();});
 test('public options are side-effect free and expose current venture display fields only',async()=>{
-  const before=await state(),options=await visits.options();assert.deepEqual(Object.keys(options).sort(),['today','ventures']);assert.equal(options.today,businessDate());assert.ok(options.ventures.some(v=>v.id==='grove'));assert.deepEqual(await state(),before);assert.equal((await owner.query('SELECT count(*) FROM rt_demo_journey')).rows[0].count,'0');
+  const before=await state(),options=await visits.options();assert.deepEqual(Object.keys(options).sort(),['today','ventures']);assert.equal(options.today,businessDate());assert.deepEqual(options.ventures.map(v=>v.id),['grove']);assert.deepEqual(await state(),before);assert.equal((await owner.query('SELECT count(*) FROM rt_demo_journey')).rows[0].count,'0');
 });
-test('minimum guest request persists in canonical Sales with nullable identity/general venture and narrow receipt',async()=>{
+test('minimum guest request persists in canonical Sales with nullable identity, exact venture and narrow receipt',async()=>{
+ await denied(visits.submit(input({ventureId:'meadows'}),'','fictional-venture'),400);
   const before=await state(),accounts=(await owner.query('SELECT count(*) FROM rt_accounts')).rows[0].count;
   const request=input(),receipt=await visits.submit(request,'','minimum');assert.deepEqual(Object.keys(receipt),['reference']);assert.match(receipt.reference,/^ENQ-\d+$/);
   const s=await state(),e=s.sales.enquiries.find(e=>e.id===receipt.reference)!;
-  assert.equal(e.customerId,null);assert.equal(e.ventureId,null);assert.equal(e.source.channel,'Website Site Visit');assert.equal(e.contact.email,'');assert.equal(e.contact.mobile,'+97455550101');assert.equal(e.progress,'New');assert.equal(e.siteVisitRequest?.queue,'Unassigned Sales');assert.equal(e.events.length,1);assert.equal(e.source.campaign,null);
+  assert.equal(e.customerId,null);assert.equal(e.ventureId,'grove');assert.equal(e.source.channel,'Website Site Visit');assert.equal(e.contact.email,'');assert.equal(e.contact.mobile,'+97455550101');assert.equal(e.progress,'New');assert.equal(e.siteVisitRequest?.queue,'Unassigned Sales');assert.equal(e.events.length,1);assert.equal(e.source.campaign,null);
   assert.deepEqual(unrelated(s),unrelated(before));assert.deepEqual(s.sales.visits,before.sales.visits);assert.deepEqual(s.sales.quotations,before.sales.quotations);assert.equal((await owner.query('SELECT count(*) FROM rt_accounts')).rows[0].count,accounts);assert.doesNotThrow(()=>readState(JSON.stringify(s)));
   assert.deepEqual(await visits.submit(request,'','minimum'),receipt);
 });
@@ -101,6 +102,108 @@ test('HTTP enforces origin/JSON boundaries, receipt-only POST and no guest enqui
 });
 
 // Enhancement 02: the same isolated database, canonical campaigns and visit workflow.
+const modern=<T extends object>(extra:T={} as T)=>input({requestVersion:2,identity:'guest',callingCode:'+974',language:'en',remarks:'',visitMode:'self',preferredDate:'',preferredTime:'Any time',...extra});
+
+test('I2-07 four original languages and Unicode text survive HTTP, database, Sales, and exact retry',async()=>{
+ const before=await state();
+ for(const [language,name,question]of [['en','Fictional Locale Customer','Please explain the documents.'],['te','పరీక్ష కస్టమర్','పత్రాల గురించి వివరించండి.'],['hi','परीक्षण ग्राहक','दस्तावेज़ों के बारे में बताएं।'],['or','ପରୀକ୍ଷା ଗ୍ରାହକ','ଦଲିଲ ବିଷୟରେ କୁହନ୍ତୁ।']]){
+  const b=modern({name:name+'\u200d',language,remarks:question,visitMode:'pickup',pickup:{address:'12 '+name+' పరీక్ష వీధి',position:{latitude:0,longitude:0,accuracy:8,capturedAt:new Date().toISOString()}},preferredDate:'2027-01-01',preferredTime:'Afternoon'});
+  const send=()=>fetch(base+'/api/site-visits',{method:'POST',headers:{Origin:'http://site-visit.test','Content-Type':'application/json'},body:JSON.stringify(b)});
+  const response=await send();assert.equal(response.status,200);const result=await response.json()as {reference:string};assert.deepEqual(await (await send()).json(),result);
+  const e=(await workspace.salesInbox(sales)).enquiries.find(e=>e.id===result.reference)!;assert.equal(e.contact.name,b.name);assert.equal(e.messages[0].text,question);assert.equal(e.siteVisitRequest?.language,language);assert.equal(e.siteVisitRequest?.preferredDate,'2027-01-01');assert.deepEqual(e.siteVisitRequest?.pickup?.position,b.pickup.position);
+  await denied(visits.submit({...b,language:language==='en'?'te':'en'},'','i207-changed-language'),409);
+ }
+ const saved=await state();assert.equal(saved.sales.enquiries.length,before.sales.enquiries.length+4);assert.deepEqual(unrelated(saved),unrelated(before));assert.deepEqual(saved.sales.visits,before.sales.visits);
+ const invalid=await fetch(base+'/api/site-visits',{method:'POST',headers:{Origin:'http://site-visit.test','Content-Type':'application/json'},body:JSON.stringify(modern({name:''}))});assert.equal(invalid.status,400);assert.deepEqual(await invalid.json(),{message:'Enter your full name as plain text (up to 80 characters).',code:'name',field:'name'});
+});
+
+function chat<T extends object>(extra:T={} as T){const base=input({requestVersion:2,identity:'guest',callingCode:'+974',language:'te',ventureId:null,remarks:'Which documents can I review?',sourceRoute:'/#home',chatbot:{intent:'question',topicId:null}});return {...base,...extra} as Omit<typeof base,keyof T>&T;}
+test('I2-06 minimal published choices and FAQ source reads are side-effect free and private-data free',async()=>{
+ const before=await state(),choices=await visits.choices();assert.deepEqual(choices.ventures.map(v=>v.id),['grove']);
+ for(const v of choices.ventures)assert.deepEqual(Object.keys(v).sort(),['href','id','kind','name']);
+ const response=await fetch(base+'/api/public/venture-choices');assert.equal(response.status,200);assert.deepEqual(await response.json(),choices);assert.equal((await fetch(base+'/api/public/venture-choices?private=true')).status,400);
+ assert.deepEqual(await state(),before);
+});
+test('I2-06 Others, topic and callback become one canonical enquiry each with truthful intent, optional email and retained context',async()=>{
+ const before=await state();
+ for(const extra of [{},{ventureId:'grove',plotId:'RO-053',chatbot:{intent:'topic',topicId:'FAQ-09'},remarks:'Please share the phase-specific document details.'},{remarks:'',chatbot:{intent:'callback',topicId:'FAQ-10'}}]){
+  const b=chat(extra),r=await visits.submitGeneral(b,'','i206-intents'),e=(await workspace.salesInbox(sales)).enquiries.find(e=>e.id===r.reference)!;
+  assert.equal(e.source.channel,'Website chatbot');assert.deepEqual(e.publicEnquiry?.chatbot,b.chatbot);assert.equal(e.publicEnquiry?.language,'te');assert.equal(e.contact.email,'');assert.equal(e.contact.mobile,'+97455550101');assert.equal(e.progress,'New');assert.equal(e.customerId,null);assert.equal(e.siteVisitRequest,undefined);
+  assert.equal(e.messages[0].text,b.remarks||'Callback requested. Please call me about my enquiry.');assert.deepEqual(await visits.submitGeneral(b,'','i206-intents'),r);
+ }
+ const saved=await state();assert.doesNotThrow(()=>readState(JSON.stringify(saved)));assert.equal(saved.sales.enquiries.length,before.sales.enquiries.length+3);assert.deepEqual(unrelated(saved),unrelated(before));assert.deepEqual(saved.sales.visits,before.sales.visits);assert.deepEqual(saved.sales.quotations,before.sales.quotations);
+});
+test('I2-06 intent-specific validation rejects forged topics, empty Others and markup without writing',async()=>{
+ const before=await state();for(const extra of [{remarks:' ',requireQuestion:false},{chatbot:null},{chatbot:{intent:'callback',topicId:'FAQ-01'}},{chatbot:{intent:'topic',topicId:'FAQ-99'}},{chatbot:{intent:'question',topicId:null,permissions:['sales']}},{remarks:'<img src=x onerror=alert(1)>'},{ventureId:'meadows',plotId:'RO-053'},{ventureId:null,plotId:'RO-053'}])await denied(visits.submitGeneral(chat(extra),'','i206-invalid'),400);
+ assert.deepEqual(await state(),before);
+});
+test('I2-06 concurrent send and lost acknowledgement preserve one result; changed topic/context/intent/language cannot replay',async()=>{
+ const before=(await state()).sales.enquiries.length,b=chat(),[a,c]=await Promise.all([visits.submitGeneral(b,'','i206-replay'),visits.submitGeneral(b,'','i206-replay')]);assert.deepEqual(a,c);assert.deepEqual(await visits.submitGeneral(b,'','i206-replay'),a);
+ for(const extra of [{language:'en'},{ventureId:'grove'},{chatbot:{intent:'callback',topicId:'FAQ-10'}},{chatbot:{intent:'topic',topicId:'FAQ-09'}},{remarks:'Changed'}])await denied(visits.submitGeneral({...b,...extra},'','i206-replay'),409);
+ assert.equal((await state()).sales.enquiries.length,before+1);
+});
+test('I2-06 failed durable receipt write rolls back canonical enquiry; original retry recovers exactly once',async()=>{
+ const before=await state(),b=chat();await owner.query("CREATE FUNCTION fail_chat_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'isolated chat failure'; END $$; CREATE TRIGGER fail_chat BEFORE INSERT ON rt_public_enquiry_requests FOR EACH ROW EXECUTE FUNCTION fail_chat_fixture()");
+ try{await assert.rejects(visits.submitGeneral(b,'','i206-failure'));assert.deepEqual(await state(),before);}finally{await owner.query('DROP TRIGGER fail_chat ON rt_public_enquiry_requests; DROP FUNCTION fail_chat_fixture()');}
+ const a=await visits.submitGeneral(b,'','i206-failure');assert.deepEqual(await visits.submitGeneral(b,'','i206-failure'),a);assert.equal((await state()).sales.enquiries.length,before.sales.enquiries.length+1);
+});
+test('I2-06 new authorised Sales session sees persisted chatbot question and private fields stay denied publicly',async()=>{
+ const b=chat({ventureId:'grove',plotId:'RO-053',remarks:'Fictional review: family & documents\nPlease discuss Phase-II.'}),r=await visits.submitGeneral(b,'','i206-session');
+ const fresh=await service.signIn({login:'sales',password},'i206-new-session'),e=(await workspace.salesInbox(fresh)).enquiries.find(e=>e.id===r.reference)!;assert.equal(e.messages[0].text,b.remarks);assert.equal(e.plotId,'RO-053');assert.equal(e.publicEnquiry?.sourceRoute,'/#home');
+ for(const session of ['',customer,marketing])await denied(workspace.salesInbox(session),session?403:401);
+ assert.equal((await fetch(base+'/api/enquiries/'+r.reference)).status,404);assert.equal((await fetch(base+'/api/sales/enquiries')).status,401);
+});
+test('I2-06 selected-customer request ownership and replay never follow guessed contact details',async()=>{
+ const before=await service.me(customer),b=chat({identity:'customer',name:'Fictional Contact Override'}),r=await visits.submitGeneral(b,customer,'i206-own');
+ assert.equal((await state()).sales.enquiries.find(e=>e.id===r.reference)?.customerId,'customer-'+before.customer.id);assert.deepEqual((await service.me(customer)).customer,before.customer);await denied(visits.submitGeneral(b,'','i206-own'),401);
+ await denied(visits.submitGeneral({...b,identity:'guest'},'','i206-own'),409);
+});
+test('I2-06 visit and pickup handoffs keep the existing visit workflow and origin topic, without scheduling a visit',async()=>{
+ const before=await state();for(const pickup of [false,true]){const b=modern({chatbot:{intent:pickup?'pickup':'site-visit',topicId:pickup?'FAQ-08':'FAQ-07'},...(pickup?{visitMode:'pickup',pickup:{address:'Fictional Library west entrance'}}:{})}),r=await visits.submit(b,'','i206-handoff'),e=(await workspace.salesInbox(sales)).enquiries.find(e=>e.id===r.reference)!;assert.equal(e.source.channel,'Website Site Visit');assert.deepEqual(e.siteVisitRequest?.chatbot,b.chatbot);assert.deepEqual(await visits.submit(b,'','i206-handoff'),r);}
+ const saved=await state();assert.doesNotThrow(()=>readState(JSON.stringify(saved)));assert.deepEqual(saved.sales.visits,before.sales.visits);assert.deepEqual(unrelated(saved),unrelated(before));
+});
+test('I2-05 pickup address/link/position/all and self-arrival persist once in existing Sales; no business effects',async()=>{
+  const before=await state(),p={latitude:0,longitude:0,accuracy:12,capturedAt:new Date().toISOString()};
+  for(const pickup of [undefined,{address:'Fictional Library, west entrance'},{mapsUrl:'https://maps.app.goo.gl/Example123'},{position:p},{address:'Fictional Library, west entrance',mapsUrl:'https://www.google.com/maps/search/?api=1&query=0%2C0',position:p}]){
+    const body=modern(pickup?{visitMode:'pickup',pickup}:{}),r=await visits.submit(body,'','i205-methods');
+    const saved=(await workspace.salesInbox(sales)).enquiries.find(e=>e.id===r.reference)!;
+    assert.equal(saved.siteVisitRequest?.timeZone,'Asia/Kolkata');assert.equal(saved.siteVisitRequest?.language,'en');assert.equal(saved.siteVisitRequest?.callingCode,'+974');assert.equal(saved.siteVisitRequest?.visitMode,pickup?'pickup':'self');assert.equal(saved.siteVisitRequest?.pickup===null,!pickup);assert.deepEqual(await visits.submit(body,'','i205-methods'),r);
+    const persisted=await state();assert.doesNotThrow(()=>readState(JSON.stringify(persisted)));
+  }
+  const after=await state();assert.deepEqual(unrelated(after),unrelated(before));assert.deepEqual(after.sales.visits,before.sales.visits);assert.deepEqual(after.sales.quotations,before.sales.quotations);
+});
+test('I2-05 invalid pickup/context/types and self-arrival with stale pickup cannot write',async()=>{
+  const before=await state();
+  for(const extra of [{ventureId:null},{visitMode:'driver'},{pickup:{address:'Fictional Library'}},{visitMode:'pickup',pickup:{}},{visitMode:'pickup',pickup:{address:'Qatar'}},{visitMode:'pickup',pickup:{address:'Fictional Library',mapsUrl:'javascript:alert(1)'}},{visitMode:'pickup',pickup:{position:{latitude:91,longitude:0,accuracy:1,capturedAt:new Date().toISOString()}}},{callingCode:'+1'},{preferredDate:'2020-01-01'},{language:'other'},{quotedPrice:1}])await denied(visits.submit(modern(extra),'','i205-invalid'),400);
+  assert.deepEqual(await state(),before);
+});
+test('I2-05 optional enquiry question, explicit question requirement, and general enquiry retain their contracts',async()=>{
+  const base={operationId:randomUUID(),requestVersion:2,identity:'guest',name:'Fictional Question',mobile:'+97455550101',callingCode:'+974',email:'',ventureId:null,language:'te',remarks:'',sourceRoute:'/#contact'};
+  const a=await visits.submitGeneral(base,'','i205-question');assert.equal((await state()).sales.enquiries.find(e=>e.id===a.reference)?.publicEnquiry?.language,'te');
+  await denied(visits.submitGeneral({...base,operationId:randomUUID(),requireQuestion:true},'','i205-question'),400);
+  const question={...base,operationId:randomUUID(),ventureId:'grove',requireQuestion:true,remarks:'Which documents can I review?'};
+  const [one,two]=await Promise.all([visits.submitGeneral(question,'','i205-question'),visits.submitGeneral(question,'','i205-question')]);assert.deepEqual(one,two);await denied(visits.submitGeneral({...question,remarks:'Different'},'','i205-question'),409);
+  const e=(await workspace.salesInbox(sales)).enquiries.find(e=>e.id===one.reference)!;assert.equal(e.messages[0].text,question.remarks);assert.equal(e.siteVisitRequest,undefined);const saved=await state();assert.doesNotThrow(()=>readState(JSON.stringify(saved)));
+});
+test('I2-05 edited signed-in request contacts never change customer identity/profile; guest contacts never claim ownership',async()=>{
+  const before=await service.me(customer),details={name:'Fictional Alternate Contact',email:'alternate@example.test',mobile:'+97455550101'};
+  const r=await visits.submit(modern({identity:'customer',...details,visitMode:'pickup',pickup:{address:'Fictional Library, west entrance'}}),customer,'i205-owner');
+  const e=(await state()).sales.enquiries.find(e=>e.id===r.reference)!;assert.equal(e.customerId,'customer-'+before.customer.id);assert.deepEqual(e.contact,details);assert.deepEqual((await service.me(customer)).customer,before.customer);
+  const own=await journey.account(customer);assert.doesNotMatch(JSON.stringify(own),/Fictional Library|pickup|capturedAt/);
+  await denied(visits.submit(modern({identity:'customer'}),'','i205-no-owner'),401);await denied(visits.submit(modern(),customer,'i205-stale-owner'),401);
+});
+test('I2-05 date-only/time-only preferences survive a fresh Sales session without scheduling or timezone shifts',async()=>{
+  const date=businessDate(new Date(Date.now()+86400000*8).toISOString());
+  const a=await visits.submit(modern({preferredDate:date}),'','i205-date'),b=await visits.submit(modern({preferredTime:'Afternoon'}),'','i205-time');
+  const fresh=await service.signIn({login:'sales',password},'i205-fresh'),inbox=await workspace.salesInbox(fresh);
+  assert.equal(inbox.enquiries.find(e=>e.id===a.reference)?.siteVisitRequest?.preferredDate,date);assert.equal(inbox.enquiries.find(e=>e.id===b.reference)?.siteVisitRequest?.preferredDate,null);assert.equal(inbox.enquiries.find(e=>e.id===b.reference)?.siteVisitRequest?.preferredTime,'Afternoon');
+});
+test('I2-05 modern save failure rolls back; same-key recovery and concurrent retry create only one pickup request',async()=>{
+  const before=await state(),body=modern({visitMode:'pickup',pickup:{address:'Fictional Library, west entrance'}});
+  await owner.query("CREATE FUNCTION fail_pickup_fixture() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'isolated pickup failure'; END $$; CREATE TRIGGER fail_pickup BEFORE INSERT ON rt_site_visit_requests FOR EACH ROW EXECUTE FUNCTION fail_pickup_fixture()");
+  try{await assert.rejects(visits.submit(body,'','i205-failure'));assert.deepEqual(await state(),before);}finally{await owner.query('DROP TRIGGER fail_pickup ON rt_site_visit_requests; DROP FUNCTION fail_pickup_fixture()');}
+  const [a,b]=await Promise.all([visits.submit(body,'','i205-recover'),visits.submit(body,'','i205-recover')]);assert.deepEqual(a,b);assert.equal((await state()).sales.enquiries.length,before.sales.enquiries.length+1);await denied(visits.submit({...body,pickup:{address:'A different fictional landmark'}},'','i205-recover'),409);
+});
 test('public campaign endpoint is a safe read; arbitrary preview/redirect fields and public mutation fail',async()=>{
   const before=await state(),promotion=new CampaignPromotionService(service);
   const data=await promotion.read();assert.ok(data.promotion);assert.equal(data.promotion.discount.basisPoints,200);

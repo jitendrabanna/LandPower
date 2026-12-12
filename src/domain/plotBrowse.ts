@@ -5,12 +5,13 @@ import { plotNumber } from './catalog.ts';
 import { RIVER_ROUTE } from './gallery.ts';
 
 export type BrowseStatus = PlotStatus | 'Needs review';
-export type PublicVenture = Pick<Venture,'id'|'name'|'location'|'region'|'description'|'kind'|'layoutImage'>;
+export type PublicVenture = Pick<Venture,'id'|'name'|'location'|'region'|'description'|'kind'|'layoutImage'> & { publicFacts?: import('../config/venturePublicFacts.ts').VenturePublicFacts | null };
 export interface PlotFact {status:BrowseStatus;bookable:boolean;price:Price|null;issue:string|null}
 export interface BrowseSnapshot {
   venture:PublicVenture; ventures:PublicVenture[]; plots:Plot[]; offers:Record<string,SampleOffer>;
   facts:Record<string,PlotFact>; campaigns:PublicPromotion[]; capturedAt:string; revision:number;
-  sourceDate:string|null; simulation:true;
+  sourceDate:string|null; simulation:boolean;
+  campaignAvailability?: {id:string;reason:'no-eligible-plots'|'paused'|'ended'|'unavailable'}[];
 }
 export interface BrowseContext {ventureId:string;plotId:string;view:'layout'|'list';filters:PlotFilters;query:string;sort:'number'|'price-asc'|'area-asc';campaignId:string;section:string;error:string}
 export function browseContext(hash:string,publicVenture=false):BrowseContext {

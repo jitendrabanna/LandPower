@@ -1,0 +1,18 @@
+/* Native scripts need combining-mark space, not the Latin display face's letter spacing. */
+html:lang(te) { --public-script-font: "Noto Sans Telugu", "Nirmala UI", Gautami, sans-serif; }
+html:lang(hi) { --public-script-font: "Noto Sans Devanagari", "Nirmala UI", Mangal, sans-serif; }
+html:lang(or) { --public-script-font: "Noto Sans Oriya", "Nirmala UI", Kalinga, sans-serif; }
+html:is(:lang(te),:lang(hi),:lang(or)) :is(.lp-site,.phase-site,.lp-dialog,.chat-panel,.chat-launcher) { font-family:var(--public-script-font); line-height:1.65; }
+html:is(:lang(te),:lang(hi),:lang(or)) :is(.lp-site,.phase-site,.lp-dialog,.chat-panel) :is(h1,h2,h3,h4,button,input,select,textarea,.lp-eyebrow,.eyebrow) { font-family:var(--public-script-font); letter-spacing:normal; }
+html:is(:lang(te),:lang(hi),:lang(or)) :is(.lp-site,.phase-site,.lp-dialog,.chat-panel) :is(h1,h2,h3,h4) { line-height:1.4; }
+html:is(:lang(te),:lang(hi),:lang(or)) :is(.lp-button,.chat-panel button,.phase-section-nav a,.lp-mobile-nav a) { height:auto; white-space:normal; overflow-wrap:break-word; line-height:1.55; }
+html:is(:lang(te),:lang(hi),:lang(or)) :is(.lp-hero h1,.phase-intro h1) { font-size:clamp(2.2rem,4.5vw,4.5rem); }
+html:is(:lang(te),:lang(hi),:lang(or)) .plan-park-name { font-size:7px; letter-spacing:0; }
+html:is(:lang(te),:lang(hi),:lang(or)) .plan-road-names { font-size:8px; letter-spacing:0; }
+.lp-language-menu [lang], .lp-mobile-languages [lang] { font-family:"Nirmala UI",sans-serif; }
+html:is(:lang(te),:lang(hi),:lang(or)) .lp-button { min-width:0; max-width:100%; }
+@media(max-width:600px) { .pb-heading { flex-wrap:wrap; } }
+.content-translations { margin-block:1rem; padding:1rem; border:1px solid var(--border,#d6d8ce); border-radius:.5rem; }
+.content-translations label { display:grid; gap:.35rem; margin-block:.75rem; }
+.content-translations small { font-weight:normal; overflow-wrap:anywhere; }
+.content-translations textarea { width:100%; min-height:5rem; line-height:1.7; font-family:"Nirmala UI",sans-serif; }

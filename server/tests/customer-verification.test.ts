@@ -21,7 +21,7 @@ async function start(){const c=customer(),flowToken=randomBytes(32).toString('he
 async function verify(flow:Awaited<ReturnType<typeof start>>){const {c,flowToken}=flow;await service.activation.verifyEmail({email:c.email,code:'246810',flowToken},randomUUID());await service.activation.sendPhone({flowToken,operationId:randomUUID()},randomUUID());await service.activation.verifyPhone({flowToken,code:'246810'},randomUUID());}
 before(async()=>{
   assert.match(name,/^radiant_verify_test_[a-f\d]{16}$/);await control.query(`CREATE DATABASE "${name}"`);
-  for(const f of ['schema.sql','phase2.sql','customer-verification.sql','simplified-signup.sql','account-access.sql','admin-users.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+  for(const f of ['schema.sql','phase2.sql','customer-verification.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   for(const role of ['admin','marketing'])await owner.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[randomUUID(),role,await passwordHash(pass),role,'Fictional '+role]);
   admin=await service.signIn({login:'admin',password:pass},'admin');csrf=(await service.me(admin)).csrf;marketing=await service.signIn({login:'marketing',password:pass},'marketing');

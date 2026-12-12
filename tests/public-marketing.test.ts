@@ -33,8 +33,8 @@ test('site visit links use the approved mobile, preserve the draft and keep mask
   assert.equal(link.searchParams.get('text'), 'Hello Land Power, I would like to request a site visit for Open Plots & Villas? #1. Please share the available options.');
   assert.equal(PUBLIC_CONTACT.phone, '+91 9573166341');
   assert.equal(PUBLIC_CONTACT.telephone, 'tel:+919573166341');
-  assert.equal(PUBLIC_CONTACT.landline, '0891-XXXXXXX');
-  assert.equal(PUBLIC_CONTACT.email, 'info@XXXXXXXX.XX');
-  assert.equal(PUBLIC_CONTACT.salesEmail, 'sales@XXXXXXXX.XX');
+  assert.equal(PUBLIC_CONTACT.landline, null);
+  assert.equal(PUBLIC_CONTACT.email, null);
+  assert.equal(PUBLIC_CONTACT.salesEmail, null);
   assert.equal('officeTelephone' in PUBLIC_CONTACT, false);
 });

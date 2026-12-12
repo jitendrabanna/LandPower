@@ -8,6 +8,8 @@ import { priceFor } from '../src/domain/pricing.ts';
 
 test('one canonical public snapshot preserves 143 parcels, 141 source records, exact coordinates and no writes',()=>{
   const s=newState(),before=structuredClone(s),v=projectBrowse(s,'grove','2026-12-08T06:30:00Z'),n=browseCounts(v);
+  assert.deepEqual(v.ventures.map(venture=>venture.id),['grove']);
+  assert.throws(()=>projectBrowse(s,'meadows'),/unavailable/);
   assert.equal(n.mapped,143);assert.equal(n.matched,141);assert.equal(n.unmatched,2);
   assert.deepEqual(v.plots.map(p=>p.sitePlan?.points),s.catalog.plots.filter(p=>p.ventureId==='grove').map(p=>p.sitePlan?.points));
   assert.deepEqual(s,before);assert.equal(n.plots,Object.values(n.statuses).reduce((a,b)=>a+b,0));

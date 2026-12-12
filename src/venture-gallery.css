@@ -1,0 +1,40 @@
+.venture-gallery .phase-gallery-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.venture-gallery .phase-photo{min-width:0;padding:0;overflow:hidden;border:1px solid #d8d0c0;border-radius:8px;background:#fbf8f0;color:#173e31;text-align:left;box-shadow:none}
+.venture-gallery .phase-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.venture-gallery .phase-photo span{display:block;padding:10px 12px;line-height:1.4;font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+.venture-gallery .phase-tabs button[aria-pressed=true]{background:#174b39;color:#fff;border-color:#174b39}
+.venture-gallery .phase-photo:focus-visible,.venture-photo-manager button:focus-visible,.venture-photo-manager summary:focus-visible{outline:3px solid #9a6c20;outline-offset:3px}
+.venture-photo-manager{min-width:0;color:#193e31}
+.venture-photo-manager h1{font:clamp(2rem,3.2vw,3.5rem)/1.12 Georgia,serif;margin:.5rem 0}
+.gallery-management-bar{display:flex;align-items:end;gap:24px;flex-wrap:wrap;margin:24px 0 16px}
+.gallery-management-bar label{display:grid;gap:6px;min-width:200px;max-width:100%}
+.gallery-management-bar select{width:100%;min-height:44px;background:#fffdf8;border:1px solid #c7bfae;border-radius:6px;padding:10px;color:#193e31}
+.gallery-count{align-self:center;font-size:1rem;white-space:nowrap}
+.gallery-primary-actions{display:flex;flex-wrap:wrap;gap:10px;margin-left:auto}
+.gallery-capacity{padding:14px 18px;border-radius:8px;background:#f5e8c7;color:#775013;line-height:1.5}
+.gallery-policy{font-size:.8rem;color:#625c50;margin:14px 0}
+.venture-photo-manager .gallery-manager-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;align-items:start}
+.venture-photo-manager .gallery-edit-card{display:block;padding:0;min-width:0;border:1px solid #d8d0c0;background:#fffdf8;border-radius:8px;overflow:hidden}
+.venture-photo-manager .gallery-edit-card>img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block}
+.gallery-card-caption{display:flex;align-items:start;gap:8px;justify-content:space-between;padding:8px 10px}
+.gallery-card-caption strong{font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
+.gallery-card-caption .text-button{min-height:36px;padding:0;color:#815613;font-size:.8rem;flex-shrink:0}
+.gallery-edit-card>small{display:block;padding:0 10px 8px;font-size:.75rem;color:#676252}
+.gallery-edit-card details{border-top:1px solid #e5dece}
+.gallery-edit-card summary{padding:10px;cursor:pointer;font-size:.85rem;font-weight:600;min-height:42px}
+.gallery-editor-fields{display:grid;gap:12px;padding:10px;min-width:0}
+.gallery-editor-fields label{display:grid;gap:5px;font-size:.8rem;min-width:0}
+.gallery-editor-fields input,.gallery-editor-fields select,.gallery-editor-fields textarea{width:100%;min-width:0;max-width:100%;padding:8px;border:1px solid #c7bfae;border-radius:4px;background:white;color:#193e31}
+.gallery-editor-fields button{white-space:normal;min-width:0;padding:9px;font-size:.8rem}
+.gallery-editor-fields .gallery-edit-actions{display:grid;grid-template-columns:1fr;gap:6px}
+.gallery-pending{padding:18px;border:1px solid #c7bfae;background:#fffdf8;border-radius:8px;margin:18px 0}
+.gallery-pending h2{font:1.5rem Georgia,serif;margin:0}
+.gallery-pending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:14px 0}
+.gallery-pending-grid article{display:grid;align-content:start;gap:6px;min-width:0;font-size:.8rem}
+.gallery-pending-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px}
+.gallery-pending-grid strong,.gallery-pending-grid p{overflow-wrap:anywhere}
+.gallery-refresh{margin-top:18px}
+@media(max-width:1100px){.venture-photo-manager .gallery-manager-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery-management-bar{gap:14px}}
+@media(max-width:950px){.venture-gallery .phase-gallery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.venture-gallery .phase-gallery-grid,.venture-photo-manager .gallery-manager-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gallery-primary-actions{margin-left:0}.gallery-management-bar{align-items:start;gap:12px}.gallery-management-bar label{width:100%;min-width:0}.gallery-card-caption{display:block}.gallery-card-caption .text-button{display:block}.gallery-pending{padding:12px}.venture-gallery .phase-photo span{padding:8px;font-size:.85rem}.venture-gallery .lp-section-heading{align-items:start}.venture-photo-manager .button{max-width:100%;white-space:normal}}
+@media(max-width:360px){.venture-photo-manager .gallery-manager-grid{grid-template-columns:1fr}.venture-gallery .phase-gallery-grid{gap:8px}.venture-gallery .phase-tabs button{padding:8px;font-size:.85rem}.gallery-primary-actions{width:100%}.gallery-primary-actions .button{flex:1}}

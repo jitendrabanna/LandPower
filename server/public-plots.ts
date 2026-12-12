@@ -6,6 +6,7 @@ import { priceFor } from '../src/domain/pricing.ts';
 import { eligiblePromotion } from '../src/domain/campaignPromotion.ts';
 import { readPresentation } from '../src/domain/campaignPresentation.ts';
 import { plotNumber } from '../src/domain/catalog.ts';
+import { readCampaign } from '../src/persistence/marketingStorage.ts';
 
 /** Explicit public fields. Historical owners, source documents and accepted prices stay private. */
 export function publicPlot(p:Plot,status=p.initialStatus):Plot {
@@ -15,10 +16,14 @@ export function publicPlot(p:Plot,status=p.initialStatus):Plot {
     ...(p.sourceMissing?{sourceMissing:true}:{}),...(p.restrictionReason?{restrictionReason:p.restrictionReason,bankAvailability:p.bankAvailability}:{}),
     ...(r?{sourceRecord:{number:r.number,status:r.status,sudaArea:r.sudaArea,groundArea:r.groundArea,squareArea:r.squareArea,north:r.north,south:r.south,east:r.east,west:r.west,shape:r.shape?.map(v=>[...v])} as Plot['sourceRecord']}:{}),};
 }
+import { publicVentureFacts } from '../src/config/venturePublicFacts.ts';
+// Explicit release catalogue. Fictional seed ventures remain in staff/history data.
+export const PUBLIC_BROWSE_VENTURES:readonly string[]=['grove'];
+
 export function projectBrowse(s:DemoState,id:string,at=new Date().toISOString()):BrowseSnapshot {
   const source=s.catalog.ventures.find(v=>v.id===id);
-  if(!source||!['grove','meadows'].includes(id)||s.catalog.ventures.filter(v=>v.id===id).length!==1)throw Error('Venture unavailable.');
-  const ventures:PublicVenture[]=s.catalog.ventures.filter(v=>['grove','meadows'].includes(v.id)).map(v=>({id:v.id,name:v.name,location:v.location,region:v.region,description:v.description,kind:v.kind,...(v.id==='grove'&&v.layoutImage?.startsWith('/assets/')?{layoutImage:v.layoutImage}:{})}));
+  if(!source||!PUBLIC_BROWSE_VENTURES.includes(id)||s.catalog.ventures.filter(v=>v.id===id).length!==1)throw Error('Venture unavailable.');
+  const ventures:PublicVenture[]=s.catalog.ventures.filter(v=>PUBLIC_BROWSE_VENTURES.includes(v.id)).map(v=>({id:v.id,name:v.name,location:publicVentureFacts(v.id)?.location??v.location,region:v.region,description:v.description,kind:v.kind,publicFacts:publicVentureFacts(v.id),...(v.id==='grove'&&v.layoutImage?.startsWith('/assets/')?{layoutImage:v.layoutImage}:{})}));
   const raw=s.catalog.plots.filter(p=>p.ventureId===id);
   if(new Set(raw.map(p=>p.id)).size!==raw.length)throw Error('Conflicting plot identities.');
   const scope={...s,purchases:s.purchases.filter(p=>p.ventureId===id&&p.plot.ventureId===id)};
@@ -41,5 +46,15 @@ export function projectBrowse(s:DemoState,id:string,at=new Date().toISOString())
     facts[p.id]={status,bookable,price,issue};offers[p.id]=offer;
     return publicPlot(p,status==='Needs review'?'Restricted':status);
   });
-  return {venture:ventures.find(v=>v.id===id)!,ventures,plots,offers,facts,campaigns,capturedAt:at,revision:s.revision,sourceDate:id==='grove'?'2026-11-23':null,simulation:true};
+  const campaignAvailability=campaignsIn(s.catalog).flatMap<NonNullable<BrowseSnapshot['campaignAvailability']>[number]>(c=>{
+    if(c.ventureId!==id||c.status==='Draft'||campaigns.some(p=>p.id===c.id))return [];
+    try {
+      readCampaign(c);
+      if(c.status==='Paused'||c.status==='Ended')return [{id:c.id,reason:c.status==='Ended'?'ended' as const:'paused' as const}];
+      const targets=c.targetPlotIds.map(target=>raw.find(p=>p.id===target));
+      const empty=targets.length>0&&targets.every(p=>p&&(statusFor(p,scope)!=='Available'||allocated(p,scope.purchases)));
+      return [{id:c.id,reason:empty?'no-eligible-plots' as const:'unavailable' as const}];
+    }catch{return [{id:c.id,reason:'unavailable' as const}];}
+  });
+  return {venture:ventures.find(v=>v.id===id)!,ventures,plots,offers,facts,campaigns,campaignAvailability,capturedAt:at,revision:s.revision,sourceDate:id==='grove'?'2026-11-23':null,simulation:true};
 }

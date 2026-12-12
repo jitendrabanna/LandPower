@@ -31,6 +31,8 @@ before(async()=>{
   await owner.query(readFileSync(new URL('../simplified-signup.sql',import.meta.url),'utf8'));
   await owner.query(readFileSync(new URL('../account-access.sql',import.meta.url),'utf8'));
   await owner.query(readFileSync(new URL('../admin-users.sql',import.meta.url),'utf8'));
+  await owner.query(readFileSync(new URL('../gallery-capacity.sql',import.meta.url),'utf8'));
+  await owner.query(readFileSync(new URL('../public-translations.sql',import.meta.url),'utf8'));
   assert.deepEqual((await owner.query("SELECT to_jsonb(c)-'signup_origin'-'source_profile_id' AS customer FROM rt_customers c WHERE id=$1",[legacyCustomer])).rows[0].customer,before);
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
 });
@@ -108,7 +110,7 @@ test('persistence failure rolls back account, profile, grant consumption and ses
 test('KYC gate is preserved; no signup action creates reservations, allocations, enquiries or source history',async()=>{
   const f=await start();await verify(f);const raw=await service.signup.finish(finish(f),randomUUID()),me=await service.me(raw),journey=new JourneyService(service);
   await denied(service.mutate(raw,me.csrf,'reserve',{operationId:randomUUID(),data:{customerId:me.customer.id,plotId:randomUUID(),expectedRevision:0,acknowledge:true}}),400);
-  await denied(journey.change(raw,me.csrf,{operationId:randomUUID(),action:'book',data:{}}),400);
+  await denied(journey.change(raw,me.csrf,{operationId:randomUUID(),action:'book',data:{}}),409);
   for(const table of ['rt_reservations','rt_projects','rt_plots','rt_demo_journey'])assert.equal((await owner.query('SELECT count(*) FROM '+table)).rows[0].count,'0');
 });
 test('legacy staff/customer credentials and encrypted evidence survive nullable identity migration without verification backfill',async()=>{

@@ -32,11 +32,11 @@ const edit=async(id:string,patch:Record<string,unknown>={},extra:Record<string,u
 const fingerprint=async()=>{const s=(await owner.query('SELECT state FROM rt_demo_journey WHERE id=1')).rows[0].state;return JSON.stringify(s);};
 before(async()=>{
   assert.equal(new URL(process.env.MIGRATION_DATABASE_URL!).pathname,'/postgres');assert.match(name,/^radiant_access_test_[a-f\d]{16}$/);await root.query(`CREATE DATABASE "${name}"`);
-  for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+  for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   await owner.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1)',[JSON.stringify(newState('admin-05b-fixture'))]);
   await provisionDemoAccounts(owner,initial);token=await signin('AdminLP',initial);const a=await service.me(token);csrf=a.csrf;adminId=a.id;
-  const customer=await service.signIn({login:'AaravLP',password:initial},'preservation-fixture'),c=await service.me(customer),journey=new JourneyService(service),quote=await journey.quote(customer,'RO-012');
+  const customer=await service.signIn({login:'AaravLP',password:initial},'preservation-fixture'),c=await service.me(customer),journey=new JourneyService(service,true),quote=await journey.quote(customer,'RO-012');
   await journey.change(customer,c.csrf,{operationId:randomUUID(),action:'book',data:{plotId:quote.plot.id,quote:quote.quote,businessDate:quote.plan.businessDate,planId:quote.plan.selection.kind==='selected'?quote.plan.selection.plan.versionId:undefined,funding:'self',bank:'Demo Bank A',acknowledge:true}});
   await new SiteVisitService(service).submitGeneral({operationId:randomUUID(),identity:'customer',ventureId:'grove',plotId:'RO-013',remarks:'Preserve this existing customer enquiry.',sourceRoute:'#explore'},customer,'preservation-fixture');
   const saved=(await owner.query('SELECT state FROM rt_demo_journey WHERE id=1')).rows[0].state;assert.equal(saved.purchases.length,1);assert.equal(saved.sales.enquiries.length,1);

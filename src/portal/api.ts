@@ -2,7 +2,9 @@ import type { AccountRole } from '../domain/accountAccess.ts';
 import type { WorkspaceModule } from '../domain/workspaceModules.ts';
 export class HttpError extends Error {
   status:number;
-  constructor(status:number,message:string){super(message);this.status=status;}
+  code?:string;
+  field?:string;
+  constructor(status:number,message:string,code?:string,field?:string){super(message);this.status=status;this.code=code;this.field=field;}
 }
 let authEpoch=0;
 export const advanceAuthEpoch=()=>{authEpoch++;};
@@ -14,7 +16,7 @@ export async function api<T>(path:string,body?:unknown,csrf?:string):Promise<T>{
   let result:unknown;
   try{result=await response.json();}catch{throw new HttpError(503,'The server response could not be confirmed.');}
   if(protectedRequest&&captured!==authEpoch)throw new HttpError(499,'The signed-in account changed. This response was discarded.');
-  if(!response.ok){if(protectedRequest&&response.status===401)window.dispatchEvent(new Event('land-power-access-revoked'));throw new HttpError(response.status,(result as {message?:string}).message||'Request could not complete.');}
+  if(!response.ok){if(protectedRequest&&response.status===401)window.dispatchEvent(new Event('land-power-access-revoked'));const failure=result as {message?:string;code?:string;field?:string};throw new HttpError(response.status,failure.message||'Request could not complete.',failure.code,failure.field);}
   return result as T;
 }
 export interface ServerCustomer {id:string;name:string;email:string;mobile:string;location:string|null;aadhaarLast4:string|null;panLast4:string|null;emailVerifiedAt?:string|null;phoneVerifiedAt?:string|null;createdAt?:string}

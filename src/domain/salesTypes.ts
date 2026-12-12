@@ -8,19 +8,20 @@ export interface RequestMessage { id:string; at:string; text:string }
 export interface Enquiry {
   id:string; reference:string; revision:number; customerId:ProfileId|null; ventureId:VentureId|null; plotId:string|null;
   contact:Customer; context:{venture:string;location:string;plot:string|null}; createdAt:string;
-  source:{channel:'Customer website'|'Sales entry'|'Website Site Visit'|'Website enquiry';campaign:{id:string;revision:number;title:string}|null};
+  source:{channel:'Customer website'|'Sales entry'|'Website Site Visit'|'Website enquiry'|'Website chatbot';campaign:{id:string;revision:number;title:string}|null};
   siteVisitRequest?:SiteVisitRequestContext;
-  publicEnquiry?:{type:'General enquiry';queue:'Unassigned Sales';sourceRoute:string};
+  publicEnquiry?:{type:'General enquiry';queue:'Unassigned Sales';sourceRoute:string}&Partial<import('./customerRequest.ts').RequestDetailsV2>;
   progress:EnquiryProgress; messages:RequestMessage[]; events:PublicSalesEvent[];
   notes:{id:string;at:string;text:string}[]; nextAction:string; followUpDate:string;
   privateHistory:{id:string;at:string;action:string;reason:string;previousAction:string;previousDate:string}[];
   linkedPurchaseId:string|null; linkedAt:string|null; linkedQuotationId:string|null;
 }
-export interface SiteVisitRequestContext {
+export interface SiteVisitRequestContext extends Partial<importRequestDetails> {
   type:'Site Visit'; queue:'Unassigned Sales'; preferredDate:string|null; preferredTime:'Any time'|'Morning'|'Afternoon';
   country:string|null; region:string|null; locationSource:'manual'|'unavailable';
   device:'mobile'|'tablet'|'desktop'|'unknown'; browser:string|null; os:string|null; sessionReference:string|null; sourceRoute:string;
 }
+type importRequestDetails = import('./customerRequest.ts').VisitDetailsV2;
 export interface SiteVisit {
   id:string; enquiryId:string; customerId:ProfileId; ventureId:VentureId; plotId:string|null;
   revision:number; scheduledAt:string; location:string; instructions:string; status:VisitStatus;

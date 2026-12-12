@@ -8,10 +8,10 @@ export const PUBLIC_CONTACT = Object.freeze({
   phone: '+91 9573166341',
   telephone: 'tel:+919573166341',
   whatsapp: 'https://wa.me/919573166341',
-  // Display-only values. Never build call/mail destinations from these placeholders.
-  landline: '0891-XXXXXXX',
-  email: 'info@XXXXXXXX.XX',
-  salesEmail: 'sales@XXXXXXXX.XX',
+  // Withheld contact values remain absent; never publish placeholder destinations.
+  landline: null as string|null,
+  email: null as string|null,
+  salesEmail: null as string|null,
   address: 'No. 49-47-9, Flat Nos. 201 & 202, Prathapas Pride, Santhipuram, Akkayapalem, Visakhapatnam – 530016, Andhra Pradesh, India',
 });
 
