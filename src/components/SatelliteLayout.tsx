@@ -1,3 +1,4 @@
+import { VentureLocationMap } from './VentureLocationMap.tsx';
 import {publicText} from '../domain/publicLocale.ts';
 import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
@@ -25,16 +26,17 @@ export function SatelliteLayout(props: Props) {
   const runtime = useRef<{ api: GoogleMapsApi; map: MapInstance; polygons: Map<string, { polygon: PolygonInstance; label: HTMLButtonElement }> } | null>(null);
   useEffect(() => { current.current = props; });
   const { ventureId, geometry, destination, viewport } = props;
+  const showSiteEmbed = !!destination?.embedUrl && (!geometry || !import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim());
   const revision = geometry?.revision ?? 'location';
   const identity = JSON.stringify([ventureId, geometry, destination]);
   useEffect(() => {
-    if (!geometry && !destination) return;
+    if (showSiteEmbed || (!geometry && !destination)) return;
     let active = true, dispose: (() => void) | undefined;
     const off = onMapsFailure(() => { if (active) { dispose?.(); runtime.current = null; setState('error'); } });
     loadGoogleMaps(import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '').then(api => {
       if (!active || !element.current) return;
       const container = element.current;
-      const map = new api.Map(container, { mapTypeId: 'satellite', gestureHandling: 'cooperative',
+      const map = new api.Map(container, { mapTypeId: 'satellite', tilt: 0, heading: 0, gestureHandling: 'cooperative',
         mapTypeControl: false, streetViewControl: false, fullscreenControl: false, zoomControl: true,
         ...(destination ? { center: { lat: destination.point[1], lng: destination.point[0] }, zoom: 17 } : {}) });
       const saved = viewport.current;
@@ -81,7 +83,7 @@ export function SatelliteLayout(props: Props) {
     return () => { active = false; off(); dispose?.(); runtime.current = null; };
     // Identity is stable across price/status/selection updates; those must not refit the map.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [identity, attempt]);
+  }, [identity, attempt, showSiteEmbed]);
   useEffect(() => {
     if (!runtime.current || state !== 'ready') return;
     for (const [id, { polygon, label }] of runtime.current.polygons) {
@@ -98,7 +100,14 @@ export function SatelliteLayout(props: Props) {
     if (parcel && runtime.current) { runtime.current.map.setCenter({ lat: parcel.label[1], lng: parcel.label[0] }); runtime.current.map.setZoom(19); }
     // A fresh inventory object or selection alone must not reset the user's viewport.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.locateSequence, props.locateId]);
+  }, [props.locateSequence, props.locateId, state]);
+  if (showSiteEmbed && destination) return <div className="satellite-layout satellite-location-only">
+    <p className="satellite-note">{copy.locationOnly}</p>
+    <VentureLocationMap destination={destination}/>
+    <div className="satellite-tools"><button className="button secondary" onClick={props.onPlan}>{publicText(locale,'View the plot layout')}</button>
+      <a className="button secondary" href={destination.url} target="_blank" rel="noopener noreferrer">{copy.directions}</a>
+    </div>
+  </div>;
   const directions = destination && <a className="button secondary" href={destination.url} target="_blank" rel="noopener noreferrer">{copy.directions}</a>;
   if (!geometry && !destination) return <div className="satellite-fallback" role="status"><p>{copy.geography}</p><button className="button secondary" onClick={props.onPlan}>{copy.plan}</button></div>;
   return <div className="satellite-layout">

@@ -7,7 +7,7 @@ export function ventureLabel(venture: Venture): string {
   return venture.kind === 'real' ? 'Real venture · Simulated booking' : 'Fictional venture';
 }
 
-export function plotNumber(plot: Plot): string {
+export function plotNumber(plot: Pick<Plot,'id'|'number'|'sitePlan'>): string {
   return plot.number ?? (plot.sitePlan ? String(plot.sitePlan.number) : plot.id);
 }
 

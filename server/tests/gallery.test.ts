@@ -29,7 +29,7 @@ const publish=async(id:string,category='Site views')=>change('edit',{id,title:'A
 const fill=async(count:number,published=false)=>{const ids:string[]=[];for(let i=0;i<count;i++){const r=await upload();ids.push(r.id);if(published)await publish(r.id,i%2?'Roads':'Entrance');}return ids;};
 before(async()=>{
  assert.equal(new URL(process.env.MIGRATION_DATABASE_URL!).pathname,'/postgres');assert.match(name,/^radiant_gallery_test_[a-f\d]{16}$/);await root.query(`CREATE DATABASE "${name}"`);
- for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+ for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
  const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
  await owner.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1)',[JSON.stringify(newState('gallery-preservation'))]);baseline=await state();
  await owner.query("INSERT INTO rt_gallery_ventures(venture_id) VALUES('grove'),('meadows')");

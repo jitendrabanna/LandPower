@@ -18,7 +18,7 @@ test('I2-02 sample-backed sources never become a genuine public discount or rese
 test('I2-02 genuine-rule presentation uses exact basis points and shared exclusions, not a hardcoded offer',()=>{
   const {state,campaign}=fixture();campaign.discountBasisPoints=725;
   // Isolated presentation input only; no runtime switch or source record is introduced.
-  const promotion={...promotionCopy(state,campaign)!,simulated:false},terms=offerTerms(promotion);
+  const source=promotionCopy(state,campaign)!;assert.notEqual(source.kind,'membership');if(source.kind==='membership')throw Error('Expected property campaign');const promotion={...source,simulated:false},terms=offerTerms(promotion);
   assert.equal(terms.percentage,'7.25');assert.match(terms.detail,/Save 7.25% on the base price/);
   assert.match(terms.detail,/Premiums and other charges are excluded/);assert.match(terms.request,/does not reserve/);
   assert.doesNotMatch(terms.detail,/deadline|countdown|Active|configured|source/);

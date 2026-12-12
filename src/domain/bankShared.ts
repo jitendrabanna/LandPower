@@ -4,6 +4,9 @@ import type { DemoState } from './types.ts';
 import type { BankAction, BankResult, BankRoute, BankRouteId, BankState, BankUpdateScenario } from './bankTypes.ts';
 
 export const BANK_ROUTES:readonly BankRoute[]=[{id:'hdfc-demo',name:'HDFC Bank',marker:'Demo routing'},{id:'idbi-demo',name:'IDBI Bank',marker:'Demo routing'}];
+// Preference identities are distinct from historical integration routes; nothing is submitted.
+export const BANK_IDENTITIES = [{id:'hdfc',name:'HDFC Bank',bookingPreference:true},...BANK_ROUTES.map(b=>({id:b.id,name:b.name,bookingPreference:false}))] as const;
+export const BOOKING_REQUEST_BANKS=BANK_IDENTITIES.filter(b=>b.bookingPreference).map(({id,name})=>({id,name}));
 export const BANK_DISCLOSURE='I authorise only the displayed demo package and selected samples for the selected simulated bank route. No real external transmission occurs. This is demonstration authorisation, not legal consent certification.';
 export const emptyBankUpdate=():BankUpdateScenario=>({referralId:null,kind:'No change',amount:null,question:'Fictional demo query: please clarify the stated purpose.',reason:'Fictional demo decision: this demonstration request was declined.',category:null});
 export const newBankState=():BankState=>({version:1,routes:structuredClone([...BANK_ROUTES]),sequence:0,nextRequest:'success',nextUpdate:emptyBankUpdate(),referrals:[],versions:[],grants:[],queries:[],bankEvents:[],publicEvents:[],notes:[],operations:[],recovery:[]});

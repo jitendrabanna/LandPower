@@ -40,11 +40,11 @@ export function useGallery(venture = 'grove', enabled = true) {
   }, [venture, retry, enabled]);
   return { gallery: result.venture === venture ? result.gallery : null, error: result.venture === venture ? result.error : '', reload };
 }
-export function GalleryImage({ media, eager = false, className = '', compact = false }: { media: PublicGalleryMedia; eager?: boolean; className?: string; compact?: boolean }) {
+export function GalleryImage({ media, eager = false, className = '', compact = false, sizes = '(max-width: 600px) 92vw, (max-width: 900px) 45vw, 550px' }: { media: PublicGalleryMedia; eager?: boolean; className?: string; compact?: boolean; sizes?:string }) {
   const read=useTranslatedContent();
   const t=usePublicText(),[failed,setFailed]=useState(''),src=compact?media.thumbnail:media.url;
   if(failed===src)return <span className="lp-image-failure" role="img" aria-label={read(media.alt,'alt',media.translations).text}>{t('The image could not load.')}</span>;
   return <img className={className} src={compact ? media.thumbnail : media.url}
-    {...(!compact && media.width > 480 ? { srcSet: `${media.thumbnail} 480w, ${media.url} ${media.width}w`, sizes: '(max-width: 600px) 92vw, (max-width: 900px) 45vw, 550px' } : {})}
+    {...(!compact && media.width > 480 ? { srcSet: `${media.thumbnail} 480w, ${media.url} ${media.width}w`, sizes } : {})}
     alt={read(media.alt,'alt',media.translations).text} lang={read(media.alt,'alt',media.translations).lang} width={media.width} height={media.height} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={()=>setFailed(src)}/>;
 }

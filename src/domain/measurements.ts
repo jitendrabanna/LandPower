@@ -15,4 +15,4 @@ export function areaUnits(area:number):bigint {
 export const areaText=(area:unknown):string=>typeof area==='number'&&Number.isFinite(area)&&area>0?new Intl.NumberFormat('en-IN',{maximumFractionDigits:0}).format(area):'Unavailable';
 export const areaDescription=(value:string):string=>{const m=value.trim().match(/^(\d+(?:\.\d+)?)\s*(?:sq\s*yd|sq\.?\s*yards?|square\s*yards?)$/i);return m?`${areaText(Number(m[1]))} sq yd`:value;};
 export const sourceDimensions=(record:RiverSourceRecord):string=>`N ${record.north} · E ${record.east} · S ${record.south} · W ${record.west}`;
-export const measurementLabel=(plot:Plot):string=>plot.sourceRecord?'SUDA area':plot.sourceMissing?'Area unverified':plot.sitePlan?'Area · demo':'Area';
+export const measurementLabel=(plot:Pick<Plot,'sourceRecord'|'sourceMissing'|'sitePlan'>):string=>plot.sourceRecord?'SUDA area':plot.sourceMissing?'Area unverified':'Area';

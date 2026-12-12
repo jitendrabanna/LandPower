@@ -1,3 +1,7 @@
+import {publicText} from '../../src/domain/publicLocale.ts';
+import {RequestWorkspaceService} from '../request-workspace.ts';
+import type {HeaderLocale} from '../../src/domain/headerLocale.ts';
+import {WebsiteViewService,websiteBrowse} from '../website-views.ts';
 import { CampaignPromotionService } from '../campaign-promotion.ts';
 import { before,after,test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,7 +35,7 @@ const unrelated=(s:Awaited<ReturnType<typeof state>>)=>{const c=structuredClone(
 
 before(async()=>{
   assert.match(name,/^radiant_sitevisit_test_[a-f0-9]{16}$/);await manager.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   for(const role of ['admin','sales','marketing'])await owner.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[randomUUID(),role,await passwordHash(password),role,'Isolated Visit '+role]);
   sales=await service.signIn({login:'sales',password},'sales');admin=await service.signIn({login:'admin',password},'admin');marketing=await service.signIn({login:'marketing',password},'marketing');csrf=(await service.me(sales)).csrf;
@@ -104,13 +108,13 @@ test('HTTP enforces origin/JSON boundaries, receipt-only POST and no guest enqui
 // Enhancement 02: the same isolated database, canonical campaigns and visit workflow.
 const modern=<T extends object>(extra:T={} as T)=>input({requestVersion:2,identity:'guest',callingCode:'+974',language:'en',remarks:'',visitMode:'self',preferredDate:'',preferredTime:'Any time',...extra});
 
-test('I2-07 four original languages and Unicode text survive HTTP, database, Sales, and exact retry',async()=>{
+test('I2-14 four approved message languages and Unicode contact facts survive HTTP, database, Sales, and exact retry',async()=>{
  const before=await state();
- for(const [language,name,question]of [['en','Fictional Locale Customer','Please explain the documents.'],['te','పరీక్ష కస్టమర్','పత్రాల గురించి వివరించండి.'],['hi','परीक्षण ग्राहक','दस्तावेज़ों के बारे में बताएं।'],['or','ପରୀକ୍ଷା ଗ୍ରାହକ','ଦଲିଲ ବିଷୟରେ କୁହନ୍ତୁ।']]){
+ for(const [language,name]of [['en','Fictional Locale Customer'],['te','పరీక్ష కస్టమర్'],['hi','परीक्षण ग्राहक'],['or','ପରୀକ୍ଷା ଗ୍ରାହକ']]){const question='Please contact me to discuss project documents.';
   const b=modern({name:name+'\u200d',language,remarks:question,visitMode:'pickup',pickup:{address:'12 '+name+' పరీక్ష వీధి',position:{latitude:0,longitude:0,accuracy:8,capturedAt:new Date().toISOString()}},preferredDate:'2027-01-01',preferredTime:'Afternoon'});
   const send=()=>fetch(base+'/api/site-visits',{method:'POST',headers:{Origin:'http://site-visit.test','Content-Type':'application/json'},body:JSON.stringify(b)});
   const response=await send();assert.equal(response.status,200);const result=await response.json()as {reference:string};assert.deepEqual(await (await send()).json(),result);
-  const e=(await workspace.salesInbox(sales)).enquiries.find(e=>e.id===result.reference)!;assert.equal(e.contact.name,b.name);assert.equal(e.messages[0].text,question);assert.equal(e.siteVisitRequest?.language,language);assert.equal(e.siteVisitRequest?.preferredDate,'2027-01-01');assert.deepEqual(e.siteVisitRequest?.pickup?.position,b.pickup.position);
+  const e=(await workspace.salesInbox(sales)).enquiries.find(e=>e.id===result.reference)!;assert.equal(e.contact.name,b.name);assert.equal(e.messages[0].text,publicText(language as HeaderLocale,question));assert.equal((await new RequestWorkspaceService(service).messages(sales,result.reference)).items[0].body,publicText(language as HeaderLocale,question));assert.equal(e.siteVisitRequest?.language,language);assert.equal(e.siteVisitRequest?.preferredDate,'2027-01-01');assert.deepEqual(e.siteVisitRequest?.pickup?.position,b.pickup.position);
   await denied(visits.submit({...b,language:language==='en'?'te':'en'},'','i207-changed-language'),409);
  }
  const saved=await state();assert.equal(saved.sales.enquiries.length,before.sales.enquiries.length+4);assert.deepEqual(unrelated(saved),unrelated(before));assert.deepEqual(saved.sales.visits,before.sales.visits);
@@ -206,10 +210,10 @@ test('I2-05 modern save failure rolls back; same-key recovery and concurrent ret
 });
 test('public campaign endpoint is a safe read; arbitrary preview/redirect fields and public mutation fail',async()=>{
   const before=await state(),promotion=new CampaignPromotionService(service);
-  const data=await promotion.read();assert.ok(data.promotion);assert.equal(data.promotion.discount.basisPoints,200);
+  const data=await promotion.read();assert.ok(data.promotion);assert.equal(data.promotion.discount!.basisPoints,200);
   assert.doesNotMatch(JSON.stringify(data),/targetPlotIds|privateHistory|password|customerId|staffAccess/);
   assert.deepEqual(await state(),before);
-  const response=await fetch(base+'/api/campaign-promotion');assert.equal(response.status,200);assert.deepEqual(await response.json(),data);
+  const response=await fetch(base+'/api/campaign-promotion');assert.equal(response.status,200);assert.deepEqual(await response.json(),await new WebsiteViewService(service).promotion()); // Website policy excludes historical commercial samples; internal read remains intact.
   assert.equal((await fetch(base+'/api/campaign-promotion?preview=true')).status,400);
   assert.equal((await fetch(base+'/api/campaign-promotion?id=missing')).status,200);
   assert.equal((await fetch(base+'/api/campaign-promotion',{method:'POST',headers:{Origin:'http://site-visit.test','Content-Type':'application/json'},body:'{}'})).status,404);
@@ -218,7 +222,7 @@ test('public campaign endpoint is a safe read; arbitrary preview/redirect fields
 test('shared browse snapshot and selected-plot visit remain public-safe, exact-parent checked and persistent',async()=>{
   const original=await state(),v=await journey.venture('grove'),plot=v.plots.find(p=>v.facts[p.id].bookable)!;
   const http=await fetch(base+'/api/ventures/grove');assert.equal(http.status,200);
-  const publicData=await http.json() as typeof v;assert.deepEqual(publicData.facts,v.facts);
+  const publicData=await http.json() as typeof v;assert.deepEqual(publicData.facts,websiteBrowse(original,'grove').facts);assert.doesNotMatch(JSON.stringify(publicData),/"(?:price|rate|premium|bookingAmount)"/);
   assert.doesNotMatch(JSON.stringify(publicData),/"customer"|"documentNo"|"registrationDate"|"profiles"|"notes"|"purchases"|aadhaar/);
   assert.deepEqual(await state(),original);
   for(const extra of [{ventureId:'meadows',plotId:plot.id},{ventureId:null,plotId:plot.id},{ventureId:'grove',plotId:v.plots.find(p=>p.sourceMissing)!.id},{ventureId:'grove',plotId:'missing'}])await denied(visits.submit(input(extra),'','invalid-selected-plot'),400);
@@ -251,3 +255,39 @@ test('normal authenticated campaign edit persists creative copy; shared visit at
   }finally{await owner.query('UPDATE rt_demo_journey SET state=$1 WHERE id=1',[JSON.stringify(original)]);}
 });
 
+
+
+test('I2-14 public contact endpoints reject arbitrary note bodies while approved choices persist once',async()=>{
+ const before=await state(),headers={Origin:'http://site-visit.test','Content-Type':'application/json'};
+ for(const path of ['site-visits','enquiries'])for(const remarks of ['Synthetic INR 987654','Please publish this unrestricted note']){
+ const body=modern({remarks});const response=await fetch(base+'/api/'+path,{method:'POST',headers,body:JSON.stringify(body)});assert.equal(response.status,400);assert.equal((await response.json() as {code:string}).code,'contactChoice');}
+ assert.deepEqual(await state(),before);
+ const payload={operationId:randomUUID(),requestVersion:2,identity:'guest',name:'Synthetic contact choice',mobile:'+97455550101',callingCode:'+974',email:'',ventureId:'grove',language:'or',remarks:'Please arrange a callback.',sourceRoute:'/#contact',requireQuestion:true};
+ const send=()=>fetch(base+'/api/enquiries',{method:'POST',headers,body:JSON.stringify(payload)});const response=await send();assert.equal(response.status,200);const receipt=await response.json() as {reference:string};assert.deepEqual(await (await send()).json(),receipt);
+ const message=(await new RequestWorkspaceService(service).messages(sales,receipt.reference)).items[0];assert.equal(message.state,'Published');assert.equal(message.language,'or');assert.equal(message.body,publicText('or','Please arrange a callback.'));assert.equal((await state()).sales.enquiries.length,before.sales.enquiries.length+1);
+});
+
+test('reference venture publishing is permission checked, replay safe and shared with generic request options',async()=>{
+ const {VentureContentService}=await import('../venture-content.ts'),content=new VentureContentService(service);
+ const s=await state(),before={finance:s.finance,documents:s.documents,plots:s.catalog.plots,campaigns:s.catalog.campaigns,marketing:s.catalog.marketing};
+ s.catalog.ventures.push({id:'palm-springs',name:'Palm Springs',location:'Bhogapuram',region:'Andhra Pradesh',kind:'real',inventoryMode:'reference-only',layoutImage:'/assets/palm-springs-layout.png',prefix:'PS',rate:0,held:[],booked:[],sold:[],restricted:[]});
+ await owner.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1) ON CONFLICT(id) DO UPDATE SET state=EXCLUDED.state',[JSON.stringify(s)]);
+ await denied(content.authoring(customer,'palm-springs'),403);await denied(content.authoring(sales,'palm-springs'),403);await denied(content.authoring('','palm-springs'),401);
+ const a=await content.authoring(marketing,'palm-springs'),m=await service.me(marketing);
+ const input=JSON.parse(readFileSync(new URL('../content/palm-springs/content.json',import.meta.url),'utf8'));
+ const operationId=randomUUID(),scope={familyId:'venture:palm-springs',kind:'venture',ventureId:'palm-springs'};
+ const request={operationId,generation:a.generation,actorId:a.actorId,contextEpoch:a.contextEpoch,action:'save',scope,expected:a.authoring.basis,input};
+ const body={operationId,request};
+ await denied(content.change(sales,csrf,body),403);
+ const saved=await content.change(marketing,m.csrf,body);assert.ok((saved.result as {ok:boolean}).ok);
+ assert.deepEqual(await content.change(marketing,m.csrf,body),saved);
+ assert.ok(!(await content.listings()).some(v=>v.id==='palm-springs'));
+ const reviewed=await content.authoring(marketing,'palm-springs');assert.ok(reviewed.preview);
+ const publishId=randomUUID(),published=await content.change(marketing,m.csrf,{operationId:publishId,request:{operationId:publishId,generation:reviewed.generation,actorId:reviewed.actorId,contextEpoch:reviewed.contextEpoch,scope,expected:reviewed.authoring.basis,action:'publish',review:reviewed.preview.review}});
+ assert.ok((published.result as {ok:boolean}).ok);
+ assert.equal((await content.authoring(admin,'palm-springs')).authoring.status,'Published');
+ assert.equal((await content.listings()).find(v=>v.id==='palm-springs')?.route,'#projects/palm-springs');
+ const option=(await visits.options()).ventures.find(v=>v.id==='palm-springs');assert.ok(option);assert.equal(option.plots.length,0);
+ const view=await new WebsiteViewService(service).browse('palm-springs');assert.equal(view.presentation?.heading,'Palm Springs');assert.equal(view.plots.length,0);
+ const after=await state();assert.deepEqual({finance:after.finance,documents:after.documents,plots:after.catalog.plots,campaigns:after.catalog.campaigns,marketing:after.catalog.marketing},before);
+});

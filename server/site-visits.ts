@@ -1,3 +1,8 @@
+import {botCheckpoint} from './bot-protection.ts';
+import {ventureRoute} from '../src/domain/ventureRoutes.ts';
+import {publicContactTemplate} from '../src/domain/publicContact.ts';
+import {REQUEST_MESSAGE_TEMPLATES} from '../src/domain/requestWorkspace.ts';
+import {publicText} from '../src/domain/publicLocale.ts';
 import type { PoolClient } from 'pg';
 import type { DatabaseService } from './service.ts';
 import { JourneyService } from './journey.ts';
@@ -8,7 +13,7 @@ import { eligiblePromotion } from '../src/domain/campaignPromotion.ts';
 import { campaignsIn } from '../src/domain/offers.ts';
 import type { Enquiry, SiteVisitRequestContext } from '../src/domain/salesTypes.ts';
 import { plotNumber } from '../src/domain/catalog.ts';
-import type { ProfileId } from '../src/domain/types.ts';
+import type { DemoState, ProfileId } from '../src/domain/types.ts';
 import { readState } from '../src/persistence/demoStorage.ts';
 import { validateCustomerRequest, RequestFieldError } from '../src/domain/customerRequest.ts';
 import type { RequestLanguage, VisitMode } from '../src/domain/customerRequest.ts';
@@ -45,7 +50,7 @@ export class SiteVisitService {
   constructor(service:DatabaseService){this.service=service;}
   async choices(){return this.service.transaction(async db=>{
     const s=readState(JSON.stringify(await new JourneyService(this.service).state(db)));
-    return {ventures:s.catalog.ventures.filter(v=>PUBLIC_BROWSE_VENTURES.includes(v.id)).map(v=>({id:v.id,name:v.name,kind:v.kind,href:v.id==='grove'?'#projects/river-oaks-phase-ii':'#explore?venture='+encodeURIComponent(v.id)}))};
+    return {ventures:s.catalog.ventures.filter(v=>PUBLIC_BROWSE_VENTURES.includes(v.id)).map(v=>({id:v.id,name:v.name,kind:v.kind,href:ventureRoute(v.id)??'#explore?venture='+encodeURIComponent(v.id)}))};
   });}
   async options(){return this.service.transaction(async db=>{
     const s=readState(JSON.stringify(await new JourneyService(this.service).state(db)));
@@ -73,7 +78,7 @@ export class SiteVisitService {
       const customerId=await this.customer(db,session);
       if(modern&&!!customerId!==(b.identity==='customer'))fail(401,'Your sign-in state changed. Review this request before submitting.');
       if(general&&!!customerId!==expectedCustomer)fail(401,'Your sign-in state changed. Review this enquiry before submitting.');
-      const actor=general&&customerId?await this.service.actor(db,session):null;
+      const actor=customerId?await this.service.actor(db,session):null;
       const table=general?'rt_public_enquiry_requests':'rt_site_visit_requests';
       const prior=(await db.query('SELECT '+(general?'account_id':'customer_id')+' AS owner,fingerprint,reference FROM '+table+' WHERE id=$1',[b.id])).rows[0];
       if(prior){if(prior.owner!==(general?actor?.id??null:customerId)||prior.fingerprint!==fingerprint)fail(409,'This submission key belongs to different request details. Recover the original unchanged request.');return {reference:prior.reference as string};}
@@ -88,16 +93,25 @@ export class SiteVisitService {
       if(b.campaignId&&!candidate)fail(400,'The campaign context is unavailable for this venture.');
       if(b.campaignId&&!campaign)fail(409,'This offer is no longer available. Your details are retained; continue without the offer or review the current campaign.','offer');
       let profileId:ProfileId|null=null;
-      if(customerId){const c=(await db.query('SELECT name,email,mobile,source_profile_id FROM rt_customers WHERE id=$1',[customerId])).rows[0];if(!c)fail(403,'Customer context is unavailable.');profileId=(c.source_profile_id??'customer-'+customerId) as ProfileId;s.profiles=s.profiles.filter(p=>p.id!==profileId);s.profiles.push({id:profileId,name:c.name,email:c.email,mobile:c.mobile});if(general&&!modern){b.name=c.name;b.email=c.email;b.mobile=internationalPhone(c.mobile);}}
+      if(customerId){const c=(await db.query('SELECT name,email,mobile,source_profile_id FROM rt_current_customer_contacts WHERE id=$1',[customerId])).rows[0];if(!c)fail(403,'Customer context is unavailable.');profileId=(c.source_profile_id??'customer-'+customerId) as ProfileId;s.profiles=s.profiles.filter(p=>p.id!==profileId);s.profiles.push({id:profileId,name:c.name,email:c.email,mobile:c.mobile});if(general&&!modern){b.name=c.name;b.email=c.email;b.mobile=internationalPhone(c.mobile);}}
       const id='ENQ-'+String(++s.sales.sequence).padStart(4,'0');
       const enquiry:Enquiry={id,reference:id,revision:0,customerId:profileId,ventureId:venture?.id??null,plotId:plot?.id??null,contact:{name:b.name,email:b.email,mobile:b.mobile},context:{venture:venture?.name??'Help me choose',location:venture?.location??'Venture not selected',plot:plot?plotNumber(plot):null},createdAt:at,source:{channel:'Website Site Visit',campaign:campaign?{id:campaign.id,revision:campaign.revision,title:campaign.title}:null},siteVisitRequest:b.context,progress:'New',messages:[{id:b.id,at,text:b.remarks||'Site-visit request. Please contact me to discuss the arrangements.'}],events:[{id:b.id,at,kind:'received'}],notes:[],nextAction:'',followUpDate:'',privateHistory:[],linkedPurchaseId:null,linkedAt:null,linkedQuotationId:null};
       if(general){delete enquiry.siteVisitRequest;enquiry.source.channel=b.context.chatbot?'Website chatbot':'Website enquiry';enquiry.publicEnquiry={type:'General enquiry',queue:'Unassigned Sales',sourceRoute:b.context.sourceRoute,...(modern?{requestVersion:2,language:b.context.language,callingCode:b.context.callingCode}:{}),...(b.context.chatbot?{chatbot:b.context.chatbot}:{})};
         const topic=FAQS.find(f=>f.id===b.context.chatbot?.topicId);
         enquiry.messages[0].text=b.remarks||(b.context.chatbot?.intent==='callback'?'Callback requested. Please call me about my enquiry.':topic?'Follow-up requested: '+chatText('en',`faq.${topic.key}`):'Please contact me about this venture.');}
-      s.sales.enquiries.push(enquiry);s.revision++;
-      await db.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1) ON CONFLICT(id) DO UPDATE SET state=EXCLUDED.state,revision=rt_demo_journey.revision+1',[JSON.stringify(s)]);
+      const approvedTemplate=publicContactTemplate(b.remarks);
+      if(approvedTemplate&&modern){const language=b.context.language!;enquiry.messages[0].text=publicText(language,REQUEST_MESSAGE_TEMPLATES[approvedTemplate].text);enquiry.messages[0].requestMeta={authorId:actor?.id??'guest',author:'customer',language,templateId:approvedTemplate,source:'Website'};}
+      await botCheckpoint(db,actor?.id??null,b.id,fingerprint);
+      await persistSalesEnquiry(db,s,enquiry);
       await db.query('INSERT INTO '+table+'(id,'+(general?'account_id':'customer_id')+',fingerprint,reference,created_at) VALUES($1,$2,$3,$4,$5)',[b.id,general?actor?.id??null:customerId,fingerprint,id,at]);
+      await this.service.business(db,{operationId:b.id,type:general?'enquiry_received':'visit_requested',entity:'enquiry',entityId:id,reference:id,revision:enquiry.revision,actorId:actor?.id??null,actorType:actor?'account':'guest',ventureId:enquiry.ventureId,plotId:enquiry.plotId,acquisition:enquiry.publicEnquiry?.chatbot?'chatbot':campaign?'campaign':'website'});
       return {reference:id};
     });
   }
+}
+
+/** Shared canonical Sales write; callers hold its advisory lock and their receipt transaction. */
+export async function persistSalesEnquiry(db:PoolClient,state:DemoState,enquiry:Enquiry){
+ state.sales.enquiries.push(enquiry);state.revision++;
+ await db.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1) ON CONFLICT(id) DO UPDATE SET state=EXCLUDED.state,revision=rt_demo_journey.revision+1',[JSON.stringify(state)]);
 }

@@ -1,0 +1,378 @@
+{
+  "version": 1,
+  "images": [
+    [
+      "entrance",
+      3,
+      [
+        536,
+        1,
+        1063,
+        711
+      ],
+      "Entrance concept",
+      "Bali-inspired entrance arch and palm-lined streets shown in a project illustration.",
+      "Entrance",
+      false,
+      false
+    ],
+    [
+      "resort",
+      4,
+      [
+        1,
+        171,
+        929,
+        690
+      ],
+      "Resort concept",
+      "Project illustration of the man-made beach and clubhouse concept.",
+      "Site views",
+      false,
+      true
+    ],
+    [
+      "linear-park",
+      4,
+      [
+        994,
+        172,
+        511,
+        305
+      ],
+      "Linear park and fountain",
+      "Project illustration of the linear park, fountain and landscaped paths.",
+      "Site views",
+      false,
+      false
+    ],
+    [
+      "garden-cabanas",
+      4,
+      [
+        994,
+        556,
+        511,
+        305
+      ],
+      "Garden cabanas",
+      "Project illustration of shaded garden cabanas and seating.",
+      "Site views",
+      false,
+      false
+    ],
+    [
+      "master-plan",
+      2,
+      [
+        658,
+        72,
+        890,
+        1001
+      ],
+      "Master-plan illustration",
+      "Aerial master-plan illustration of Palm Springs.",
+      "Site views",
+      true,
+      false
+    ],
+    [
+      "sports",
+      5,
+      [
+        57,
+        215,
+        447,
+        507
+      ],
+      "Sports and fitness concept",
+      "Project illustration of outdoor sports courts.",
+      "Site views",
+      false,
+      false
+    ],
+    [
+      "wellness",
+      5,
+      [
+        578,
+        215,
+        447,
+        507
+      ],
+      "Wellness concept",
+      "Project illustration of the yoga deck and landscaped relaxation spaces.",
+      "Site views",
+      false,
+      false
+    ],
+    [
+      "community",
+      5,
+      [
+        1099,
+        215,
+        447,
+        507
+      ],
+      "Community facilities concept",
+      "Project illustration of indoor community spaces.",
+      "Site views",
+      false,
+      false
+    ],
+    [
+      "location-illustration",
+      6,
+      [
+        803,
+        1,
+        796,
+        665
+      ],
+      "Illustrated location map",
+      "Brochure location illustration for reference; contact the team to plan your visit.",
+      "Site views",
+      false,
+      false
+    ]
+  ],
+  "assets": [
+    {
+      "id": "entrance",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 3,
+      "regionAt1600": [
+        536,
+        1,
+        1063,
+        711
+      ],
+      "filename": "entrance.webp",
+      "title": "Entrance concept",
+      "caption": "Bali-inspired entrance arch and palm-lined streets shown in a project illustration.",
+      "alt": "Bali-inspired entrance arch and palm-lined streets shown in a project illustration.",
+      "category": "Entrance",
+      "cover": false,
+      "hero": false,
+      "width": 2000,
+      "height": 1338,
+      "bytes": 428164,
+      "sha256": "c50ee186843bb845eaf1866e2322350ad0d12c3378870be527476968e6e8b2e0",
+      "use": "Layout companion image and gallery",
+      "path": "server/content/palm-springs/entrance.webp"
+    },
+    {
+      "id": "resort",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 4,
+      "regionAt1600": [
+        1,
+        171,
+        929,
+        690
+      ],
+      "filename": "resort.webp",
+      "title": "Resort concept",
+      "caption": "Project illustration of the man-made beach and clubhouse concept.",
+      "alt": "Project illustration of the man-made beach and clubhouse concept.",
+      "category": "Site views",
+      "cover": false,
+      "hero": true,
+      "width": 2000,
+      "height": 1485,
+      "bytes": 692044,
+      "sha256": "1342430390ac41a9d18dfd37775b674724b7ed8cfa147c92d0d22a85882c8d41",
+      "use": "Hero and gallery",
+      "path": "server/content/palm-springs/resort.webp"
+    },
+    {
+      "id": "linear-park",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 4,
+      "regionAt1600": [
+        994,
+        172,
+        511,
+        305
+      ],
+      "filename": "linear-park.webp",
+      "title": "Linear park and fountain",
+      "caption": "Project illustration of the linear park, fountain and landscaped paths.",
+      "alt": "Project illustration of the linear park, fountain and landscaped paths.",
+      "category": "Site views",
+      "cover": false,
+      "hero": false,
+      "width": 1278,
+      "height": 763,
+      "bytes": 386966,
+      "sha256": "ede578877391150007a6c54cf98ae46303c990ca3ff34210f5d4cfcd6f6d55d4",
+      "use": "Gallery",
+      "path": "server/content/palm-springs/linear-park.webp"
+    },
+    {
+      "id": "garden-cabanas",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 4,
+      "regionAt1600": [
+        994,
+        556,
+        511,
+        305
+      ],
+      "filename": "garden-cabanas.webp",
+      "title": "Garden cabanas",
+      "caption": "Project illustration of shaded garden cabanas and seating.",
+      "alt": "Project illustration of shaded garden cabanas and seating.",
+      "category": "Site views",
+      "cover": false,
+      "hero": false,
+      "width": 1278,
+      "height": 763,
+      "bytes": 429812,
+      "sha256": "ec2eb85af80994050249bf10c21588f3f50d8bbebd41691318c80e165d4ffb0c",
+      "use": "Gallery",
+      "path": "server/content/palm-springs/garden-cabanas.webp"
+    },
+    {
+      "id": "master-plan",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 2,
+      "regionAt1600": [
+        658,
+        72,
+        890,
+        1001
+      ],
+      "filename": "master-plan.webp",
+      "title": "Master-plan illustration",
+      "caption": "Aerial master-plan illustration of Palm Springs.",
+      "alt": "Aerial master-plan illustration of Palm Springs.",
+      "category": "Site views",
+      "cover": true,
+      "hero": false,
+      "width": 2000,
+      "height": 2250,
+      "bytes": 1257060,
+      "sha256": "3d0731bd831b7332def96de1b16dbfdbb19e62a45354c9b3a167b6a147994e75",
+      "use": "Project listings and gallery",
+      "path": "server/content/palm-springs/master-plan.webp"
+    },
+    {
+      "id": "sports",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 5,
+      "regionAt1600": [
+        57,
+        215,
+        447,
+        507
+      ],
+      "filename": "sports.webp",
+      "title": "Sports and fitness concept",
+      "caption": "Project illustration of outdoor sports courts.",
+      "alt": "Project illustration of outdoor sports courts.",
+      "category": "Site views",
+      "cover": false,
+      "hero": false,
+      "width": 1118,
+      "height": 1268,
+      "bytes": 517816,
+      "sha256": "6537c7cf57dbda3f84d1fa610b7e17d1fda2360697803e256e9d0331dd73764a",
+      "use": "Gallery",
+      "path": "server/content/palm-springs/sports.webp"
+    },
+    {
+      "id": "wellness",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 5,
+      "regionAt1600": [
+        578,
+        215,
+        447,
+        507
+      ],
+      "filename": "wellness.webp",
+      "title": "Wellness concept",
+      "caption": "Project illustration of the yoga deck and landscaped relaxation spaces.",
+      "alt": "Project illustration of the yoga deck and landscaped relaxation spaces.",
+      "category": "Site views",
+      "cover": false,
+      "hero": false,
+      "width": 1118,
+      "height": 1268,
+      "bytes": 560910,
+      "sha256": "542a5abf2e7cdd23d7f02a3369446b9175f8c46e30b7587c61ba24de9a353bf2",
+      "use": "Gallery",
+      "path": "server/content/palm-springs/wellness.webp"
+    },
+    {
+      "id": "community",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 5,
+      "regionAt1600": [
+        1099,
+        215,
+        447,
+        507
+      ],
+      "filename": "community.webp",
+      "title": "Community facilities concept",
+      "caption": "Project illustration of indoor community spaces.",
+      "alt": "Project illustration of indoor community spaces.",
+      "category": "Site views",
+      "cover": false,
+      "hero": false,
+      "width": 1118,
+      "height": 1268,
+      "bytes": 423048,
+      "sha256": "33731580a3c87c2db76ef690e7f68e24c9e2d56b697ec0349813b6e8ce45f070",
+      "use": "Gallery",
+      "path": "server/content/palm-springs/community.webp"
+    },
+    {
+      "id": "location-illustration",
+      "source": "Palm-Springs Brochure_18wX13h (1).pdf",
+      "page": 6,
+      "regionAt1600": [
+        803,
+        1,
+        796,
+        665
+      ],
+      "filename": "location-illustration.webp",
+      "title": "Illustrated location map",
+      "caption": "Brochure location illustration for reference; contact the team to plan your visit.",
+      "alt": "Brochure location illustration for reference; contact the team to plan your visit.",
+      "category": "Site views",
+      "cover": false,
+      "hero": false,
+      "width": 1990,
+      "height": 1663,
+      "bytes": 149856,
+      "sha256": "02a802ba247b3bc9cd9b448418c6ce845ae3e5dd4572376be22db42e007f745e",
+      "use": "Gallery",
+      "path": "server/content/palm-springs/location-illustration.webp"
+    }
+  ],
+  "layout": {
+    "source": "D:/Temp/codex-clipboard-5f02a542-86b2-41db-9bce-0a30a2e49a78.png",
+    "requestedSourceName": "9bf3e175-3f72-4604-bcfb-c348016e413c.jpeg (not present)",
+    "path": "/assets/palm-springs-layout.png",
+    "width": 714,
+    "height": 1280,
+    "sha256": "acea83b58d397c494bb06ca10a33a71a5aae93632bc06568be2bcffbc48a8542",
+    "use": "Complete numbered layout; view only"
+  },
+  "membership": {
+    "page": 6,
+    "regionAt1600": [
+      0,
+      818,
+      800,
+      337
+    ],
+    "file": "verification/palm-springs/membership-source.webp",
+    "use": "Private source note for Prompt 3 only"
+  }
+}

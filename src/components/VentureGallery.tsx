@@ -5,7 +5,7 @@ import type {PublicGallery,PublicGalleryMedia} from '../domain/gallery.ts';
 import {GalleryImage,useGallery} from './GalleryMedia.tsx';
 import {Modal} from './shared.tsx';
 import '../venture-gallery.css';
-export function LoadedGallery(){const read=useGallery();return <VentureGallery gallery={read.gallery} error={read.error} onRetry={read.reload}/>;}
+export function LoadedGallery({ventureId='grove'}:{ventureId?:string}){const read=useGallery(ventureId);return <VentureGallery gallery={read.gallery} error={read.error} onRetry={read.reload}/>;}
 function FullPhotograph({photo}:{photo:PublicGalleryMedia}){
   const t=usePublicText(),read=useTranslatedContent(),[failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
   return failed?<div className="lp-image-failure" role="alert"><p>{t('The image could not load.')}</p><button className="button secondary" onClick={()=>{setFailed(false);setAttempt(n=>n+1);}}>{t('Retry image')}</button></div>:<img key={attempt} src={photo.url} alt={read(photo.alt,'alt',photo.translations).text} lang={read(photo.alt,'alt',photo.translations).lang} width={photo.width} height={photo.height} onError={()=>setFailed(true)}/>;

@@ -1,3 +1,5 @@
+import {ventureRoute} from '../domain/ventureRoutes.ts';
+import {usePublicText} from '../components/usePublicText.ts';
 import {TranslationEditor} from '../components/TranslationEditor.tsx';
 import {galleryTranslationSource} from '../domain/contentTranslations.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -11,7 +13,7 @@ import '../venture-gallery.css';
 type Upload = { id: string; file: File; preview: string; error: string; done: boolean };
 type Request = { ventureId: string; operationId: string; expectedRevision: number; action: string; data: unknown };
 type Pending = { body: Request; uploadId?: string };
-const ventureName = (id: string) => id === 'grove' ? 'River Oaks Phase-II' : 'Radiant Meadows';
+const ventureName = (id: string) => id === 'grove' ? 'River Oaks Phase-II' : id === 'palm-springs' ? 'Palm Springs' : 'Radiant Meadows';
 function fileError(file: File) {
   if (file.size > MAX_GALLERY_IMAGE_BYTES) return 'Image exceeds 8 MB. Choose a smaller file.';
   if (!file.size || !(GALLERY_MIME_TYPES as readonly string[]).includes(file.type)) return 'Choose a JPEG, PNG or WebP image.';
@@ -147,7 +149,7 @@ export function GalleryManager({ session, onRevoked }: { session: Session; onRev
     <p className="eyebrow">Marketing / Venture photographs</p><h1>Venture photographs</h1><p>Manage the photographs shown on each venture page.</p>
     <div className="gallery-management-bar"><label>Venture<select value={venture} disabled={busy || recover || denied} onChange={e => chooseVenture(e.target.value)}>{assignments.map(a => <option key={a.ventureId} value={a.ventureId}>{ventureName(a.ventureId)}</option>)}</select></label>
       {gallery && <strong className="gallery-count">{gallery.managedCount} of {MAX_GALLERY_PHOTOS} photos</strong>}
-      <div className="gallery-primary-actions">{venture === 'grove' && <a className="button secondary" href="/#projects/river-oaks-phase-ii?section=gallery" target="_blank" rel="noreferrer">View public gallery</a>}
+      <div className="gallery-primary-actions">{ventureRoute(venture) && <a className="button secondary" href={'/'+ventureRoute(venture)+'?section=gallery'} target="_blank" rel="noreferrer">View public gallery</a>}
         <input ref={chooser} type="file" hidden multiple accept={GALLERY_MIME_TYPES.join(',')} disabled={busy || recover || !gallery || slots === 0 || !canChange} onChange={e => { choose(e.target.files); e.target.value = ''; }}/>
         <button className="button primary" disabled={busy || recover || !gallery || slots === 0 || !canChange} onClick={() => chooser.current?.click()}>Add Photos</button>
       </div>
@@ -172,12 +174,13 @@ export function GalleryManager({ session, onRevoked }: { session: Session; onRev
   </section>;
 }
 function GalleryEditor({media: m, venture, busy, onSave, onMove, first, last}: {media:GalleryMedia; venture:string; busy:boolean; onSave:(action:string, data:unknown)=>Promise<boolean>; onMove:(delta:number)=>void; first:boolean; last:boolean}) {
+  const t=usePublicText();
   const [draft, setDraft] = useState({title:m.title, caption:m.caption, alt:m.alt, category:m.category, state:m.state,translations:m.translations}), [error, setError] = useState(''), [reading, setReading] = useState(false);
   const active = useRef(true); useEffect(() => { active.current = true; return () => {active.current = false;}; }, []);
   return <article className="gallery-edit-card"><img src={m.thumbnail} alt={m.alt || 'Unpublished photograph preview'} width={m.width} height={m.height} loading="lazy" decoding="async"/>
     <div className="gallery-card-caption"><strong>{m.title}</strong><button className="text-button" disabled={busy || reading} aria-label={'Remove ' + m.title} onClick={() => { if (window.confirm(`Remove “${m.title}” from ${venture}’s gallery? Its stored image will remain available to existing uses.`)) void onSave('remove', {id:m.id}); }}>Remove</button></div>
     <small>{m.state === 'published' ? 'Published' : 'Draft'}{m.cover ? ' · Cover' : ''}{m.hero ? ' · Hero' : ''}</small>
-    <details><summary>Edit details</summary><div className="gallery-editor-fields">
+    {m.contentRestricted?<p role="status">{t('This photograph’s details require review before website editing. Its original content is preserved.')}</p>:<details><summary>Edit details</summary><div className="gallery-editor-fields">
       {(['title','caption','alt'] as const).map(key => <label key={key}>{key === 'alt' ? 'Alternative text' : key === 'caption' ? 'Caption' : 'Title'}{key === 'caption' ? <textarea value={draft[key]} maxLength={600} disabled={busy} onChange={e => setDraft({...draft, [key]:e.target.value})}/> : <input value={draft[key]} maxLength={key === 'title' ? 120 : 300} disabled={busy} onChange={e => setDraft({...draft, [key]:e.target.value})}/>}</label>)}
       <label>Category<select value={draft.category} disabled={busy} onChange={e => setDraft({...draft, category:e.target.value})}>{GALLERY_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
       <label>Visibility<select value={draft.state} disabled={busy} onChange={e => setDraft({...draft, state:e.target.value as 'draft'|'published'})}><option value="draft">Draft</option><option value="published">Published</option></select></label>
@@ -185,6 +188,6 @@ function GalleryEditor({media: m, venture, busy, onSave, onMove, first, last}: {
       <div className="gallery-edit-actions"><button className="button secondary" disabled={busy || m.state !== 'published' || m.cover} onClick={() => void onSave('cover',{id:m.id})}>Use as cover</button><button className="button secondary" disabled={busy || m.state !== 'published' || m.hero} onClick={() => void onSave('hero',{id:m.id})}>Use as hero</button><button disabled={busy || first} onClick={() => onMove(-1)}>Move earlier</button><button disabled={busy || last} onClick={() => onMove(1)}>Move later</button></div>
       <label>Replace image<input type="file" accept={GALLERY_MIME_TYPES.join(',')} disabled={busy || reading} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; const invalid = fileError(file); if (invalid) {setError(invalid); return;} setReading(true); void encoded(file).then(base64 => {if (active.current) return onSave('replace',{id:m.id, filename:file.name, base64});}).catch(e => {if (active.current) setError(e.message);}).finally(() => {if (active.current) setReading(false);}); }}/></label>
       {error && <p role="alert">{error}</p>}
-    </div></details>
+    </div></details>}
   </article>;
 }

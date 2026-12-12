@@ -1,3 +1,5 @@
+import { VentureLocationMap } from './VentureLocationMap.tsx';
+import { Icon } from './Icon.tsx';
 import { usePublicText } from './usePublicText.ts';
 import { useState } from 'react';
 import type { VenturePublicFacts } from '../config/venturePublicFacts.ts';
@@ -30,9 +32,25 @@ export function RegistrationDetails({ facts }: { facts: VenturePublicFacts | nul
   </div>;
 }
 export function VentureLocation({ facts, onVisit }: { facts: VenturePublicFacts | null; onVisit(): void }) {
-  const t=usePublicText();
-  return <section id="venture-location" className="phase-section"><p className="lp-eyebrow">{t("Plan your visit")}</p><h2>{t("Location & connectivity")}</h2><div className="phase-two-col">
-    <div>{facts?.location && <p className="venture-address">{facts.location}</p>}<p>{t("Contact our team to confirm the meeting point before travelling.")}</p><div className="lp-actions">{facts?.destination && <a className="lp-button lp-button-outline" href={facts.destination.url} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps")}</a>}<button className="lp-button" onClick={onVisit}>{t("Request location information")}</button></div></div>
+  const t=usePublicText(), destination=facts?.destination;
+  return <section id="venture-location" className="phase-section">
+    <p className="lp-eyebrow">{t("Plan your visit")}</p>
+    <h2>{t("Location & connectivity")}</h2>
+    {destination && <p className="venture-location-intro">{t('Find {place} and plan your site visit.',{place:destination.label})}</p>}
+    <div className={destination?.embedUrl?'venture-location-grid':'phase-two-col'}>
+      {destination?.embedUrl && <VentureLocationMap destination={destination}/>}
+      <div className="venture-location-card">
+        {destination && <h3>{destination.label}</h3>}
+        {(destination?.address||facts?.location) && <p className="venture-address"><Icon name="pin"/><span>{destination?.address||facts?.location}</span></p>}
+        <p className="lp-eyebrow">{t("Plan your visit")}</p>
+        <div className="venture-location-actions">
+          {destination?.directionsUrl && <a className="lp-button lp-button-gold" href={destination.directionsUrl} target="_blank" rel="noopener noreferrer">{t("Get directions")}</a>}
+          {destination && <a className="lp-button lp-button-outline" href={destination.url} target="_blank" rel="noopener noreferrer">{t("Open in Google Maps")}</a>}
+          <button className="lp-button lp-button-outline" onClick={onVisit}>{t("Book a Site Visit")}</button>
+        </div>
+        <p className="venture-location-help">{t("Contact our team to confirm the meeting point before travelling.")}</p>
+      </div>
+    </div>
     {!!facts?.nearby.length && <ul className="venture-nearby">{facts.nearby.map(place => <li key={place.url}><span className="lp-eyebrow">{t(place.category)}</span><h3>{place.name}</h3><p>{t(place.description)}</p><a href={place.url} target="_blank" rel="noopener noreferrer">{t("View location")}</a></li>)}</ul>}
-  </div></section>;
+  </section>;
 }

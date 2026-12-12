@@ -28,6 +28,7 @@ export function initialBrowsePreferences(): BrowsePreferences {
   return {ventureId:'grove', layout:'layout', ventures:{
     grove:{selectedId:'RO-012', filters:{...EMPTY_FILTERS}},
     meadows:{selectedId:'B-12', filters:{...EMPTY_FILTERS}},
+    'palm-springs':{selectedId:'',filters:{...EMPTY_FILTERS}},
   }};
 }
 interface Props { state: DemoState; store: DemoStore; storageError: string; preferences: BrowsePreferences; onPreferences: Dispatch<SetStateAction<BrowsePreferences>>; onBook: (plot: Plot) => void; onEnquire:(ventureId:VentureId,plotId?:string,campaignId?:string)=>void }

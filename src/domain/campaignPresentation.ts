@@ -1,3 +1,4 @@
+import {MEMBERSHIP_LIMITS} from './membershipCampaign.ts';
 /** Optional creative fields only. Campaign lifecycle, targets and pricing stay in D03. */
 import {readTranslations} from './contentTranslations.ts';
 import type {ContentTranslations} from './contentTranslations.ts';
@@ -15,6 +16,6 @@ export function readPresentation(value:unknown):CampaignPresentation {
     result[key]=text.trim();
   }
   if(!Number.isSafeInteger(result.priority)||result.priority<0||result.priority>999)throw Error('Display priority must be a whole number from 0 to 999.');
-  if(v.translations!==undefined)result.translations=readTranslations(v.translations,{eyebrow:120,headline:240,message:1000,details:2000});
+  if(v.translations!==undefined)result.translations=readTranslations(v.translations,{eyebrow:120,headline:240,message:1000,details:2000,...MEMBERSHIP_LIMITS});
   return result;
 }

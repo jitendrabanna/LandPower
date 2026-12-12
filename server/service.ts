@@ -1,3 +1,9 @@
+import {WhatsAppService} from './whatsapp.ts';
+import type {WaBusinessInput} from '../src/domain/whatsappBusiness.ts';
+import {botCheckpoint,botReplay} from './bot-protection.ts';
+import {currentAccountContact} from './account-contacts.ts';
+import {runtimeOutboundAdapters,assertAdapterIsolation} from './outbound-adapters.ts';
+import type {OutboundAdapters} from './outbound-adapters.ts';
 import { randomUUID } from 'node:crypto';
 import { CustomerActivation } from './customer-activation.ts';
 import { CustomerSignup } from './signup.ts';
@@ -16,12 +22,15 @@ type Result = Record<string, unknown>;
 const customerColumns = 'id, name, email, mobile, location, aadhaar_last4 AS "aadhaarLast4", pan_last4 AS "panLast4", email_verified_at AS "emailVerifiedAt", phone_verified_at AS "phoneVerifiedAt", created_at AS "createdAt"';
 const reservationColumns = 'id, reference, customer_id AS "customerId", customer_name AS "customerName", project_name AS "projectName", plot_number AS "plotNumber", price_paise::text AS "pricePaise", status, created_at AS "createdAt"';
 export class DatabaseService {
-  pool: Pool; secrets: Secrets; activation:CustomerActivation;signup:CustomerSignup;
-  constructor(pool: Pool, secrets: Secrets, provider:VerificationProvider=verificationProvider()) {
+  outbound:OutboundAdapters; pool: Pool; secrets: Secrets; activation:CustomerActivation;signup:CustomerSignup;
+  constructor(pool: Pool, secrets: Secrets, provider:VerificationProvider=verificationProvider(),outbound:OutboundAdapters=runtimeOutboundAdapters()) {
+    assertAdapterIsolation(pool.options.connectionString,outbound);this.outbound=outbound;
     if(provider.testOnly){const url=pool.options.connectionString?new URL(pool.options.connectionString):null;
       if(!url||!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||!/^\/radiant_signup_(test|review)_[a-f\d]{16}$/.test(url.pathname))throw Error('Simulated verification requires an isolated local signup test database.');}
     this.pool = pool; this.secrets = secrets; this.activation=new CustomerActivation(this,provider);this.signup=new CustomerSignup(this,provider);
   }
+  whatsapp:WhatsAppService|null=null;
+  async business(db:PoolClient,input:WaBusinessInput){this.whatsapp??=new WhatsAppService(this,process.env.APP_ORIGIN||'http://127.0.0.1:5183');return this.whatsapp.business(db,input);}
   async transaction<T>(fn: (db: PoolClient) => Promise<T>): Promise<T> {
     const db = await this.pool.connect();
     try { await db.query('BEGIN'); const result = await fn(db); await db.query('COMMIT'); return result; }
@@ -41,8 +50,11 @@ export class DatabaseService {
   permission(actor: Actor, action: string) {
     if(action==='administration:user'){this.admin(actor);return;}
     if(action.startsWith('workspace:')){const modules:Record<string,string[]>={inventory:['workspace'],marketing:['campaigns'],sales:['sales'],finance:['finance'],documents:['documents'],registration:['registration'],support:['support'],bank:['bank-loans'],website:['website-content'],administration:['administration']};if(!modules[action.slice(10)]?.some(m=>permissionAllowed(actor.role,actor.permission_overrides,m,'change')))fail(403,'This outcome is unavailable to your current access.');return;}
+    if(action==='request-integrations'){if(actor.role!=='customer')this.staff(actor,'change');return;}
+    if(action==='sales-workspace'){this.staff(actor,'change');return;}
+    if(action==='request-workspace'){if(actor.role==='customer')return;this.staff(actor,'change');return;}
     if(action==='gallery'){if(!['admin','marketing'].includes(actor.role))fail(403,'Gallery access is unavailable.');this.moduleAccess(actor,'campaigns','change');return;}
-    if(action==='journey'){if(actor.role!=='customer')fail(403,'Customer access is required.');return;}
+    if(action==='journey'||action==='booking-request'){if(actor.role!=='customer')fail(403,'Customer access is required.');return;}
     if(['customer','invite'].includes(action))this.staff(actor,'change');
     if(['project','plot'].includes(action))this.admin(actor);
     if(action==='reserve'&&!['customer','admin','sales'].includes(actor.role))fail(403,'Booking access is unavailable.');
@@ -55,9 +67,10 @@ export class DatabaseService {
       SELECT $1,id,access_revision,$3,clock_timestamp()+interval '8 hours' FROM rt_accounts WHERE id=$2 AND active`, [hash(raw),accountId,csrf]);
     return raw;
   }
-  async limit(key: string, maximum = 12) {
+  async limit(key: string, maximum = 12, connection:Pool|PoolClient=this.pool) {
+    if(botReplay())return; // Internal second validation pass; never a request-supplied flag.
     const k = this.secrets.lookup(key);
-    const {rows} = await this.pool.query(`INSERT INTO rt_login_limits(key,attempts) VALUES($1,1) ON CONFLICT(key) DO UPDATE
+    const {rows} = await connection.query(`INSERT INTO rt_login_limits(key,attempts) VALUES($1,1) ON CONFLICT(key) DO UPDATE
       SET attempts=CASE WHEN rt_login_limits.window_start<clock_timestamp()-interval '15 minutes' THEN 1 ELSE rt_login_limits.attempts+1 END,
       window_start=CASE WHEN rt_login_limits.window_start<clock_timestamp()-interval '15 minutes' THEN clock_timestamp() ELSE rt_login_limits.window_start END RETURNING attempts`, [k]);
     if (rows[0].attempts > maximum) fail(429, 'Too many attempts. Try again in 15 minutes.');
@@ -80,6 +93,7 @@ export class DatabaseService {
       const {rows: current} = await db.query('SELECT id,role FROM rt_accounts WHERE id=$1 AND active AND password_hash=$2 FOR UPDATE',[rows[0].id,rows[0].password_hash]);
       if (!current.length) fail(401,'Sign-in details changed. Please sign in again.');
       if(b.entry&&(b.entry==='customer')!==(current[0].role==='customer'))fail(403,current[0].role==='customer'?'Use Customer Login for this account.':'Use Employee Login for this account.');
+      await botCheckpoint(db,rows[0].id,undefined,undefined,current[0].role==='admin');
       if(existingSession)await db.query('DELETE FROM rt_sessions WHERE token_hash=$1',[hash(existingSession)]);
       await db.query('UPDATE rt_accounts SET last_sign_in_at=clock_timestamp() WHERE id=$1',[rows[0].id]);
       return this.session(db, rows[0].id);
@@ -100,8 +114,9 @@ export class DatabaseService {
   async me(session: string) {
     return this.transaction(async db => {
       const a=await this.actor(db,session);
-      const customer=a.customer_id?(await db.query(`SELECT ${customerColumns} FROM rt_customers WHERE id=$1`,[a.customer_id])).rows[0]:null;
-      return {id:a.id,name:a.name,role:a.role,csrf:a.csrf,accessRevision:a.access_revision,modules:effectiveModules(a.role,a.permission_overrides),permissions:effectivePermissions(a.role,a.permission_overrides),customer};
+      const contact=await currentAccountContact(db,a.id);
+      const customer=a.customer_id?(await db.query(`SELECT ${customerColumns} FROM rt_current_customer_contacts WHERE id=$1`,[a.customer_id])).rows[0]:null;
+      return {id:a.id,name:a.name,role:a.role,csrf:a.csrf,contact,accessRevision:a.access_revision,modules:effectiveModules(a.role,a.permission_overrides),permissions:effectivePermissions(a.role,a.permission_overrides),customer};
     });
   }
   async signOut(session: string, csrf: string) {
@@ -120,7 +135,7 @@ export class DatabaseService {
     return this.transaction(async db=>{
       this.staff(await this.actor(db,session)); const q=text(query,'Search',100);
       if(q.length<2) fail(400,'Enter at least two characters to search customers.');
-      return (await db.query(`SELECT ${customerColumns} FROM rt_customers WHERE strpos(lower(name),lower($1))>0 OR strpos(lower(email),lower($1))>0 OR strpos(mobile,$1)>0 ORDER BY name,id LIMIT 50`,[q])).rows;
+      return (await db.query(`SELECT ${customerColumns} FROM rt_current_customer_contacts WHERE strpos(lower(name),lower($1))>0 OR strpos(lower(email),lower($1))>0 OR strpos(mobile,$1)>0 ORDER BY name,id LIMIT 50`,[q])).rows;
     });
   }
   async customerDirectory(session:string,query:string,pageValue:string) {
@@ -131,8 +146,8 @@ export class DatabaseService {
       await db.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
       this.staff(await this.actor(db,session));
       const predicate="($1='' OR strpos(lower(name),lower($1))>0 OR strpos(lower(email),lower($1))>0 OR strpos(mobile,$1)>0 OR strpos(lower(coalesce(location,'')),lower($1))>0)";
-      const total=Number((await db.query('SELECT count(*) FROM rt_customers WHERE '+predicate,[q])).rows[0].count);
-      const rows=(await db.query(`SELECT ${customerColumns}, EXISTS(SELECT 1 FROM rt_accounts a WHERE a.customer_id=rt_customers.id AND a.active) AS "accountActive", EXISTS(SELECT 1 FROM rt_accounts a WHERE a.customer_id=rt_customers.id) AS "hasAccount" FROM rt_customers WHERE ${predicate} ORDER BY lower(name),id LIMIT $2 OFFSET $3`,[q,pageSize,(page-1)*pageSize])).rows;
+      const total=Number((await db.query('SELECT count(*) FROM rt_current_customer_contacts WHERE '+predicate,[q])).rows[0].count);
+      const rows=(await db.query(`SELECT ${customerColumns}, EXISTS(SELECT 1 FROM rt_accounts a WHERE a.customer_id=rt_current_customer_contacts.id AND a.active) AS "accountActive", EXISTS(SELECT 1 FROM rt_accounts a WHERE a.customer_id=rt_current_customer_contacts.id) AS "hasAccount" FROM rt_current_customer_contacts WHERE ${predicate} ORDER BY lower(name),id LIMIT $2 OFFSET $3`,[q,pageSize,(page-1)*pageSize])).rows;
       return {rows,total,page,pageSize};
     });
   }
@@ -168,6 +183,7 @@ export class DatabaseService {
       const result=await this.apply(db,a,action,body.data);
       await db.query('INSERT INTO rt_operations(id,actor_id,action,fingerprint,result) VALUES($1,$2,$3,$4,$5)',[op,a.id,action,fingerprint,JSON.stringify(result)]);
       await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[a.id,action,result.id]);
+      if(action!=='invite')await this.business(db,{operationId:op,type:action==='customer'?'customer_created':action==='project'||action==='plot'?'inventory_updated':'reservation_received',entity:action==='customer'?'customer':action==='project'?'venture':action==='plot'?'plot':'reservation',entityId:String(result.id),reference:typeof result.reference==='string'?result.reference:undefined,actorId:a.id});
       return result;
     });
     if(action==='invite')return {...committed,delivery:await this.activation.staffEmail(session,csrf,String(committed.id),op)};

@@ -1,13 +1,12 @@
+import {VentureProjectCard,useVentureListings} from './VentureListings.tsx';
 import {HeroMotion} from './HeroMotion.tsx';
-import {useNearContent, useSectionReveals} from './useDeferredContent.ts';
+import {useSectionReveals} from './useDeferredContent.ts';
 import { usePublicText } from './usePublicText.ts';
 import { PublicHeader } from './PublicHeader.tsx';
 import { CampaignPromotion } from './CampaignPromotion.tsx';
 import type { PromotionVenture } from '../domain/campaignPromotion.ts';
 import { publicContentRoute } from '../domain/publicContent.ts';
 import { PublicContent } from './PublicContent.tsx';
-import { GalleryImage, useGallery } from './GalleryMedia.tsx';
-import { RIVER_ROUTE } from '../domain/gallery.ts';
 import { useEffect, useState } from 'react';
 import { BRAND } from '../config/brand.ts';
 import { DEVELOPMENT_STATUSES, EMPTY_PUBLIC_FILTERS, filterPublicDevelopments, PROPERTY_CATEGORIES, projectsHash, PUBLIC_CONTACT, PUBLIC_DEVELOPMENTS, publicFiltersFromHash } from '../domain/publicMarketing.ts';
@@ -29,16 +28,11 @@ function PropertyFinder({ filters }: { filters: PublicFilters }) {
   </form>;
 }
 
-function RiverProjectCard(){
-  const t=usePublicText();
-  const near=useNearContent<HTMLElement>();
-  const {gallery}=useGallery('grove',near.active);const cover=gallery?.media.find(m=>m.cover)??gallery?.media[0];
-  return <article ref={near.ref} className="lp-project-card phase-river-card"><a className="lp-card-photo" href={RIVER_ROUTE} tabIndex={-1} aria-hidden="true">{cover?<GalleryImage media={cover}/>:<div className="phase-image-empty">{t("River Oaks Phase-II")}</div>}<span>{t("Ongoing")}</span></a><div className="lp-card-body"><p className="lp-eyebrow">{t("Open plots · Phase-II")}</p><h3><a href={RIVER_ROUTE}>{t("River Oaks Phase-II")}</a></h3><div className="lp-card-bottom"><span>{t("Explore the mapped layout")}</span><a href={RIVER_ROUTE}>{t("View venture")}</a></div></div></article>;
-}
 function Portfolio({ filters }: { filters: PublicFilters }) {
   const t=usePublicText();
   const results = filterPublicDevelopments(filters);
-  const river=(!filters.status||filters.status==='ongoing')&&(!filters.type||filters.type==='open-plots');
+  const listings=useVentureListings();
+  const ventures=listings.items.filter(v=>(!filters.status||v.status===filters.status)&&(!filters.type||filters.type==='open-plots'));
   const category = PROPERTY_CATEGORIES.find(item => item.id === filters.type);
   const detailHash = (id: string) => '#developments/' + id + projectsHash(filters).slice('#projects'.length);
   return <section id="projects" tabIndex={-1} className="lp-portfolio lp-container" aria-labelledby="portfolio-title">
@@ -47,8 +41,9 @@ function Portfolio({ filters }: { filters: PublicFilters }) {
       <a className="lp-text-link" href={projectsHash(EMPTY_PUBLIC_FILTERS)}>{t("View all")}</a>
     </div>
     <p className="lp-portfolio-note">{t("Explore our development overviews. For individual project details and current availability, speak with our team.")}</p>
-    {(filters.type || filters.status) && <div className="lp-filter-summary"><span role="status">{t('{category} · {status} · {count} overviews',{category:t(category?.name || 'All property types'),status:t(filters.status ? PUBLIC_DEVELOPMENTS.find(item => item.id === filters.status)!.statusLabel : 'All statuses'),count:results.length+(river?1:0)})}</span><a className="lp-text-link" href={projectsHash(EMPTY_PUBLIC_FILTERS)}>{t("Reset filters")}</a></div>}
-    {results.length||river ? <div className="lp-project-grid">{river&&<RiverProjectCard/>}{results.map(item => <article className="lp-project-card" key={item.id}>
+    {(filters.type || filters.status) && <div className="lp-filter-summary"><span role="status">{t('{category} · {status} · {count} overviews',{category:t(category?.name || 'All property types'),status:t(filters.status ? PUBLIC_DEVELOPMENTS.find(item => item.id === filters.status)!.statusLabel : 'All statuses'),count:results.length+ventures.length})}</span><a className="lp-text-link" href={projectsHash(EMPTY_PUBLIC_FILTERS)}>{t("Reset filters")}</a></div>}
+    {listings.error&&<p role="status">{t('Project details are unavailable right now.')}</p>}
+    {results.length||ventures.length ? <div className="lp-project-grid">{ventures.map(v=><VentureProjectCard key={v.id} venture={v}/>)}{results.map(item => <article className="lp-project-card" key={item.id}>
       <a className="lp-card-photo" href={detailHash(item.id)} tabIndex={-1} aria-hidden="true"><MarketingPhoto name={item.image} alt="" /><span>{t(item.statusLabel)}</span></a>
       <div className="lp-card-body"><p className="lp-eyebrow">{t("Development overview")}</p><h3><a href={detailHash(item.id)}>{t(item.title)}</a></h3><div className="lp-card-bottom"><span><Icon name="pin" />{PUBLIC_CONTACT.location}</span><a href={detailHash(item.id)} aria-label={t('View details of {title}',{title:t(item.title)})}>{t("View details")}</a></div></div>
     </article>)}</div> : <div className="lp-empty" role="status"><Icon name="layers" /><h3>{t("No published overviews match these filters")}</h3><p>{t('Ask our team about current {category} options. You can also reset your filters to explore all development overviews.',{category:t(category?.name||'property')})}</p><div className="lp-actions"><a className="lp-button" href={projectsHash(EMPTY_PUBLIC_FILTERS)}>{t("Reset filters")}</a>{category && <a className="lp-button lp-button-outline" href={category.href}>{t('About {category}',{category:t(category.name)})}</a>}</div></div>}
@@ -108,7 +103,7 @@ export function PublicHomepage({ hash }: { hash: string }) {
     <PublicHeader hash={hash} onVisit={() => setVisitContext('')} />
     <main id="lp-main" tabIndex={-1}>
       {content ? <PublicContent route={content} onVisit={setVisitContext} /> : detail ? <PublicDetail hash={hash} onVisit={setVisitContext} /> : <>
-        <section className="lp-hero" aria-labelledby="lp-headline"><HeroMotion/><div className="lp-hero-shade" /><div className="lp-container lp-hero-content"><p className="lp-eyebrow">{t("Land Power · Visakhapatnam")}</p><h1 id="lp-headline">{t('Real Estate Handled the Way It Always Should Be')}</h1><p className="lp-hero-location"><Icon name="pin" />{PUBLIC_CONTACT.region}</p><div className="lp-actions"><a className="lp-button lp-button-light" href="#projects">{t("Explore Ventures")}</a><button className="lp-button lp-button-glass" onClick={() => setVisitContext('')}>{t("Book a Site Visit")}</button></div></div></section>
+        <section className="lp-hero" aria-labelledby="lp-headline"><HeroMotion/><div className="lp-hero-shade" /><div className="lp-container lp-hero-content"><p className="lp-eyebrow">{t("Land Power · Visakhapatnam")}</p><h1 id="lp-headline">{t('Real Estate Handled the Way It Should Be')}</h1><p className="lp-hero-location"><Icon name="pin" />{PUBLIC_CONTACT.region}</p><div className="lp-actions"><a className="lp-button lp-button-light" href="#projects">{t("Explore Ventures")}</a><button className="lp-button lp-button-glass" onClick={() => setVisitContext('')}>{t("Book a Site Visit")}</button></div></div></section>
         <PropertyFinder key={filters.type + ':' + filters.status} filters={filters} />
         <nav className="lp-categories lp-container" aria-label={t("Property categories")}>{PROPERTY_CATEGORIES.map(category => <a key={category.id} href={category.href}><Icon name={category.icon} /><span>{t(category.name)}</span></a>)}</nav>
         <Portfolio filters={filters} />

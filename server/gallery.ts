@@ -87,6 +87,8 @@ export class GalleryService {
       if(prior){if(prior.actor_id!==a.id||prior.fingerprint!==fingerprint)fail(409,'This request was already used for different content.');return prior.result;}
       const v=(await db.query('SELECT revision FROM rt_gallery_ventures WHERE venture_id=$1 FOR UPDATE',[venture])).rows[0];
       if(!v||v.revision!==b.expectedRevision)fail(409,'Gallery changed. Refresh and review before saving your changes.');
+      const publicState=async()=>JSON.stringify((await db.query("SELECT id,title,caption,alt,category,cover,hero,checksum,translations FROM rt_gallery_media WHERE venture_id=$1 AND state='published' AND gallery_removed_at IS NULL ORDER BY position,id",[venture])).rows);
+      const beforePublic=await publicState();
       let target:string;
       if(action==='upload'){
         const position=(await db.query('SELECT coalesce(max(position),0)+1 AS next FROM rt_gallery_media WHERE venture_id=$1',[venture])).rows[0].next;
@@ -119,7 +121,8 @@ export class GalleryService {
       const revision=(await db.query('UPDATE rt_gallery_ventures SET revision=revision+1 WHERE venture_id=$1 RETURNING revision',[venture])).rows[0].revision;
       const result={id:target,revision};
       await db.query('INSERT INTO rt_operations(id,actor_id,action,fingerprint,result) VALUES($1,$2,$3,$4,$5)',[operation,a.id,'gallery',fingerprint,JSON.stringify(result)]);
-      await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[a.id,'gallery_'+action,target]);return result;
+      await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[a.id,'gallery_'+action,target]);
+      if(beforePublic!==await publicState())await this.service.business(db,{operationId:operation,type:'gallery_updated',entity:'gallery',entityId:venture,ventureId:venture,revision,actorId:a.id});return result;
     });
   }
 }

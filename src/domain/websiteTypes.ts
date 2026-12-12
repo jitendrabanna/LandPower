@@ -1,3 +1,4 @@
+import type {VenturePageContent} from './ventureContent.ts';
 import type { StaffIdentity } from './staffAccess.ts';
 
 export type WebsiteKind = 'home' | 'venture';
@@ -5,6 +6,7 @@ export interface WebsiteScope { familyId: string; kind: WebsiteKind; ventureId: 
 export type WebsiteCta = { action: 'NONE' | 'EXPLORE_PLOTS' } | { action: 'VIEW_VENTURE_PLOTS' | 'ENQUIRE_VENTURE'; ventureId: string };
 export interface WebsiteFaq { id: string; question: string; answer: string }
 export interface WebsiteContent {
+  page?:VenturePageContent;
   heading: string; introduction: string; highlights: string[];
   image: { assetId: string; alt: string } | null; cta: WebsiteCta; faqs: WebsiteFaq[];
 }

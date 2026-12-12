@@ -1,12 +1,13 @@
+import {customerLoginHref} from '../domain/plotBrowse.ts';
 import { BrandLockup } from '../components/BrandLockup.tsx';
 import { Icon } from '../components/Icon.tsx';
 import { ROLE_LABELS,workspaceHome } from '../domain/accountAccess.ts';
 import { WORKSPACE_MODULES } from '../domain/workspaceModules.ts';
 import { useAuth } from './Auth.tsx';
 import './account-nav.css';
-import { useState } from 'react';
+import { useEffect,useState } from 'react';
 import { DemoLauncher } from './DemoLauncher.tsx';
-import { HEADER_LABELS } from '../domain/headerLocale.ts';
+import { HEADER_LABELS, HEADER_LANGUAGES } from '../domain/headerLocale.ts';
 import type { HeaderLabels } from '../domain/headerLocale.ts';
 import {useHeaderLocale} from '../components/useHeaderLocale.ts';
 import {publicText} from '../domain/publicLocale.ts';
@@ -18,11 +19,12 @@ export function ProfileMenu({labels=HEADER_LABELS.en,onNavigate}:PublicAccountPr
     <div><a onClick={onNavigate} href={s.role==='customer'?'/portal?entry=customer':workspaceHome(s.role,s.modules)}>{s.role==='customer'?labels.myAccount:labels.myWorkspace}</a><a onClick={onNavigate} href="/#home">{labels.publicWebsite}</a><button type="button" onClick={()=>void a.signOut().then(()=>location.assign('/#home')).catch(()=>a.revoke())}>{labels.signOut}</button></div>
   </details>;
 }
-export function PublicAccountLinks({labels=HEADER_LABELS.en,onNavigate}:PublicAccountProps={}){const a=useAuth();return a.loading?<span role="status">{labels.checkingAccount}</span>:a.session?<ProfileMenu labels={labels} onNavigate={onNavigate}/>:<><a onClick={onNavigate} href="/portal?entry=customer"><Icon name="user"/>{labels.customerLogin}</a><a onClick={onNavigate} href="/portal?entry=employee"><Icon name="bank"/>{labels.employeeLogin}</a></>;}
+export function PublicAccountLinks({labels=HEADER_LABELS.en,onNavigate}:PublicAccountProps={}){const a=useAuth(),customerHref=customerLoginHref(location.hash);return a.loading?<span role="status">{labels.checkingAccount}</span>:a.session?<ProfileMenu labels={labels} onNavigate={onNavigate}/>:<><a onClick={onNavigate} href={customerHref}><Icon name="user"/>{labels.customerLogin}</a><a onClick={onNavigate} href="/portal?entry=employee"><Icon name="bank"/>{labels.employeeLogin}</a></>;}
 export function AccountHeader({active='explore',publicView=false}:{active?:string;publicView?:boolean}){
-  const [selectedLocale]=useHeaderLocale(),locale=publicView?selectedLocale:'en',labels=HEADER_LABELS[locale];
+  const [locale,setLocale]=useHeaderLocale(),labels=HEADER_LABELS[locale];
   const t=(source:string)=>publicText(locale,source);
+  useEffect(()=>{document.documentElement.lang=locale;},[locale]);
   const {session:s,loading}=useAuth();
   const [launcher,setLauncher]=useState(false);
-  return <><header className="account-header"><a className="account-logo" href="/#home" aria-label={labels.brandHome}><BrandLockup/></a><nav aria-label={t('Account navigation')}><a href="/#explore" aria-current={active==='explore'?'page':undefined}><Icon name="map"/>{t('Explore Plots')}</a>{!loading&&s?.role==='customer'&&<a href="/portal?entry=customer" aria-current={active==='account'?'page':undefined}><Icon name="user"/>{labels.myAccount}{(s.purchaseCount??0)>0&&<span className="nav-count">{s.purchaseCount}</span>}</a>}{!loading&&s&&s.role!=='customer'&&(s.role==='admin'?<button type="button" className="account-launcher-button" onClick={()=>setLauncher(true)}><Icon name="sliders"/>{t('Demo Controls')}</button>:<a href={workspaceHome(s.role,s.modules)} aria-current={active==='workspace'?'page':undefined}>{publicView?labels.roles[s.role]:WORKSPACE_MODULES.find(m=>m.id===s.modules[0])?.label??ROLE_LABELS[s.role]}</a>)}</nav><div className="account-header-actions">{loading?<span role="status">{labels.checkingAccount}</span>:s?<ProfileMenu labels={labels}/>:<PublicAccountLinks labels={labels}/>}</div></header>{launcher&&s?.role==="admin"&&<DemoLauncher key={s.id+":"+s.accessRevision} onClose={()=>setLauncher(false)}/>}</>;
+  return <><header className="account-header"><a className="account-logo" href="/#home" aria-label={labels.brandHome}><BrandLockup/></a><nav aria-label={t('Account navigation')}><a href="/#explore" aria-current={active==='explore'?'page':undefined}><Icon name="map"/>{t('Explore Plots')}</a>{!loading&&s?.role==='customer'&&<a href="/portal?entry=customer" aria-current={active==='account'?'page':undefined}><Icon name="user"/>{labels.myAccount}{(s.purchaseCount??0)>0&&<span className="nav-count">{s.purchaseCount}</span>}</a>}{!loading&&s&&s.role!=='customer'&&(s.role==='admin'?<button type="button" className="account-launcher-button" onClick={()=>setLauncher(true)}><Icon name="sliders"/>{t('Administration')}</button>:<a href={workspaceHome(s.role,s.modules)} aria-current={active==='workspace'?'page':undefined}>{publicView?labels.roles[s.role]:t(s.role==='sales'?'Sales enquiries':WORKSPACE_MODULES.find(m=>m.id===s.modules[0])?.label??ROLE_LABELS[s.role])}</a>)}</nav><div className="account-header-actions"><label className="lp-language"><span className="sr-only">{labels.language}</span><select value={locale} onChange={e=>setLocale(e.target.value)}>{HEADER_LANGUAGES.map(l=><option key={l.code} value={l.code} lang={l.code}>{l.name}</option>)}</select></label>{loading?<span role="status">{labels.checkingAccount}</span>:s?<ProfileMenu labels={labels}/>:<PublicAccountLinks labels={labels}/>}</div></header>{launcher&&s?.role==="admin"&&<DemoLauncher key={s.id+":"+s.accessRevision} onClose={()=>setLauncher(false)}/>}</>;
 }

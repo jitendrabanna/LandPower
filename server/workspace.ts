@@ -1,3 +1,4 @@
+import {workspaceBusiness} from './whatsapp-workspace.ts';
 import type { PoolClient } from 'pg';
 import type { DatabaseService } from './service.ts';
 import { canonical, exact, fail, text, uuid } from './security.ts';
@@ -53,7 +54,7 @@ export class WorkspaceService {
     s.staffAccess!.staff.push({id:actor.id,name:actor.name,role:salesBank?'sales-editor':m.role,active:true,revision:0,accessRevision:actor.access_revision});
     s.workspace.context={mode:salesBank?'sales':m.mode,staffId:actor.id,accessRevision:actor.access_revision,epoch:WORKSPACE_MODULES.indexOf(m)+1};
     s.profileId='aarav'; // Unused by staff actions; customer actions are not exposed here.
-    const customers=(await db.query('SELECT id,name,email,mobile,source_profile_id FROM rt_customers')).rows;
+    const customers=(await db.query('SELECT id,name,email,mobile,source_profile_id FROM rt_current_customer_contacts')).rows;
     for(const c of customers){const id=(c.source_profile_id??'customer-'+c.id) as ProfileId;s.profiles=s.profiles.filter(p=>p.id!==id);s.profiles.push({id,name:c.name,email:c.email,mobile:c.mobile});}
     return {actor,module:m,state:s,persistedIdentity};
   }
@@ -114,7 +115,7 @@ export class WorkspaceService {
   async salesInbox(session:string){return this.service.transaction(async db=>{
     const {state:s,actor}=await this.bind(db,session,'sales',undefined,true);
     readState(JSON.stringify(s));
-    return {generation:s.generation,actorId:actor.id,contextEpoch:s.workspace.context.epoch,visits:s.sales.visits.map(v=>({enquiryId:v.enquiryId,status:v.status,scheduledAt:v.scheduledAt})),quotations:s.sales.quotations.map(q=>({enquiryId:q.enquiryId,status:q.status,reference:q.reference})),enquiries:s.sales.enquiries.map(e=>({id:e.id,reference:e.reference,revision:e.revision,customerId:e.customerId,ventureId:e.ventureId,plotId:e.plotId,contact:{name:e.contact.name,email:e.contact.email,mobile:e.contact.mobile},context:{...e.context},createdAt:e.createdAt,source:structuredClone(e.source),progress:e.progress,messages:structuredClone(e.messages),events:structuredClone(e.events),notes:structuredClone(e.notes),nextAction:e.nextAction,followUpDate:e.followUpDate,privateHistory:structuredClone(e.privateHistory),linkedPurchaseId:e.linkedPurchaseId,linkedAt:e.linkedAt,linkedQuotationId:e.linkedQuotationId,...(e.siteVisitRequest?{siteVisitRequest:structuredClone(e.siteVisitRequest)}:{}),...(e.publicEnquiry?{publicEnquiry:structuredClone(e.publicEnquiry)}:{})}))};
+    return {generation:s.generation,actorId:actor.id,contextEpoch:s.workspace.context.epoch,visits:s.sales.visits.map(v=>({enquiryId:v.enquiryId,status:v.status,scheduledAt:v.scheduledAt})),quotations:s.sales.quotations.map(q=>({enquiryId:q.enquiryId,status:q.status,reference:q.reference})),enquiries:s.sales.enquiries.map(e=>({id:e.id,reference:e.reference,revision:e.revision,customerId:e.customerId,ventureId:e.ventureId,plotId:e.plotId,contact:{name:e.contact.name,email:e.contact.email,mobile:e.contact.mobile},context:{...e.context},createdAt:e.createdAt,source:structuredClone(e.source),progress:e.progress,messages:structuredClone(e.messages),events:structuredClone(e.events),notes:structuredClone(e.notes),nextAction:e.nextAction,followUpDate:e.followUpDate,privateHistory:structuredClone(e.privateHistory),linkedPurchaseId:e.linkedPurchaseId,linkedAt:e.linkedAt,linkedQuotationId:e.linkedQuotationId,...(e.bookingRequest?{bookingRequest:structuredClone(e.bookingRequest)}:{}),...(e.siteVisitRequest?{siteVisitRequest:structuredClone(e.siteVisitRequest)}:{}),...(e.publicEnquiry?{publicEnquiry:structuredClone(e.publicEnquiry)}:{})}))};
   });}
   async salesChange(session:string,csrf:string,input:unknown){
     const b=exact(input,['operationId','request']);
@@ -130,6 +131,7 @@ export class WorkspaceService {
       if(scopedSales&&(b.module!=='sales'||action!=='sales'))fail(403,'Only Sales enquiry actions are permitted.');
       const bound=await this.bind(db,session,b.module,csrf,scopedSales),a=bound.actor;
       this.service.moduleAccess(a,b.module,'change');
+      if(action==='website'&&!['admin','marketing'].includes(a.role))fail(403,'Marketing or Admin access is required.');
       const prior=(await db.query('SELECT actor_id,fingerprint,result FROM rt_operations WHERE id=$1',[id])).rows[0];
       if(prior){if(prior.actor_id!==a.id||prior.fingerprint!==fingerprint)fail(409,'The request identity was already used.');return {result:prior.result,state:workspaceProjection(bound.state,a,bound.module.id)};}
       if(!b.request||typeof b.request!=='object'||Array.isArray(b.request))fail(400,'A workspace request is required.');
@@ -178,6 +180,7 @@ export class WorkspaceService {
       await db.query('INSERT INTO rt_operations(id,actor_id,action,fingerprint,result) VALUES($1,$2,$3,$4,$5)',[id,a.id,'workspace:'+action,fingerprint,JSON.stringify(result)]);
       const adminResult=result as {ok:boolean;value?:{unchanged?:boolean}};
       if(action!=='administration'||adminResult.ok&&!adminResult.value?.unchanged)await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[a.id,'workspace:'+action,id]);
+      const notification=workspaceBusiness(bound.state,durable,action,request,result,a.id,id);if(notification)await this.service.business(db,notification);
       return {result,state:workspaceProjection(state,a,bound.module.id)};
     });
   }

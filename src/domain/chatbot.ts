@@ -1,4 +1,5 @@
-import type { BrowseSnapshot } from './plotBrowse.ts';
+import {ventureRoute,ventureForRoute} from './ventureRoutes.ts';
+import type { WebsiteBrowse as BrowseSnapshot } from './websiteViews.ts';
 import { browseContext } from './plotBrowse.ts';
 import { publicVentureFacts } from '../config/venturePublicFacts.ts';
 import { currentOffer, offerTerms } from './publicOffer.ts';
@@ -30,7 +31,7 @@ export function validChatOrigin(value:unknown,kind:'enquiry'|'visit'):value is C
   return v.intent==='question'&&v.topicId===null||v.intent==='callback'&&v.topicId==='FAQ-10'||v.intent==='topic'&&FAQS.some(f=>f.id===v.topicId&&f.id!=='FAQ-10');
 }
 export function chatRouteContext(hash:string):ChatContext {
-  const path=hash.split('?')[0],venture=path==='#projects/river-oaks-phase-ii';
+  const path=hash.split('?')[0],venture=!!ventureForRoute(path);
   if(!venture&&!/^#explore(?:\/available)?$/.test(path))return {...GENERAL_CHAT_CONTEXT};
   const c=browseContext(hash,venture);
   return c.error?{...GENERAL_CHAT_CONTEXT}:{ventureId:c.ventureId,plotId:c.plotId||null,campaignId:c.campaignId||null};
@@ -41,7 +42,7 @@ export function chatHref(c:ChatContext,section='plots'){
   const query=new URLSearchParams({venture:c.ventureId,section});
   if(c.plotId)query.set('plot',c.plotId);
   if(c.campaignId)query.set('campaign',c.campaignId);
-  return (c.ventureId==='grove'?'#projects/river-oaks-phase-ii':'#explore')+'?'+query;
+  return (ventureRoute(c.ventureId)??'#explore')+'?'+query;
 }
 export function chatPublicFacts(id:string|null){return id?publicVentureFacts(id):null;}
 /** Never substitute a different venture/plot. A response is useful only for its exact context. */

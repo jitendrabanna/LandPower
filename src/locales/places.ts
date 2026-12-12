@@ -1,5 +1,8 @@
 import type {MessageRow} from './types.ts';
 export const placeMessages:readonly MessageRow[]=[
+["Find {place} and plan your site visit.","{place} ప్రదేశాన్ని చూసి మీ సైట్ సందర్శనను ప్లాన్ చేసుకోండి.","{place} का स्थान देखें और अपनी साइट विज़िट की योजना बनाएँ।","{place}ର ସ୍ଥାନ ଦେଖନ୍ତୁ ଓ ସାଇଟ୍ ପରିଦର୍ଶନ ଯୋଜନା କରନ୍ତୁ।"],
+["{place} location on Google Maps","Google Mapsలో {place} స్థానం","Google Maps पर {place} का स्थान","Google Mapsରେ {place}ର ସ୍ଥାନ"],
+["View the plot layout","ప్లాట్ లేఅవుట్ చూడండి","प्लॉट का लेआउट देखें","ପ୍ଲଟ୍ ଲେଆଉଟ୍ ଦେଖନ୍ତୁ"],
 ['AP RERA registration','AP RERA రిజిస్ట్రేషన్','AP RERA पंजीकरण','AP RERA ପଞ୍ଜୀକରଣ'],
 ['Layout approval · {authority}','లేఅవుట్ అనుమతి · {authority}','लेआउट अनुमोदन · {authority}','ଲେଆଉଟ୍ ଅନୁମୋଦନ · {authority}'],
 ['Registration details','రిజిస్ట్రేషన్ వివరాలు','पंजीकरण विवरण','ପଞ୍ଜୀକରଣ ବିବରଣୀ'],

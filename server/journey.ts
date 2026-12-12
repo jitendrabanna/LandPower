@@ -1,3 +1,4 @@
+import {workspaceBusiness} from './whatsapp-workspace.ts';
 import type { PoolClient } from 'pg';
 import type { DatabaseService } from './service.ts';
 import { canonical, exact, fail, hash, text, uuid } from './security.ts';
@@ -28,11 +29,11 @@ export class JourneyService {
       if(!['127.0.0.1','localhost','[::1]'].includes(url.hostname)||!/^\/radiant_(?:access_)?test_[a-f\d]{16}$/.test(url.pathname))throw Error('Simulated transactions require an isolated local test database.');}
     this.service=service;this.fixtureTransactions=fixtureTransactions;
   }
-  requireTransactions(){if(!this.fixtureTransactions)fail(409,'Online booking and payments are unavailable. Send an enquiry or request a site visit for confirmed terms.');}
+  requireTransactions(){if(!this.fixtureTransactions)fail(409,'Use Book Plot to send a booking request. Sales will arrange the booking formalities.');}
   async state(db:PoolClient,lock=false):Promise<DemoState>{const row=(await db.query('SELECT state FROM rt_demo_journey WHERE id=1'+(lock?' FOR UPDATE':''))).rows[0];return row?row.state as DemoState:newState('river-oaks-server-demo-v1');}
   async bind(db:PoolClient,session:string,csrf?:string){
     const a=await this.service.actor(db,session,csrf);if(a.role!=='customer'||!a.customer_id)fail(403,'Sign in with your own customer account.');
-    const customer=(await db.query('SELECT id,name,email,mobile,aadhaar_last4,aadhaar_lookup,pan_last4 FROM rt_customers WHERE id=$1',[a.customer_id])).rows[0];
+    const customer=(await db.query('SELECT id,name,email,mobile,aadhaar_last4,aadhaar_lookup,pan_last4 FROM rt_current_customer_contacts WHERE id=$1',[a.customer_id])).rows[0];
     return {actor:a,customer,profileId:(a.source_profile_id??'customer-'+a.customer_id) as ProfileId};
   }
   customerState(s:DemoState,b:Awaited<ReturnType<JourneyService['bind']>>){
@@ -69,7 +70,7 @@ export class JourneyService {
       if(prior){if(prior.actor_id!==b.actor.id||prior.fingerprint!==fingerprint)fail(409,'This operation was already used or cancelled.');return prior.result;}
       if(action==='book'||action==='pay')this.requireTransactions();
       await db.query("SELECT pg_advisory_xact_lock(735104316)");
-      let s=this.customerState(await this.state(db,true),b);let result:unknown;
+      let s=this.customerState(await this.state(db,true),b);const notificationBefore=structuredClone(s);let result:unknown;
       const requestId='REQ-'+operation;
       if(action==='book'){
         if(!s.customerDirectory?.identities.some(i=>i.profileId===b.profileId))fail(400,'Booking identity information has not been supplied. Contact the team before booking; your account and enquiries remain available.');
@@ -109,6 +110,10 @@ export class JourneyService {
           if(!support.result.ok)fail(409,support.result.message);s=support.state;result=support.result;
         }else fail(404,'Customer action not found.');
       }
+      const data=body.data as Record<string,unknown>,value=result as {enquiryId?:string;purchaseId?:string};
+      if(action==='enquiry'){const e=s.sales.enquiries.find(e=>e.id===value.enquiryId);if(e&&(!(result as {unchanged?:boolean;duplicate?:boolean}).unchanged&&!(result as {duplicate?:boolean}).duplicate))await this.service.business(db,{operationId:operation,type:data.action==='create'?'enquiry_received':'customer_message',entity:'enquiry',entityId:e.id,reference:e.reference,revision:e.revision,actorId:b.actor.id,ventureId:e.ventureId,plotId:e.plotId});}
+      else if(action==='book'||action==='pay'){const p=s.purchases.find(p=>p.id===(value.purchaseId??data.purchaseId));if(p)await this.service.business(db,{operationId:operation,type:action==='book'?'booking_progress':'payment_status',entity:'purchase',entityId:p.id,actorId:b.actor.id,ventureId:p.ventureId,plotId:p.plot.id});}
+      else {const event=workspaceBusiness(notificationBefore,s,action==='document'?'documents':action,action==='document'?{action:'submit',caseId:data.caseId}:data,result,b.actor.id,operation);if(event)await this.service.business(db,event);}
       await db.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1) ON CONFLICT(id) DO UPDATE SET state=EXCLUDED.state,revision=rt_demo_journey.revision+1',[JSON.stringify(s)]);
       await db.query('INSERT INTO rt_operations(id,actor_id,action,fingerprint,result) VALUES($1,$2,$3,$4,$5)',[operation,b.actor.id,'journey',fingerprint,JSON.stringify(result)]);
       await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[b.actor.id,'demo_'+action,operation]);return result;

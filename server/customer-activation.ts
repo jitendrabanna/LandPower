@@ -1,3 +1,4 @@
+import {botCheckpoint} from './bot-protection.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseService } from './service.ts';
 import type { VerificationChannel, VerificationProvider } from './customer-providers.ts';
@@ -33,6 +34,7 @@ export class CustomerActivation {
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[op]);
       const prior=(await db.query('SELECT * FROM rt_registration_requests WHERE id=$1',[op])).rows[0];
       if(prior){if(prior.fingerprint!==fingerprint||prior.token_hash!==hash(secret))fail(409,'This registration request has different details. Recover the original registration.');return prior.customer_id as string;}
+      await botCheckpoint(db,null,op,fingerprint);
       const id=await this.db.insertCustomer(db,c);
       await db.query('INSERT INTO rt_customer_activation(customer_id,token_hash,password_hash) VALUES($1,$2,$3)',[id,hash(secret),encrypted]);
       await db.query('INSERT INTO rt_registration_requests(id,token_hash,fingerprint,customer_id) VALUES($1,$2,$3,$4)',[op,hash(secret),fingerprint,id]);
@@ -46,6 +48,9 @@ export class CustomerActivation {
     this.ready();await this.db.limit('activation-email-ip:'+address,20);await this.db.limit('activation-email:'+e,5);
     const customer=await this.db.transaction(async db=>{
       const c=(await db.query("SELECT id,mobile FROM rt_customers WHERE email=$1 AND signup_origin='legacy' FOR SHARE",[e])).rows[0];
+      const prior=(await db.query('SELECT customer_id,channel FROM rt_verification_delivery WHERE id=$1',[op])).rows[0];
+      if(prior){if(!c||prior.customer_id!==c.id||prior.channel!=='email')fail(409,'The delivery request was already used.');return c.id as string;}
+      await botCheckpoint(db,null,op);
       if(!c||(await db.query('SELECT id FROM rt_accounts WHERE customer_id=$1',[c.id])).rows.length)return null;
       internationalPhone(c.mobile);
       await db.query('INSERT INTO rt_customer_activation(customer_id) VALUES($1) ON CONFLICT(customer_id) DO NOTHING',[c.id]);
@@ -74,6 +79,7 @@ export class CustomerActivation {
       if(channel==='email'&&a.email_verified_at&&new Date(a.expires_at).getTime()>Date.now())return {state:'Already verified'};
       const recent=(await db.query("SELECT count(*)::integer AS total, max(created_at)>clock_timestamp()-interval '60 seconds' AS cooling FROM rt_verification_delivery WHERE customer_id=$1 AND channel=$2 AND created_at>clock_timestamp()-interval '15 minutes'",[customerId,channel])).rows[0];
       if(recent.cooling||recent.total>=3)fail(429,'Wait at least 60 seconds between codes. A maximum of three requests is allowed in 15 minutes.');
+      await botCheckpoint(db,null,operationId);
       const destination=channel==='email'?a.email:internationalPhone(a.mobile);
       await db.query("INSERT INTO rt_verification_delivery(id,customer_id,channel,state) VALUES($1,$2,$3,'Sending')",[operationId,customerId,channel]);
       const field=channel==='email'?'email':'phone';
@@ -103,6 +109,7 @@ export class CustomerActivation {
     if(!a||a.completed_at)fail(400,'The code is invalid, expired or already used.');
     if(a.token_hash===hash(secret)&&a.email_verified_at&&new Date(a.expires_at).getTime()>Date.now())return this.status({flowToken:secret});
     if(!a.email_sid||new Date(a.email_expires_at).getTime()<=Date.now())fail(400,'The code is invalid or expired. Request another email code.');
+    await this.db.transaction(db=>botCheckpoint(db));
     if(!await this.provider.check(a.email_sid,code,e))fail(400,'The email code is incorrect or expired.');
     await this.db.transaction(async db=>{
       const row=(await db.query('SELECT * FROM rt_customer_activation WHERE customer_id=$1 FOR UPDATE',[a.customer_id])).rows[0];
@@ -139,6 +146,7 @@ export class CustomerActivation {
     if(a.phone_verified_at)return this.status({flowToken:secret});
     this.ready();
     if(!a.phone_sid||new Date(a.phone_expires_at).getTime()<=Date.now())fail(400,'Request a new phone code.');
+    await this.db.transaction(db=>botCheckpoint(db));
     if(!await this.provider.check(a.phone_sid,code,internationalPhone(a.mobile)))fail(400,'The phone code is incorrect or expired.');
     await this.db.transaction(async db=>{
       const r=(await db.query("UPDATE rt_customer_activation SET phone_verified_at=clock_timestamp() WHERE customer_id=$1 AND token_hash=$2 AND phone_sid=$3 AND phone_attempt=$4 AND expires_at>clock_timestamp() AND phone_expires_at>clock_timestamp() AND completed_at IS NULL RETURNING customer_id",[a.customer_id,hash(secret),a.phone_sid,a.phone_attempt])).rows;
@@ -161,12 +169,15 @@ export class CustomerActivation {
       }
       if(!a.email_verified_at||!a.phone_verified_at||new Date(a.expires_at).getTime()<=Date.now())fail(400,'Verify both email and phone before activating your account.');
       if(!encrypted&&!a.password_hash)fail(400,'Choose a password of 15–128 characters.');
+      await botCheckpoint(db,null,op,fingerprint);
       const id=randomUUID();
-      await db.query("INSERT INTO rt_accounts(id,login,password_hash,role,name,customer_id) SELECT $1,email,$2,'customer',name,id FROM rt_customers WHERE id=$3",[id,encrypted||a.password_hash,a.customer_id]);
       await db.query('UPDATE rt_customers SET email_verified_at=$2,phone_verified_at=$3 WHERE id=$1',[a.customer_id,a.email_verified_at,a.phone_verified_at]);
+      await db.query("INSERT INTO rt_accounts(id,login,password_hash,role,name,customer_id) SELECT $1,email,$2,'customer',name,id FROM rt_customers WHERE id=$3",[id,encrypted||a.password_hash,a.customer_id]);
+
       const raw=await this.db.session(db,id);
       await db.query('UPDATE rt_customer_activation SET completed_at=clock_timestamp(),completed_request=$2,completion_fingerprint=$3,session_cipher=$4,password_hash=NULL WHERE customer_id=$1',[a.customer_id,op,fingerprint,this.db.secrets.seal(raw,a.customer_id+':activation-session')]);
       await db.query('INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,$2,$3)',[id,'customer_activated_after_verification',a.customer_id]);
+      await this.db.business(db,{operationId:op,type:'customer_registered',entity:'account',entityId:id,actorId:id});
       return raw;
     });
   }

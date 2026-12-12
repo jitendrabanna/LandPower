@@ -1,5 +1,7 @@
+import {MembershipBenefits,MembershipDetails} from './MembershipPromotion.tsx';
+import {publicContactChoices} from '../domain/publicContact.ts';
 import {REQUEST_ERRORS,isRequestErrorCode} from '../domain/requestErrors.ts';
-import {publicText,publicMoney} from '../domain/publicLocale.ts';
+import {publicText} from '../domain/publicLocale.ts';
 import {TranslatedContent} from './TranslatedContent.tsx';
 import {useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import type {RefObject} from 'react';
@@ -10,7 +12,7 @@ import {chatText} from '../domain/chatLocale.ts';
 import type {ChatKey} from '../domain/chatLocale.ts';
 import {FAQS,chatRouteContext,changeChatVenture,chatHref,chatPublicFacts,chatData,chatOffer,createChatReadGuard} from '../domain/chatbot.ts';
 import type {ChatContext,ChatOrigin,ChatVenture,FaqId} from '../domain/chatbot.ts';
-import type {BrowseSnapshot} from '../domain/plotBrowse.ts';
+import type {WebsiteBrowse as BrowseSnapshot} from '../domain/websiteViews.ts';
 import {validateCustomerRequest,RequestFieldError} from '../domain/customerRequest.ts';
 import type {CustomerRequestInput} from '../domain/customerRequest.ts';
 import {safeSourceRoute} from '../domain/siteVisitRequest.ts';
@@ -66,16 +68,18 @@ export function GuidedAssistant({hash,open,blocked,onClose,launcher}:Props){
     if(faqId==='FAQ-10')return <><p>{t('answer.callback')}</p><button className="lp-button" onClick={()=>begin({intent:'callback',topicId:'FAQ-10'})}>{t('callback')}</button></>;
     if(faqId==='FAQ-04')return <><p>{t('answer.sizes')}</p>{link('plots')}</>;
     if(!context.ventureId&&faqId==='FAQ-03')return <><p>{t('answer.availability')}</p>{link('plots')}</>;
-    if(!context.ventureId&&faqId==='FAQ-05')return <><p>{t('answer.pricing')}</p>{link('plots')}{ask()}</>;
+    if(!context.ventureId&&faqId==='FAQ-05')return <><p>{publicText(language,'Our Sales team will explain the booking formalities.')}</p>{link('plots')}{ask()}</>;
     if(!context.ventureId)return <><p>{t('choose')}</p>{ask()}</>;
     if(faqId==='FAQ-02')return <><p>{facts?.location?t('answer.location',{venture:selected?.name??facts.rera?.project??t('venture'),location:facts.location}):t('answer.locationMissing')}</p>{facts?.location?link('location','location'):ask()}</>;
     if(faqId==='FAQ-09')return <><p>{t(facts?.rera||facts?.layoutApproval?'answer.documents':'answer.documentsMissing')}</p>{facts?.rera&&<p>{facts.rera.project} · AP RERA {facts.rera.number}</p>}{facts?.rera||facts?.layoutApproval?link('documents','documents'):ask('requestDocuments')}</>;
     if(current.pending)return <p>{t('loading')}</p>;
     if(current.error||!resolved)return <><p>{t('fetchError')}</p><button className="lp-button lp-button-outline" onClick={()=>setRefresh(n=>n+1)}>{t('retry')}</button>{ask()}</>;
     if(faqId==='FAQ-03')return <><p>{t('answer.availability')}</p>{resolved.data.simulation&&<p className="chat-notice">{t('answer.simulation')}</p>}{resolved.fact&&<p>{t('answer.status',{status:publicText(language,resolved.fact.status)})}</p>}{link('plots')}</>;
-    if(faqId==='FAQ-05'){const price=resolved.data.simulation?null:resolved.fact?.price;return <><p>{t(resolved.data.simulation||context.plotId&&!price?'answer.priceMissing':'answer.pricing')}</p>{price&&<><dl className="chat-price">{([['base',price.base],['premium',price.premium],['discount',-price.discount],['total',price.total]] as [ChatKey,number][]).map(([key,value])=><div key={key}><dt>{t(key)}</dt><dd>{publicMoney(language,value)}</dd></div>)}</dl><p>{t('answer.charges')}</p></>}{link(context.plotId?'details':'plots')}{ask()}</>;}
+    if(faqId==='FAQ-05')return <><p>{publicText(language,'Our Sales team will explain the booking formalities.')}</p>{link(context.plotId?'details':'plots')}{ask()}</>;
+    const membership=resolved.data.campaigns.find(p=>p.kind==='membership');
+    if(membership?.kind==='membership')return <><h4><TranslatedContent source={membership.headline} field="headline" translations={membership.translations}/></h4><MembershipBenefits promotion={membership}/><MembershipDetails promotion={membership}/>{link('plots')}{ask()}</>;
     const offer=chatOffer(resolved.data,context);
-    return <>{offer.state==='active'?<><h4><TranslatedContent source={offer.title??''} field="headline" translations={resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.translations}/></h4><p>{t('answer.offers')}</p><button className="lp-button" aria-expanded={showTerms} onClick={()=>setShowTerms(v=>!v)}>{t('offers')}</button>{showTerms&&<div className="chat-notice"><p>{publicText(language,'Save {discount}% on the base price of selected eligible plots. Premiums and other charges are excluded. Eligibility and the final amount are confirmed during booking.',{discount:(resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.discount.basisPoints??0)/100})}</p><p><TranslatedContent source={resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.details??''} field="details" translations={resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.translations}/></p></div>}</>:<><p>{t(offer.state==='none'?'answer.noOffer':offer.state==='ineligible'?'answer.ineligible':'answer.offerMissing')}</p>{ask()}</>}</>;
+    return <>{offer.state==='active'?<><h4><TranslatedContent source={offer.title??''} field="headline" translations={resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.translations}/></h4><p>{t('answer.offers')}</p><button className="lp-button" aria-expanded={showTerms} onClick={()=>setShowTerms(v=>!v)}>{t('offers')}</button>{showTerms&&<div className="chat-notice"><p>{publicText(language,'Save {discount}% on the base price of selected eligible plots. Premiums and other charges are excluded. Eligibility and the final amount are confirmed during booking.',{discount:(resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.discount?.basisPoints??0)/100})}</p><p><TranslatedContent source={resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.details??''} field="details" translations={resolved.data.campaigns.find(p=>p.id===offer.campaignId)?.translations}/></p></div>}</>:<><p>{t(offer.state==='none'?'answer.noOffer':offer.state==='ineligible'?'answer.ineligible':'answer.offerMissing')}</p>{ask()}</>}</>;
   }
   const attrs=(name:string)=>({name,id:'chat-'+name,'aria-invalid':error?.field===name||undefined,'aria-describedby':error?.field===name?'chat-error':undefined});
   const serverError:ChatKey=save.status==='uncertain'?'uncertain':save.error===401?'error.session':save.error===409?'error.conflict':save.error===429?'error.limit':save.error===400?'error.context':'error.rejected';
@@ -91,7 +95,7 @@ export function GuidedAssistant({hash,open,blocked,onClose,launcher}:Props){
           <h3>{t(draft.chatbot.intent==='callback'?'callbackTitle':'sendQuestion')}</h3><p>{t(draft.chatbot.intent==='callback'?'callbackHelp':'sendHelp')}</p>
           <p className="chat-context">{draft.context.ventureId?draft.ventureName||selected?.name||t('venture'):t('general')}{draft.context.plotId?' · '+(draft.plotLabel||resolved?.label?t('plot',{plot:draft.plotLabel||resolved!.label!}):t('plotPending')):''}</p><p className="chat-caption">{t('bound')}</p>
           <fieldset disabled={locked||save.error===401}><div className="sv-fields">
-            <label>{t(draft.chatbot.intent==='callback'?'note':'question')} {draft.chatbot.intent==='question'?'*':'('+t('optional')+')'}<textarea {...attrs('remarks')} rows={3} maxLength={1000} value={draft.remarks} onChange={e=>setField('remarks',e.target.value)}/></label>
+            <label>{publicText(language,'Choose a message')} {draft.chatbot.intent==='question'?'*':'('+t('optional')+')'}<select {...attrs('remarks')} value={draft.remarks} onChange={e=>setField('remarks',e.target.value)}><option value="">{publicText(language,'Choose a message')}</option>{publicContactChoices.map(c=><option key={c.id} value={c.text}>{publicText(language,c.text)}</option>)}</select></label><p>{publicText(language,'For other questions, request a callback.')}</p>
             <label>{t('name')} *<input {...attrs('name')} autoComplete="name" maxLength={80} value={draft.name} onChange={e=>setField('name',e.target.value)}/></label>
             <div><label htmlFor="chat-mobile">{t('mobile')} *</label><div className="sv-phone"><input {...attrs('callingCode')} type="tel" aria-label={t('code')} autoComplete="tel-country-code" maxLength={5} value={draft.callingCode} onChange={e=>setField('callingCode',e.target.value)}/><input {...attrs('mobile')} type="tel" autoComplete="tel-national" maxLength={20} value={draft.mobile} onChange={e=>setField('mobile',e.target.value)}/></div></div>
             <label>{t('email')} ({t('optional')})<input {...attrs('email')} type="email" autoComplete="email" maxLength={120} value={draft.email} onChange={e=>setField('email',e.target.value)}/></label>

@@ -14,12 +14,12 @@ function geometry(): GeographicLayout { return { ventureId: 'test-venture', phas
   bounds: { west: 10, east: 10.01, south: 20, north: 20.01 },
   parcels: [{ plotId: 'test-a', ring: [[10,20],[10.002,20],[10.002,20.002],[10,20.002],[10,20]], label: [10.001,20.001] }] }; }
 const validate = (g: unknown) => validateGeography(g, 'test-venture', 'test-phase', inventory);
-test('I2-03 published Phase-II facts have exact identity and no unconfirmed LP/entrance/nearby values', () => {
+test('published Phase-II facts preserve verified identity and withhold unconfirmed boundaries/nearby values', () => {
   const f = publicVentureFacts('grove')!;
   assert.equal(f.phaseId, 'river-oaks-phase-2'); assert.equal(f.rera?.number, 'P01190103045');
   assert.equal(f.rera?.project, 'RIVER OAKS PHASE 2'); assert.match(f.rera!.promoter, /^ORIENTAL SYNTHESIS/);
   assert.equal(f.location, 'Ragolu, Srikakulam, Andhra Pradesh'); assert.equal(f.layoutApproval, null);
-  assert.equal(f.destination, null); assert.equal(f.geography, null); assert.deepEqual(f.nearby, []);
+  assert.deepEqual(f.destination?.point,[83.9119897,18.3553857]); assert.equal(f.geography, null); assert.deepEqual(f.nearby, []);
   assert.doesNotMatch(JSON.stringify(f), /44\/2019|14177012475731836651|evidence|verified|validUntil|validity|application/i);
   assert.equal(new URL(f.rera!.searchUrl).hostname, 'rera.ap.gov.in');
   assert.equal(publicVentureFacts('meadows'), null); assert.equal(publicVentureLocation('unknown'), null);
@@ -96,4 +96,26 @@ test('I2-03 stalled map requests have a bounded loading timeout',async(t)=>{
     const result=f.loader.loadGoogleMaps('fictional-test-key');const rejection=assert.rejects(result,/Map unavailable/);
     t.mock.timers.tick(20001); await rejection; assert.equal(f.removed,1);
   }finally{t.mock.timers.reset();f.close();}
+});
+
+test('River Oaks place settings provide independent share/directions links without claiming parcel geometry', () => {
+  const facts=publicVentureFacts('grove')!, place=facts.destination!;
+  assert.deepEqual(place.point,[83.9119897,18.3553857]);
+  assert.equal(place.label,'River Oaks Layout');
+  assert.equal(place.address,'Ragolu, Srikakulam, Andhra Pradesh 532484, India');
+  const embed=new URL(place.embedUrl!), directions=new URL(place.directionsUrl!), external=new URL(place.url);
+  assert.equal(embed.origin,'https://www.google.com'); assert.equal(embed.pathname,'/maps/embed');
+  assert.ok(embed.searchParams.get('pb')?.includes('River Oaks Layout'));
+  assert.equal(embed.searchParams.has('key'),false); assert.equal(embed.searchParams.has('q'),false);
+  assert.equal(directions.pathname,'/maps/dir/');
+  assert.equal(directions.searchParams.get('api'),'1');
+  assert.equal(directions.searchParams.get('destination'),'18.3553857,83.9119897');
+  assert.equal(directions.searchParams.has('origin'),false);
+  assert.equal(directions.searchParams.has('destination_place_id'),false);
+  assert.equal(external.origin,embed.origin); assert.ok(external.pathname.startsWith('/maps/place/River+Oaks+Layout/'));
+  assert.equal(facts.geography,null); assert.equal(validateGeography(place,'grove',facts.phaseId,[]).status,'UNAVAILABLE');
+  assert.equal(publicVentureFacts('meadows'),null);
+  place.point=[0,0]; place.embedUrl='https://invalid.test/';
+  assert.deepEqual(publicVentureFacts('grove')!.destination!.point,[83.9119897,18.3553857]);
+  assert.equal(new URL(publicVentureFacts('grove')!.destination!.embedUrl!).hostname,'www.google.com');
 });

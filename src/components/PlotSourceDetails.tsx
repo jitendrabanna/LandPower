@@ -1,11 +1,13 @@
+import type {DisplayPlot} from '../domain/bookingRequest.ts';
 import { usePublicText } from './usePublicText.ts';
 import type { Plot } from '../domain/types.ts';
 import { areaText, SOURCE_DATE, SOURCE_URL } from '../domain/measurements.ts';
 import { plotNumber } from '../domain/catalog.ts';
 
-export function PlotSourceDetails({plot,compact=false,acceptedPlot,privateDetails=false,publicView=false}:{plot:Plot;compact?:boolean;acceptedPlot?:Plot;privateDetails?:boolean;publicView?:boolean}){
+export function PlotSourceDetails({plot,compact=false,acceptedPlot,privateDetails=false,publicView=false}:{plot:DisplayPlot;compact?:boolean;acceptedPlot?:Plot;privateDetails?:boolean;publicView?:boolean}){
   const t=usePublicText();
   const r=plot.sourceRecord;
+  if(!r&&plot.measurementsPending)return <p>{t('Measurements have not been recorded. Please contact our team for details.')}</p>;
   if(!r)return plot.sourceMissing?<p className="notice warning">{t("This plot’s size and availability need verification. Booking is unavailable.")}</p>:null;
   const shape=r.shape?.map(([x,y])=>`${85+x*110},${43+y*110}`).join(' ');
   return <section className={`source-details ${compact?'compact':''}`} aria-label={publicView?t('Measurements for plot {plotNumber}',{plotNumber:plotNumber(plot)}):`Source details for plot ${plotNumber(plot)}`}>

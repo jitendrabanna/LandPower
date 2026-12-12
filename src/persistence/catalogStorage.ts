@@ -1,3 +1,4 @@
+import {publicPlotIdentity} from '../domain/ventureRoutes.ts';
 import { readSourceRecord } from './sourceStorage.ts';
 import { sourceDimensions } from '../domain/measurements.ts';
 import { STATUSES } from '../domain/inventory.ts';
@@ -29,12 +30,13 @@ function choice<T extends string>(value: unknown, allowed: readonly T[]): T {
 function unique(values: string[]): void {
   if (values.length !== new Set(values).size) throw new Error(INVALID);
 }
-const ventureId = (value: unknown): VentureId => choice(value, ['grove', 'meadows']);
+const ventureId = (value: unknown): VentureId => choice(value, ['grove', 'meadows', 'palm-springs']);
 
 export function readVenture(value: unknown): Venture {
   const v = object(value);
   if (v.layoutImage !== undefined && !/^\/assets\/[\w.-]+$/.test(text(v.layoutImage))) throw new Error(INVALID);
   return {
+    ...(v.inventoryMode===undefined?{}:{inventoryMode:choice(v.inventoryMode,['reference-only'] as const)}),
     ...(v.revision===undefined?{}:{revision:integer(v.revision)}),
     ...(v.description===undefined?{}:{description:typeof v.description==='string'?v.description:text(v.description)}),
     id: ventureId(v.id), name: text(v.name), location: text(v.location), region: text(v.region),
@@ -51,8 +53,10 @@ export function readPlot(value: unknown): Plot {
   const id = text(p.id); const area = sourceRecord?Number(p.area):integer(p.area); const dimensions = text(p.dimensions);
   if(sourceRecord&&(area!==sourceRecord.sudaArea||dimensions!==sourceDimensions(sourceRecord)||id!==`RO-${String(sourceRecord.number).padStart(3,'0')}`))throw new Error(INVALID);
   if(p.sourceMissing!==undefined&&p.sourceMissing!==true)throw new Error(INVALID);
+  const pending=p.measurementsPending===true;
+  if(p.measurementsPending!==undefined&&(!pending||p.ventureId!=='palm-springs'||sourceRecord||p.sourceMissing))throw new Error(INVALID);
   const match = dimensions.match(/^(\d+) × (\d+)$/);
-  if (!/^(?:[AB]-\d{2,}|RO-\d{3})$/.test(id) || !area || (!sourceRecord&&(!match || BigInt(match[1]) * BigInt(match[2]) !== BigInt(area) * 9n))) throw new Error(INVALID);
+  if (!(/^(?:[AB]-\d{2,}|RO-\d{3})$/.test(id)&&p.ventureId!=='palm-springs'||p.ventureId==='palm-springs'&&publicPlotIdentity(p.ventureId,id)) || (pending&&area===0?dimensions!=='Not recorded':!area||!sourceRecord&&(!match || BigInt(match[1]) * BigInt(match[2]) !== BigInt(area) * 9n))) throw new Error(INVALID);
   let sitePlan: SitePlanParcel | undefined;
   if (p.sitePlan !== undefined) {
     const plan = object(p.sitePlan);
@@ -63,8 +67,10 @@ export function readPlot(value: unknown): Plot {
       return [Number(pair[0]),Number(pair[1])];
     };
     const points = list(plan.points).map(point);
-    if (plan.source!=='river-oaks-photo-v1'||number<1||number>143||id!==`RO-${String(number).padStart(3,'0')}`||p.ventureId!=='grove'||points.length<3||points.length>12) throw new Error(INVALID);
-    sitePlan={source:plan.source,number,points,label:point(plan.label),section:text(plan.section),...(plan.note===undefined?{}:{note:text(plan.note)})};
+    const river=plan.source==='river-oaks-photo-v1'&&p.ventureId==='grove'&&number>=1&&number<=143&&id===`RO-${String(number).padStart(3,'0')}`;
+    const palm=plan.source==='palm-springs-numbered-v1'&&p.ventureId==='palm-springs'&&number>=1&&number<=339&&id===`PS-${String(number).padStart(3,'0')}`&&points.every(([x,y])=>x<=714&&y<=1280);
+    if ((!river&&!palm)||points.length<3||points.length>12) throw new Error(INVALID);
+    sitePlan={source:plan.source as SitePlanParcel['source'],number,points,label:point(plan.label),section:text(plan.section),...(plan.note===undefined?{}:{note:text(plan.note)})};
   } else if (id.startsWith('RO-')) throw new Error(INVALID);
   const initialStatus: PlotStatus = choice(p.initialStatus, STATUSES);
   const bankAvailability = p.bankAvailability === undefined ? undefined : choice(p.bankAvailability, ['Not released', 'Released'] as const);
@@ -72,13 +78,14 @@ export function readPlot(value: unknown): Plot {
   if (bankAvailability === 'Released' && (typeof p.mortgageBank !== 'string' || !p.mortgageBank.trim())) throw new Error(INVALID);
   if (p.restrictionReason !== undefined && (p.restrictionReason !== 'Mortgage' || initialStatus !== 'Restricted')) throw new Error(INVALID);
   return {
+    ...(pending?{measurementsPending:true as const}:{}),
     ...(p.revision===undefined?{}:{revision:integer(p.revision)}),
     ...(sourceRecord?{sourceRecord}:{}),...(p.sourceMissing===true?{sourceMissing:true as const}:{}),
     ...(p.number===undefined?{}:{number:text(p.number)}),
     ...(p.mortgageBank===undefined?{}:{mortgageBank:p.mortgageBank as string}),
     ...(bankAvailability===undefined?{}:{bankAvailability}),
     id, ventureId: ventureId(p.ventureId), area, dimensions,
-    facing: choice<Facing>(p.facing, ['East', 'West', 'North', 'South']), road: integer(p.road),
+    facing: choice<Facing>(p.facing, pending?['East', 'West', 'North', 'South','Not recorded']:['East', 'West', 'North', 'South']), road: integer(p.road),
     rate: integer(p.rate), premium: integer(p.premium), initialStatus,
     ...(p.restrictionReason === 'Mortgage' ? {restrictionReason:'Mortgage' as const} : {}),
     ...(sitePlan ? {sitePlan} : {}),
@@ -104,10 +111,11 @@ export function readCatalog(value: unknown): DemoCatalog {
   if (c.rateRevision !== undefined && c.rateRevision !== 'river-oaks-6500-v1') throw new Error(INVALID);
   const ventures = list(c.ventures).map(readVenture);
   unique(ventures.map(v => v.id));
-  if (ventures.length !== 2) throw new Error(INVALID);
+  if ((ventures.length < 2 || ventures.length > 3 || !ventures.some(v=>v.id==='grove') || !ventures.some(v=>v.id==='meadows'))) throw new Error(INVALID);
   const plots = list(c.plots).map(readPlot);
   unique(plots.map(p => p.id));
-  if (ventures.some(v => !plots.some(p => p.ventureId === v.id))) throw new Error(INVALID);
+  if(plots.some(p=>!ventures.some(v=>v.id===p.ventureId)))throw new Error(INVALID);
+  if (ventures.some(v => v.inventoryMode!=='reference-only' && !plots.some(p => p.ventureId === v.id))) throw new Error(INVALID);
   const offers = list(c.offers).map(readOffer);
   unique(offers.map(o => o.id));
   const campaigns = list(c.campaigns).map(value => {
@@ -117,7 +125,7 @@ export function readCatalog(value: unknown): DemoCatalog {
     return {id:text(c.id), name:text(c.name), headline:text(c.headline), offerId:text(c.offerId), ventureIds:ids};
   });
   unique(campaigns.map(c => c.id));
-  if (ventures.some(v => campaigns.filter(c => c.ventureIds.includes(v.id)).length !== 1)) throw new Error(INVALID);
+  if (ventures.some(v => v.inventoryMode!=='reference-only' && campaigns.filter(c => c.ventureIds.includes(v.id)).length !== 1)) throw new Error(INVALID);
   const banks = list(c.banks).map(value => choice<DemoBank>(value, ['Demo Bank A', 'Demo Bank B']));
   unique(banks);
   if (banks.length !== 2) throw new Error(INVALID);

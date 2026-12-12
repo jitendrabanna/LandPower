@@ -96,7 +96,7 @@ export function applyStaffSave(state: DemoState, request: StaffSaveRequest, at =
     const status=changes.initialStatus;
     if('initialStatus' in changes&&!['Available','Held','Restricted'].includes(String(status))) errors.initialStatus='Only Available, Held and Restricted may be set manually.';
     if(status!==undefined&&status!==plot.initialStatus&&(!request.reason?.trim()||request.reason.trim().length<3||request.reason.trim().length>160)) errors.reason='Enter a reason of 3–160 characters for this status change.';
-    if(!Object.keys(errors).length) {
+    if(!Object.keys(errors).length&&(!plot.measurementsPending||['rate','premium'].some(k=>k in changes))) {
       try {if(priceFor({...plot,...changes} as Plot,offerForPlot(plot,state.catalog,state.purchases)).total<=0) errors.rate='The sale amount must be positive.';} catch {errors.rate='These values exceed the supported exact monetary range.';}
     }
   }

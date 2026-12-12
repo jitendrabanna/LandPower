@@ -7,10 +7,10 @@ import { effectiveModules,effectivePermissions,PERMISSIONS,validOverrides } from
 import type { PermissionOverrides } from '../src/domain/accountPermissions.ts';
 import { JourneyService } from './journey.ts';
 
-type Account={id:string;login:string;name:string;role:AccountRole;active:boolean;record_revision:number;access_revision:number;permission_overrides:PermissionOverrides;last_sign_in_at:string|null;source_profile_id:string|null;usable:boolean};
-const columns="a.id,a.login,a.name,a.role,a.active,a.record_revision,a.access_revision,a.permission_overrides,a.last_sign_in_at,a.source_profile_id,(a.password_hash ~ '^scrypt-v1:[a-f0-9]{32}:[a-f0-9]{128}$') AS usable";
+type Account={id:string;login:string;name:string;role:AccountRole;active:boolean;record_revision:number;access_revision:number;permission_overrides:PermissionOverrides;last_sign_in_at:string|null;source_profile_id:string|null;usable:boolean;contact_email:string|null;contact_mobile:string|null;contact_revision:number};
+const columns="a.id,a.login,a.name,a.role,a.active,a.record_revision,a.access_revision,a.permission_overrides,a.last_sign_in_at,a.source_profile_id,a.contact_email,a.contact_mobile,a.contact_revision,(a.password_hash ~ '^scrypt-v1:[a-f0-9]{32}:[a-f0-9]{128}$') AS usable";
 const values=(a:Account)=>({name:a.name,login:a.login,role:a.role,active:a.active,overrides:a.permission_overrides});
-const dto=(a:Account)=>({id:a.id,name:a.name,username:a.login,role:a.role,active:a.active,revision:a.record_revision,accessRevision:a.access_revision,overrides:a.permission_overrides,modules:effectiveModules(a.role,a.permission_overrides),permissions:effectivePermissions(a.role,a.permission_overrides),lastSignInAt:a.last_sign_in_at,status:!a.usable?'Pending setup':a.active?'Active':'Inactive'});
+const dto=(a:Account)=>({id:a.id,email:a.contact_email,mobile:a.contact_mobile,contactRevision:a.contact_revision,name:a.name,username:a.login,role:a.role,active:a.active,revision:a.record_revision,accessRevision:a.access_revision,overrides:a.permission_overrides,modules:effectiveModules(a.role,a.permission_overrides),permissions:effectivePermissions(a.role,a.permission_overrides),lastSignInAt:a.last_sign_in_at,status:!a.usable?'Pending setup':a.active?'Active':'Inactive'});
 function intended(input:unknown,create:boolean){
   const b=exact(input,['name','username','role','active','overrides',...(create?['password']:[])]);
   const name=text(b.name,'Display name',80),login=text(b.username,'Username',254).toLowerCase();
@@ -31,8 +31,8 @@ export class AdminUsersService {
     if(role&&!ACCOUNT_ROLES.includes(role as AccountRole)||module&&!PERMISSIONS.some(p=>p.module===module)&&module!=='administration'||status&&!['Active','Inactive','Pending setup'].includes(status))fail(400,'Choose supported account filters.');
     return this.service.transaction(async db=>{
       this.service.admin(await this.service.actor(db,session));
-      const rows=(await db.query(`SELECT ${columns},c.email,c.mobile,c.location FROM rt_accounts a LEFT JOIN rt_customers c ON c.id=a.customer_id WHERE (a.role='customer')=$1 ORDER BY lower(a.name),a.id`,[b.category==='customers'])).rows as (Account&{email:string|null;mobile:string|null;location:string|null})[];
-      const all=rows.map(a=>({...dto(a),...(b.category==='customers'?{email:a.email,mobile:a.mobile,location:a.location}:{})}));
+      const rows=(await db.query(`SELECT ${columns},c.location FROM rt_accounts a LEFT JOIN rt_customers c ON c.id=a.customer_id WHERE (a.role='customer')=$1 ORDER BY lower(a.name),a.id`,[b.category==='customers'])).rows as (Account&{email:string|null;mobile:string|null;location:string|null})[];
+      const all=rows.map(a=>({...dto(a),...(b.category==='customers'?{location:a.location}:{})}));
       const filtered=all.filter(a=>(!search||[a.name,a.username,'email' in a?a.email:'','mobile' in a?a.mobile:''].some(s=>String(s??'').toLowerCase().includes(search)))&&(!role||a.role===role)&&(!module||a.modules.includes(module as typeof a.modules[number]))&&(!status||a.status===status));
       const pageSize=10,page=Math.min(Number(b.page),Math.max(1,Math.ceil(filtered.length/pageSize)));
       return {rows:filtered.slice((page-1)*pageSize,page*pageSize),total:filtered.length,page,pageSize,summary:{total:all.length,active:all.filter(a=>a.status==='Active').length,inactive:all.filter(a=>a.status==='Inactive').length,pending:all.filter(a=>a.status==='Pending setup').length,admins:all.filter(a=>a.role==='admin'&&a.status==='Active').length},roles:ACCOUNT_ROLES.filter(r=>r!=='customer').map(id=>({id,label:ROLE_LABELS[id]})),definitions:PERMISSIONS};
@@ -91,6 +91,7 @@ export class AdminUsersService {
       // The database registry is canonical; old source-profile IDs and historical evidence stay intact.
       const result={ok:true,id,revision:saved.record_revision,eventId:String(event.id),at:event.created_at?new Date(event.created_at).toISOString():at,selfAccessChanged:actor.id===id&&actor.access_revision!==saved.access_revision};
       await db.query('INSERT INTO rt_operations(id,actor_id,action,fingerprint,result) VALUES($1,$2,$3,$4,$5)',[op,actor.id,'administration:user',fingerprint,JSON.stringify(result)]);
+      await this.service.business(db,{operationId:op,type:'account_updated',entity:'account',entityId:id,revision:saved.record_revision,actorId:actor.id});
       return result;
     });
   }

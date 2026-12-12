@@ -1,3 +1,5 @@
+import {readVenturePage} from './ventureContent.ts';
+import {monetaryText} from './websitePresentation.ts';
 import { staffIdentity } from './staffAccess.ts';
 import { hasStaffMode } from './staffAccess.ts';
 import type { DemoState } from './types.ts';
@@ -60,7 +62,7 @@ export function websiteInvocation(s: DemoState, r: WebsiteInvocation) {
 /** Trim boundaries only; preserve internal whitespace/newlines and render text nodes. */
 export function canonicalWebsiteContent(s: DemoState, scope: WebsiteScope, input: unknown, publish = false, allowNewFaq = false): WebsiteInput {
   const errors: Record<string, string> = {};
-  websiteCheck(websiteExact(input, ['heading','introduction','highlights','image','cta','faqs']), 'validation', 'Use the fixed website template fields only.');
+  websiteCheck(websiteExact(input, ['heading','introduction','highlights','image','cta','faqs','page']), 'validation', 'Use the fixed website template fields only.');
   const text = (v: unknown, name: string, max: number, required: boolean): string => {
     if (typeof v !== 'string') { errors[name] = 'Enter plain text.'; return ''; }
     const value = v.trim();
@@ -96,5 +98,12 @@ export function canonicalWebsiteContent(s: DemoState, scope: WebsiteScope, input
     return { id: v.id as string | null, question, answer };
   });
   if (Object.keys(errors).length) throw new WebsiteIssue('validation', 'Review the highlighted fields.', errors);
-  return { heading, introduction, highlights, image, cta: cta as WebsiteContent['cta'], faqs };
+  websiteCheck(scope.kind!=='venture'||s.catalog.ventures.find(v=>v.id===scope.ventureId)?.inventoryMode!=='reference-only'||input.page!==undefined,'validation','Keep the reference venture page sections.');
+  let page:WebsiteContent['page'];
+  if(input.page!==undefined){
+    websiteCheck(scope.kind==='venture','validation','Project sections belong to a venture.');
+    try{page=readVenturePage(input.page);}catch(e){throw new WebsiteIssue('validation',e instanceof Error?e.message:'Review project sections.');}
+    websiteCheck(![heading,introduction,...highlights].some(v=>monetaryText.test(v)),'validation','Published project content cannot contain monetary figures.');
+  }
+  return { ...(page?{page}:{}), heading, introduction, highlights, image, cta: cta as WebsiteContent['cta'], faqs };
 }

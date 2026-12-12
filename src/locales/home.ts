@@ -1,6 +1,6 @@
 import type {MessageRow} from './types.ts';
 export const homeMessages:readonly MessageRow[]=[
-['Real Estate Handled the Way It Always Should Be','రియల్ ఎస్టేట్ సేవలు — మీరు ఆశించే సరైన విధానంలో','रियल एस्टेट सेवाएँ, जैसी हमेशा होनी चाहिए','ରିଅଲ୍ ଇଷ୍ଟେଟ୍ ସେବା, ଯେପରି ସବୁବେଳେ ହେବା ଉଚିତ୍'],
+['Real Estate Handled the Way It Should Be','రియల్ ఎస్టేట్ సేవలు — మీరు ఆశించే సరైన విధానంలో','रियल एस्टेट सेवाएँ, जैसी होनी चाहिए','ରିଅଲ୍ ଇଷ୍ଟେଟ୍ ସେବା, ଯେପରି ହେବା ଉଚିତ୍'],
 ['Land Power · Visakhapatnam','Land Power · విశాఖపట్నం','Land Power · विशाखापत्तनम','Land Power · ବିଶାଖାପାଟଣା'],
 ['Explore Ventures','వెంచర్లు చూడండి','परियोजनाएँ देखें','ପ୍ରକଳ୍ପ ଦେଖନ୍ତୁ'],
 ['Find a property','ఆస్తిని వెతకండి','संपत्ति खोजें','ସମ୍ପତ୍ତି ଖୋଜନ୍ତୁ'],

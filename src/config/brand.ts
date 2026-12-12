@@ -1,7 +1,7 @@
 export const BRAND = Object.freeze({
   name: 'Land Power',
   descriptor: 'Real Estate & Constructions',
-  tagline: 'Real Estate Handled the Way It Always Should Be',
+  tagline: 'Real Estate Handled the Way It Should Be',
   credit: 'Developed by INOFICIA TECH PVT LTD',
   title: 'Land Power | Real Estate & Constructions in Visakhapatnam',
   client: 'LAND POWER LLP',

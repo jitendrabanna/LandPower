@@ -1,10 +1,11 @@
+import { riverOaksLocation } from './ventureMapLocations.ts';
 import type { GeographicLayout, LngLat } from '../domain/ventureGeography.ts';
 
 /** A small extension of venture configuration, keyed by the immutable inventory ID.
  * Review notes and withheld candidate values live in reference/i2-03-evidence.md.
  * This is public factual content, not an approval-status service or an inventory snapshot. */
 type Reviewed<T> = { publication: 'PUBLISHED'; value: T; evidence: string } | { publication: 'WITHHELD' };
-export interface VentureDestination { point: LngLat; label: string; url: string }
+export interface VentureDestination { point: LngLat; label: string; url: string; address?: string; embedUrl?: string; directionsUrl?: string }
 export interface NearbyPlace { name: string; category: string; description: string; url: string }
 export interface VenturePublicFacts {
   ventureId: string; phaseId: string;
@@ -26,7 +27,7 @@ const river: ReviewedFacts = {
     promoter: 'ORIENTAL SYNTHESIS TOURISM AND INFRASTRUCTURE DEVELOPMENT PRIVATE LIMITED',
     searchUrl: 'https://rera.ap.gov.in/RERA/Views/Reports/ApprovedProjectSearch.aspx',
   } },
-  layoutApproval: { publication: 'WITHHELD' }, destination: { publication: 'WITHHELD' },
+  layoutApproval: { publication: 'WITHHELD' }, destination: { publication: 'PUBLISHED', value: riverOaksLocation, evidence: 'user-supplied-place-2026-12-12' },
   geography: { publication: 'WITHHELD' }, nearby: { publication: 'WITHHELD' },
 };
 const published = <T,>(fact: Reviewed<T>): T | null => fact.publication === 'PUBLISHED' ? fact.value : null;

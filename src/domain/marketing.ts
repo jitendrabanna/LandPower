@@ -1,3 +1,4 @@
+import {readMembership,safeCampaignText} from './membershipCampaign.ts';
 import { readPresentation, EMPTY_PRESENTATION } from './campaignPresentation.ts';
 import { staffIdentity } from './staffAccess.ts';
 import { hasStaffMode } from './staffAccess.ts';
@@ -25,6 +26,7 @@ export function campaignConflicts(c:CampaignFields,id:string,state:DemoState):st
 }
 export function activationRequirements(c:CampaignFields,state:DemoState):string[] {
   const missing:string[]=[];
+  if(c.kind==='membership'){try{readMembership(c.membership);safeCampaignText(c.title,100);safeCampaignText(c.message,400);if(!c.ventureId||!state.catalog.ventures.some(v=>v.id===c.ventureId))throw Error('Choose a venture.');if(c.discountBasisPoints!==null||c.targetPlotIds.length)throw Error('Membership cannot target plot prices.');}catch(e){missing.push((e as Error).message);}return missing;}
   if(!c.title.trim())missing.push('Add a title.');
   if(!c.message.trim())missing.push('Add a customer message.');
   if(!c.ventureId)missing.push('Choose a venture.');
@@ -33,10 +35,11 @@ export function activationRequirements(c:CampaignFields,state:DemoState):string[
   if(!campaignCounts(c,state).available)missing.push('Select at least one currently Available, unallocated plot.');
   return missing;
 }
-export function campaignFields(c:CampaignFields):CampaignFields {return {title:c.title,message:c.message,ventureId:c.ventureId,targetPlotIds:[...c.targetPlotIds],discountBasisPoints:c.discountBasisPoints,...(c.presentation?{presentation:readPresentation(c.presentation)}:{})};}
+export function campaignFields(c:CampaignFields):CampaignFields {return {...(c.kind?{kind:c.kind}:{}),...(c.membership?{membership:readMembership(c.membership)}:{}),title:c.title,message:c.message,ventureId:c.ventureId,targetPlotIds:[...c.targetPlotIds],discountBasisPoints:c.discountBasisPoints,...(c.presentation?{presentation:readPresentation(c.presentation)}:{})};}
 const blank:CampaignFields={title:'',message:'',ventureId:null,targetPlotIds:[],discountBasisPoints:null};
-const labels:Record<string,string>={title:'Title',message:'Customer message',ventureId:'Venture',targetPlotIds:'Target plots',discountBasisPoints:'Discount',status:'Status',presentation:'Popup presentation'};
+const labels:Record<string,string>={kind:'Promotion type',membership:'Membership benefits',title:'Title',message:'Customer message',ventureId:'Venture',targetPlotIds:'Target plots',discountBasisPoints:'Discount',status:'Status',presentation:'Popup presentation'};
 function display(field:string,value:unknown,state:DemoState):string {
+  if(field==='membership')return value?'Membership content updated':'Not set';
   if(field==='presentation')return JSON.stringify(value??EMPTY_PRESENTATION);
   if(field==='discountBasisPoints')return value===null?'Not set':`${Number(value)/100}% of base only`;
   if(field==='targetPlotIds')return (value as string[]).map(id=>plotNumber(state.catalog.plots.find(p=>p.id===id)!)).join(', ');
@@ -48,7 +51,7 @@ export function applyMarketing(state:DemoState,request:MarketingRequest,at=new D
   if(request.generation!==state.generation)return fail('cancelled','The demo was reset. Reopen Campaigns.');
   if(!hasStaffMode(state,'marketing')||request.actorId!==staffIdentity(state).id||request.contextEpoch!==state.workspace.context.epoch)return fail('permission','Marketing Team mode is required. Nothing was changed.');
   if(!validRequestId(request.requestId)||typeof request.campaignId!=='string'||!/^[\w-]{1,140}$/.test(request.campaignId)||!['save','activate','pause','resume','end'].includes(request.action)||!request.changes||typeof request.changes!=='object'||Array.isArray(request.changes)||!(request.expectedRevision===null||Number.isSafeInteger(request.expectedRevision)&&request.expectedRevision>=0))return fail('validation','Invalid campaign operation. Reopen the editor.');
-  const allowed=[...Object.keys(blank),'presentation'];
+  const allowed=[...Object.keys(blank),'presentation','kind','membership'];
   if(Object.keys(request.changes).some(k=>!allowed.includes(k)))return fail('validation','This operation includes fields Marketing cannot change.');
   const fingerprint=JSON.stringify([request.campaignId,request.expectedRevision,request.actorId,request.contextEpoch,request.action,Object.entries(request.changes).sort(([a],[b])=>a.localeCompare(b))]);
   const previous=state.workspace.marketingSaves.find(s=>s.requestId===request.requestId);
@@ -61,6 +64,8 @@ export function applyMarketing(state:DemoState,request:MarketingRequest,at=new D
   if(['pause','end'].includes(request.action)&&Object.keys(request.changes).length)return fail('validation','Pause and End cannot include configuration changes.');
   const fields={...(saved?campaignFields(saved):blank),...request.changes};
   const errors:Record<string,string>={};
+  if(fields.kind!==undefined&&!['property','membership'].includes(fields.kind))errors.kind='Choose a valid promotion type.';
+  if(fields.kind==='membership'){try{fields.membership=readMembership(fields.membership);safeCampaignText(fields.title,100);safeCampaignText(fields.message,400);if(fields.discountBasisPoints!==null||fields.targetPlotIds.length)throw Error('Hospitality benefits cannot be plot discounts or plot targets.');if(fields.presentation){safeCampaignText(fields.presentation.headline||fields.title,120);for(const row of Object.values(fields.presentation.translations??{}))for(const text of Object.values(row.text))if(text)safeCampaignText(text,2000);}}catch(e){errors.membership=(e as Error).message;}}else if(fields.membership!==undefined)errors.membership='Membership content requires the membership promotion type.';
   if(fields.presentation!==undefined){try{fields.presentation=readPresentation(fields.presentation);}catch(e){errors.presentation=(e as Error).message;}}
   for(const k of ['title','message'] as const){const max=k==='title'?100:400;if(typeof fields[k]!=='string'||fields[k].trim().length>max||k==='title'&&!fields[k].trim())errors[k]=`Enter ${k==='title'?'1–':'up to '}${max} characters.`;else fields[k]=fields[k].trim();}
   if(fields.ventureId!==null&&!state.catalog.ventures.some(v=>v.id===fields.ventureId))errors.ventureId='Select a valid venture.';

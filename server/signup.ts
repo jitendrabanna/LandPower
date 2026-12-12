@@ -1,3 +1,4 @@
+import {botCheckpoint} from './bot-protection.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseService } from './service.ts';
 import type { VerificationProvider, VerificationChannel } from './customer-providers.ts';
@@ -48,6 +49,7 @@ export class CustomerSignup {
         if(!challenge.sid&&challenge.created_at&&Date.now()-new Date(challenge.created_at).getTime()<600000)fail(429,'An earlier activation delivery is uncertain. Wait 10 minutes before requesting a new code.');
         if(challenge.sid&&!expired(challenge.expiry))cancel.push(challenge.sid);
       }
+      await botCheckpoint(db,null,op,fingerprint);
       const revision=(a?.revision??0)+1;
       // Another attempt cannot reuse a previously issued proof for this destination.
       await db.query('UPDATE rt_signup_attempts SET verified_at=NULL,grant_expires_at=NULL,revision=revision+1,current_delivery=NULL WHERE destination=$1 AND id<>$2 AND completed_at IS NULL',[destination,id]);
@@ -96,6 +98,7 @@ export class CustomerSignup {
     await this.db.limit('registration-check-destination:'+a.destination,SIGNUP_POLICY.maxChecks);
     const d=(await this.db.pool.query('SELECT * FROM rt_signup_deliveries WHERE id=$1 AND attempt_id=$2 AND revision=$3',[a.current_delivery,id,a.revision])).rows[0];
     if(!d||d.state!=='Requested'||!d.sid||expired(d.expires_at))fail(400,'This code is unavailable or expired. Request another code.');
+    await this.db.transaction(db=>botCheckpoint(db));
     if(!await this.provider.check(d.sid,code,a.destination))fail(400,'The code is incorrect or expired.');
     await this.db.transaction(async db=>{
       const r=await db.query(`UPDATE rt_signup_attempts SET verified_at=clock_timestamp(),grant_expires_at=clock_timestamp()+interval '15 minutes'
@@ -121,13 +124,14 @@ export class CustomerSignup {
       if(login!==a.destination)fail(409,'The verified contact does not match this registration.');
       // No contact-based linking, claiming or overwriting of an earlier staff-created profile.
       if((await db.query(`SELECT id FROM rt_customers WHERE signup_origin='legacy' AND ${a.channel==='email'?'email':'mobile'}=$1`,[login])).rows.length)fail(409,'Unable to create this account. Sign in or use your existing activation process.');
+      await botCheckpoint(db,null,op,fingerprint);
       const customerId=randomUUID(),accountId=randomUUID();
       await db.query(`INSERT INTO rt_customers(id,name,email,mobile,location,signup_origin,email_verified_at,phone_verified_at)
         VALUES($1,$2,$3,$4,$5,'self',$6,$7)`,[customerId,c.name,c.email,c.mobile,c.location||null,a.channel==='email'?a.verified_at:null,a.channel==='sms'?a.verified_at:null]);
       await db.query("INSERT INTO rt_accounts(id,login,password_hash,role,name,customer_id) VALUES($1,$2,$3,'customer',$4,$5)",[accountId,login,verifier,c.name,customerId]);
       const raw=await this.db.session(db,accountId);
       await db.query('UPDATE rt_signup_attempts SET completed_at=clock_timestamp(),completed_operation=$2,completion_fingerprint=$3,account_id=$4,session_cipher=$5 WHERE id=$1',[id,op,fingerprint,accountId,this.db.secrets.seal(raw,id+':signup-session')]);
-      await db.query("INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,'customer_registered_selected_contact',$2)",[accountId,customerId]);
+      await db.query("INSERT INTO rt_audit(actor_id,action,target_id) VALUES($1,'customer_registered_selected_contact',$2)",[accountId,customerId]);await this.db.business(db,{operationId:op,type:'customer_registered',entity:'account',entityId:accountId,actorId:accountId});
       return raw;
     });
   }

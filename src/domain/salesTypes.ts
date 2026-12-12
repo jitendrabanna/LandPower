@@ -4,11 +4,13 @@ export type EnquiryProgress = 'New' | 'In progress' | 'Closed' | 'Converted';
 export type VisitStatus = 'Planned' | 'Completed' | 'Cancelled';
 export type QuotationStatus = 'Draft' | 'Shared' | 'Superseded';
 export interface PublicSalesEvent { id:string; at:string; kind:'received'|'message'|'progress'|'closed'|'reopened'|'visit-planned'|'visit-rescheduled'|'visit-completed'|'visit-cancelled'|'quotation-shared'|'converted' }
-export interface RequestMessage { id:string; at:string; text:string }
+export interface RequestMessage { id:string; at:string; text:string; requestMeta?:{authorId:string;author:'customer'|'sales'|'sales-recorded';language:import('./headerLocale.ts').HeaderLocale;templateId?:import('./requestWorkspace.ts').RequestTemplateId;source:'Website'|'Telephone'|'In person'|'External correspondence'} }
 export interface Enquiry {
   id:string; reference:string; revision:number; customerId:ProfileId|null; ventureId:VentureId|null; plotId:string|null;
   contact:Customer; context:{venture:string;location:string;plot:string|null}; createdAt:string;
   source:{channel:'Customer website'|'Sales entry'|'Website Site Visit'|'Website enquiry'|'Website chatbot';campaign:{id:string;revision:number;title:string}|null};
+  salesResolution?:import('./salesWorkspace.ts').SalesResolution;
+  bookingRequest?:import('./bookingRequest.ts').SavedBookingRequest;
   siteVisitRequest?:SiteVisitRequestContext;
   publicEnquiry?:{type:'General enquiry';queue:'Unassigned Sales';sourceRoute:string}&Partial<import('./customerRequest.ts').RequestDetailsV2>;
   progress:EnquiryProgress; messages:RequestMessage[]; events:PublicSalesEvent[];

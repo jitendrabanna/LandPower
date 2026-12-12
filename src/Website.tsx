@@ -23,7 +23,7 @@ export function Website() {
   }, []);
   const explore=useDemand(exploreModule,/^#explore(?:\?|$|\/available$)/.test(hash)),venture=useDemand(ventureModule,hash.startsWith('#projects/'));
   const loading=(message:string,failed:boolean|undefined,retry:()=>void)=><main className="lp-container" aria-busy={!failed}><p role={failed?'alert':'status'}>{t(failed?'This view could not load. Please try again.':message)}</p>{failed&&<button className="lp-button" onClick={retry}>{t('Retry')}</button>}</main>;
-  const publicPage=/^#explore(?:\?|$|\/available$)/.test(hash)?explore.value?<explore.value.ExplorePage hash={hash}/>:loading('Loading plot browsing…',explore.failed,explore.retry):hash.startsWith('#projects/')?venture.value?<venture.value.VenturePage hash={hash}/>:loading('Loading River Oaks…',venture.failed,venture.retry):isDemoHash(hash)
+  const publicPage=/^#explore(?:\?|$|\/available$)/.test(hash)?explore.value?<explore.value.ExplorePage hash={hash}/>:loading('Loading plot browsing…',explore.failed,explore.retry):hash.startsWith('#projects/')?venture.value?<venture.value.VenturePage hash={hash}/>:loading('Loading project…',venture.failed,venture.retry):isDemoHash(hash)
     ? <LegacyEntry hash={hash}/>
     : <PublicHomepage hash={hash} />;
   return <>{publicPage}{(!isDemoHash(hash)||/^#explore(?:\?|$|\/available$)/.test(hash))&&<ChatLauncher hash={hash}/>}</>;

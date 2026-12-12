@@ -1,0 +1,90 @@
+{
+  "heading": "Palm Springs",
+  "introduction": "Explore a Bali-inspired residential plotted community in Bhogapuram, designed around landscaped spaces, recreation and community living.",
+  "highlights": [
+    "Phase 1 · 26 acres",
+    "Phase 2 · 30 acres",
+    "Plot sizes · 167 / 200 / 267 / 300 sq yd"
+  ],
+  "image": null,
+  "cta": {
+    "action": "VIEW_VENTURE_PLOTS",
+    "ventureId": "palm-springs"
+  },
+  "faqs": [],
+  "page": {
+    "tagline": "Experience Resort Style Living",
+    "supportingLine": "A Tropical Retreat in Bhogapuram",
+    "attribution": "Radian Projects · Marketing partner: Land Power",
+    "overviewHeading": "Space to live, room to unwind",
+    "amenitiesIntroduction": "Explore the planned spaces and facilities described in the project brochure.",
+    "groups": [
+      {
+        "id": "infrastructure",
+        "title": "Entrance & infrastructure",
+        "items": [
+          "Bali-inspired entrance arch and palm-lined streets",
+          "Existing 12 m BT approach road",
+          "Proposed 24 m master-plan road",
+          "Proposed internal roads of 45 ft, 40 ft and 33 ft",
+          "Underground electricity infrastructure and drainage",
+          "Designer solar street lighting",
+          "Round-the-clock security",
+          "Landscaped parks and open spaces",
+          "Vaastu compliance is stated in the project brochure"
+        ]
+      },
+      {
+        "id": "landscape",
+        "title": "Resort & landscaped spaces",
+        "items": [
+          "5-acre beach-resort concept with a man-made beach",
+          "Clubhouse and individual cottages",
+          "6 acres of landscaped open space",
+          "Linear park and fountain",
+          "Shaded garden cabanas and seating",
+          "Event lawn and landscaped gathering areas"
+        ]
+      },
+      {
+        "id": "sports",
+        "title": "Sports & fitness",
+        "items": [
+          "Basketball and beach volleyball",
+          "Pickleball",
+          "Outdoor gym and cricket net",
+          "Jogging track"
+        ]
+      },
+      {
+        "id": "wellness",
+        "title": "Wellness & relaxation",
+        "items": [
+          "Aromatic garden and yoga deck",
+          "Hammock grove",
+          "Reflexology park"
+        ]
+      },
+      {
+        "id": "community",
+        "title": "Community facilities",
+        "items": [
+          "Co-working spaces and Wi-Fi-enabled zones",
+          "Cafeteria",
+          "Gaming lounge and indoor games",
+          "EV charging stations"
+        ]
+      }
+    ],
+    "layout": {
+      "width": 714,
+      "height": 1280,
+      "caption": "Explore the layout and discuss your preferred plot options with our team."
+    },
+    "location": {
+      "title": "Palm Springs location reference",
+      "text": "Bhogapuram · Plan your visit with our team. Contact us to confirm the meeting point before travelling.",
+      "embedUrl": "https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d2334.0630078876675!2d83.53030255974562!3d18.03547553469715!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sae!4v1797058541349!5m2!1sen!2sae"
+    }
+  }
+}

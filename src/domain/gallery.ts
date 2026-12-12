@@ -4,6 +4,8 @@ export const MAX_GALLERY_IMAGE_BYTES = 8 * 1024 * 1024;
 export const MAX_GALLERY_IMAGE_PIXELS = 20_000_000;
 export const GALLERY_MIME_TYPES = ['image/jpeg','image/png','image/webp'] as const;
 export interface GalleryMedia {
+  /** Website projection only; original editorial content remains on the server. */
+  contentRestricted?:boolean;
   translations?:import('./contentTranslations.ts').ContentTranslations;
   id:string; ventureId:string; title:string; caption:string; alt:string; category:string;
   position:number; state:'draft'|'published'|'archived'; cover:boolean; hero:boolean;

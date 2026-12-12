@@ -13,7 +13,7 @@ import type { Campaign,DemoState } from '../src/domain/types.ts';
 function fixture(){const s=newState(),c=s.catalog.marketing!.campaigns.find(c=>c.ventureId==='grove')!;return {s,c};}
 test('public promotion uses canonical offer and copy, keeps only permitted fields and changes no state',()=>{
   const {s,c}=fixture(),before=structuredClone(s);c.discountBasisPoints=725;c.presentation={eyebrow:'Fictional season',headline:'A place to begin',details:'A fictional campaign',priority:12};
-  const p=selectPromotion(s).promotion!;assert.equal(p.discount.basisPoints,725);assert.equal(p.discount.basis,'plot base price');assert.equal(p.headline,'A place to begin');assert.equal(p.venture.name,s.catalog.ventures[0].name);assert.equal(p.venture.href,'#projects/river-oaks-phase-ii');
+  const p=selectPromotion(s).promotion!;assert.notEqual(p.kind,'membership');assert.ok(p.discount);assert.equal(p.discount.basisPoints,725);assert.equal(p.discount.basis,'plot base price');assert.equal(p.headline,'A place to begin');assert.equal(p.venture.name,s.catalog.ventures[0].name);assert.equal(p.venture.href,'#projects/river-oaks-phase-ii');
   assert.doesNotMatch(JSON.stringify(p),/targetPlotIds|staff|customer|private|password|createdAt|priority/);assert.deepEqual(Object.keys(p).sort(),['applicability','details','discount','eyebrow','headline','id','message','revision','simulated','venture']);
   const saved=structuredClone(s);selectPromotion(s);assert.deepEqual(s,saved);assert.deepEqual(s.purchases,before.purchases);assert.deepEqual(s.sales,before.sales);
 });
@@ -51,9 +51,16 @@ test('root/home aliases and configured base match; other routes do not',()=>{
   for(const h of ['#projects','#explore','#campaigns','#projects/river-oaks-phase-ii','#home?campaign=fake'])assert.equal(isPromotionHome(h),false);
   assert.equal(isPromotionHome('','/portal'),false);assert.equal(isPromotionHome('','/unknown'),false);
 });
-test('one tab decision survives remount/refresh, never reveals another campaign, storage failure is safe',()=>{
+test('dismissal survives remount/refresh per campaign and revision, and storage failure is safe',()=>{
   const values=new Map<string,string>(),storage={getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);}};
-  const a=new PromotionSession(()=>storage);assert.equal(a.used(),false);assert.equal(a.claim('A',1),true);assert.equal(a.claim('B',1),false);assert.equal(new PromotionSession(()=>storage).claim('B',2),false);
-  const failed=new PromotionSession(()=>{throw Error('blocked');});assert.equal(failed.claim('A',1),true);assert.equal(failed.claim('B',1),false);
+  const a=new PromotionSession(()=>storage);assert.equal(a.used(),false);assert.equal(a.claim('A',1),true);assert.equal(a.claim('A',1),false);assert.equal(a.claim('B',1),true);assert.equal(new PromotionSession(()=>storage).claim('B',1),false);assert.equal(new PromotionSession(()=>storage).claim('B',2),true);
+  const failed=new PromotionSession(()=>{throw Error('blocked');});assert.equal(failed.claim('A',1),true);assert.equal(failed.claim('A',1),false);assert.equal(failed.claim('B',1),true);
   const interrupted=new PromotionSession(()=>null);interrupted.skip();assert.equal(interrupted.claim('A',1),false,'an interrupted load must not reopen a promotion after the visitor closes their form');
+});
+
+test('legacy dismissed campaign does not suppress membership, and the new dismissal survives locale/navigation reloads',()=>{
+ const values=new Map<string,string>([['land-power-promotion-session-v1',JSON.stringify({id:'old-public',revision:2})]]),storage={getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>{values.set(k,v);}};
+ assert.equal(new PromotionSession(()=>storage).claim('old-public',2),false);assert.equal(new PromotionSession(()=>storage).claim('radian-one-membership',1),true);
+ for(const _locale of ['en','te','hi','or']){void _locale;assert.equal(new PromotionSession(()=>storage).claim('radian-one-membership',1),false);}
+ assert.equal(values.get('land-power-promotion-session-v1'),JSON.stringify({id:'old-public',revision:2}));
 });

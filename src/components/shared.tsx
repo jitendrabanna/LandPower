@@ -1,3 +1,4 @@
+import type {DisplayPlot} from '../domain/bookingRequest.ts';
 import {usePublicText} from './usePublicText.ts';
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
@@ -13,17 +14,17 @@ export function Badge({ status, label = status,localized=false }: { status: stri
   const t=usePublicText();
   return <span className={`badge status-${status.toLowerCase().replaceAll(' ', '-')}`}>{localized?t(label):label}</span>;
 }
-export function PlotFacts({ plot, compact = false, publicView = false }: { plot: Plot; compact?: boolean; publicView?: boolean }) {
+export function PlotFacts({ plot, compact = false, publicView = false }: { plot:DisplayPlot; compact?: boolean; publicView?: boolean }) {
   const t=usePublicText();
   const facts: [IconName, string, string][] = [
-    ['layers', plot.sourceMissing?'Unavailable':`${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceMissing?'Unverified':plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':plot.sitePlan&&!publicView?'Dimensions · demo':'Dimensions'],
-    ['compass', plot.facing, plot.sitePlan?'Plan-facing*':'Facing'], ['road', `${plot.road} ft`, 'Road'],
+    ['layers', plot.sourceMissing?'Unavailable':plot.area<=0?'Not recorded':`${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceMissing?'Unverified':plot.dimensions==='Not recorded'?'Not recorded':plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':'Dimensions'],
+    ['compass', plot.facing, plot.sitePlan?.source==='river-oaks-photo-v1'?'Plan-facing*':'Facing'], ['road', plot.road>0?`${plot.road} ft`:'Not recorded', 'Road'],
   ];
   return <dl className={`plot-facts ${compact ? 'compact' : ''}`}>
     {facts.map(([icon, value, label]) => <div key={label}><Icon name={icon} /><span><dt>{publicView?t(label):label}</dt><dd>{publicView?t(value):value}</dd></span></div>)}
   </dl>;
 }
-export function PriceBreakdown({ plot, offer, label = 'Sale price', balance = false }: { plot: Plot; offer: SampleOffer; label?: string; balance?: boolean }) {
+export function PriceBreakdown({ plot, offer, label = 'Sale price', balance = false }: { plot:Plot; offer: SampleOffer; label?: string; balance?: boolean }) {
   const p = priceFor(plot, offer);
   return <div className="price-breakdown"><p className="fineprint">Area rounded for display; price uses the recorded area.</p>
     {offer.campaignId&&<p className="offer-context"><strong>{offer.title}</strong><span>{offer.scope}</span></p>}

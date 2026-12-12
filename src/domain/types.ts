@@ -2,8 +2,8 @@ import type { SalesState, BookingSalesContext } from './salesTypes.ts';
 import type { DocumentState } from './documentTypes.ts';
 import type { AcceptedSchedule, BookingPlan, FinanceState, PaymentEvidence } from './financeTypes.ts';
 export type PlotStatus = 'Available' | 'Held' | 'Booked' | 'Sold' | 'Registered' | 'Restricted';
-export type Facing = 'East' | 'North' | 'West' | 'South';
-export type VentureId = 'grove' | 'meadows';
+export type Facing = 'East' | 'North' | 'West' | 'South' | 'Not recorded';
+export type VentureId = 'grove' | 'meadows' | 'palm-springs';
 export type ProfileId = 'aarav' | 'meera' | 'arjun' | `customer-${string}`;
 export type Funding = 'self' | 'bank';
 export type DemoBank = 'Demo Bank A' | 'Demo Bank B';
@@ -25,6 +25,7 @@ export interface DemoCatalog {
 export interface Customer { name: string; email: string; mobile: string }
 export interface Profile extends Customer { id: ProfileId; revision?:number }
 export interface Venture {
+  inventoryMode?: 'reference-only';
   revision?: number;
   description?: string;
   id: VentureId;
@@ -42,7 +43,7 @@ export interface Venture {
   restricted: number[];
 }
 export interface SitePlanParcel {
-  source: 'river-oaks-photo-v1';
+  source: 'river-oaks-photo-v1' | 'palm-springs-numbered-v1';
   number: number;
   points: [number, number][];
   label: [number, number];
@@ -50,6 +51,8 @@ export interface SitePlanParcel {
   note?: string;
 }
 export interface Plot {
+  /** Numbered inventory exists; individual measurements have not been recorded. */
+  measurementsPending?: true;
   sourceRecord?: RiverSourceRecord;
   sourceMissing?: true;
   revision?: number;
@@ -209,7 +212,7 @@ export type WorkspaceResult<T> = {ok: true; value: T; unchanged?: boolean; repla
   | {ok: false; code: WorkspaceError; message: string; fields?: Record<string,string>};
 
 export type CampaignStatus = 'Draft'|'Active'|'Paused'|'Ended';
-export interface CampaignFields {presentation?:import('./campaignPresentation.ts').CampaignPresentation;title:string;message:string;ventureId:VentureId|null;targetPlotIds:string[];discountBasisPoints:number|null}
+export interface CampaignFields {kind?:'property'|'membership';membership?:import('./membershipCampaign.ts').MembershipContent;presentation?:import('./campaignPresentation.ts').CampaignPresentation;title:string;message:string;ventureId:VentureId|null;targetPlotIds:string[];discountBasisPoints:number|null}
 export interface Campaign extends CampaignFields {id:string;revision:number;status:CampaignStatus;createdAt:string;updatedAt:string;legacyOfferId?:string}
 export type MarketingAction = 'save'|'activate'|'pause'|'resume'|'end';
 export interface MarketingRequest {requestId:string;campaignId:string;expectedRevision:number|null;generation:string;actorId:string;contextEpoch:number;action:MarketingAction;changes:Partial<CampaignFields>}

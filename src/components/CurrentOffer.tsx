@@ -1,7 +1,8 @@
+import {MembershipBand} from './MembershipPromotion.tsx';
 import {TranslatedContent} from './TranslatedContent.tsx';
 import { usePublicText } from './usePublicText.ts';
 import { currentOffer, offerTerms, PUBLIC_OFFER_COPY } from '../domain/publicOffer.ts';
-import type { BrowseSnapshot } from '../domain/plotBrowse.ts';
+import type {WebsiteBrowse as BrowseSnapshot} from '../domain/websiteViews.ts';
 
 export function CurrentOffer({data,campaignId,plotId,pending,error,onRetry,onVisit}:{data:BrowseSnapshot|null;campaignId:string;plotId:string;pending:boolean;error:string;onRetry:()=>void;onVisit:()=>void}) {
   const t=usePublicText();
@@ -10,6 +11,7 @@ export function CurrentOffer({data,campaignId,plotId,pending,error,onRetry,onVis
   if(!data)return null;
   const view=currentOffer(data,campaignId,plotId),p=view.promotion,terms=p?offerTerms({...p,simulated:!view.publicPricing||p.simulated}):null;
   const linked=view.linked==='ended'?'The linked offer has ended.':view.linked==='paused'?'The linked offer is not currently available.':view.linked?'We could not confirm the linked offer for this venture.':null;
+  if(p?.kind==='membership')return <><MembershipBand promotion={p}/>{linked&&<p className="pb-note">{t(linked)}</p>}</>;
   return <>{p&&terms?<aside className="offer-band" aria-label={t(terms.available?'Current offer':'Offer information')}>
     <div className="offer-summary"><div><p className="lp-eyebrow">{t(terms.available?'Current offer':'Offer information')}</p><h3><TranslatedContent source={p.headline} field="headline" translations={p.translations}/></h3><p>{t(terms.available?'On selected eligible plots':'Ask our team for current terms.')}</p></div>
       <div className="offer-benefit">{terms.available?<><strong>{t('{discount}% OFF',{discount:terms.percentage??''})}</strong><span>{t("the plot base price")}</span></>:<strong>{t("Online offer unavailable")}</strong>}</div>

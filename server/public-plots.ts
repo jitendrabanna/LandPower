@@ -1,3 +1,4 @@
+import {VENTURE_ROUTES} from '../src/domain/ventureRoutes.ts';
 import type { DemoState, Plot, SampleOffer } from '../src/domain/types.ts';
 import type { BrowseSnapshot, PlotFact, PublicVenture } from '../src/domain/plotBrowse.ts';
 import { statusFor, STATUSES } from '../src/domain/inventory.ts';
@@ -13,17 +14,18 @@ export function publicPlot(p:Plot,status=p.initialStatus):Plot {
   const r=p.sourceRecord;
   return {id:p.id,ventureId:p.ventureId,number:plotNumber(p),area:p.area,dimensions:p.dimensions,facing:p.facing,road:p.road,rate:p.rate,premium:p.premium,initialStatus:status,revision:p.revision,
     ...(p.sitePlan?{sitePlan:{source:p.sitePlan.source,number:p.sitePlan.number,points:p.sitePlan.points.map(v=>[...v]),label:[...p.sitePlan.label],section:p.sitePlan.section}}:{}),
+    ...(p.measurementsPending?{measurementsPending:true}:{}),
     ...(p.sourceMissing?{sourceMissing:true}:{}),...(p.restrictionReason?{restrictionReason:p.restrictionReason,bankAvailability:p.bankAvailability}:{}),
     ...(r?{sourceRecord:{number:r.number,status:r.status,sudaArea:r.sudaArea,groundArea:r.groundArea,squareArea:r.squareArea,north:r.north,south:r.south,east:r.east,west:r.west,shape:r.shape?.map(v=>[...v])} as Plot['sourceRecord']}:{}),};
 }
 import { publicVentureFacts } from '../src/config/venturePublicFacts.ts';
 // Explicit release catalogue. Fictional seed ventures remain in staff/history data.
-export const PUBLIC_BROWSE_VENTURES:readonly string[]=['grove'];
+export const PUBLIC_BROWSE_VENTURES:readonly string[]=Object.keys(VENTURE_ROUTES);
 
 export function projectBrowse(s:DemoState,id:string,at=new Date().toISOString()):BrowseSnapshot {
   const source=s.catalog.ventures.find(v=>v.id===id);
   if(!source||!PUBLIC_BROWSE_VENTURES.includes(id)||s.catalog.ventures.filter(v=>v.id===id).length!==1)throw Error('Venture unavailable.');
-  const ventures:PublicVenture[]=s.catalog.ventures.filter(v=>PUBLIC_BROWSE_VENTURES.includes(v.id)).map(v=>({id:v.id,name:v.name,location:publicVentureFacts(v.id)?.location??v.location,region:v.region,description:v.description,kind:v.kind,publicFacts:publicVentureFacts(v.id),...(v.id==='grove'&&v.layoutImage?.startsWith('/assets/')?{layoutImage:v.layoutImage}:{})}));
+  const ventures:PublicVenture[]=s.catalog.ventures.filter(v=>PUBLIC_BROWSE_VENTURES.includes(v.id)).map(v=>({id:v.id,name:v.name,location:publicVentureFacts(v.id)?.location??v.location,region:v.region,description:v.description,kind:v.kind,...(v.inventoryMode?{inventoryMode:v.inventoryMode}:{}),publicFacts:publicVentureFacts(v.id),...(v.layoutImage?.startsWith('/assets/')?{layoutImage:v.layoutImage}:{})}));
   const raw=s.catalog.plots.filter(p=>p.ventureId===id);
   if(new Set(raw.map(p=>p.id)).size!==raw.length)throw Error('Conflicting plot identities.');
   const scope={...s,purchases:s.purchases.filter(p=>p.ventureId===id&&p.plot.ventureId===id)};
