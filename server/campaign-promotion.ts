@@ -28,7 +28,8 @@ export class CampaignPromotionService {
  private async persist(db:PoolClient,s:DemoState){
   readState(JSON.stringify(s));
   // Own only Marketing state/history. Account bindings, source finance and other workflows stay untouched.
-  await db.query("UPDATE rt_demo_journey SET state=jsonb_set(jsonb_set(state,'{catalog,marketing}',$1::jsonb),'{workspace}',(state->'workspace')||$2::jsonb)||jsonb_build_object('revision',$3::int),revision=revision+1 WHERE id=1",[JSON.stringify(s.catalog.marketing),JSON.stringify({marketingSaves:s.workspace.marketingSaves,history:s.workspace.history,nextMarketing:s.workspace.nextMarketing}),s.revision]);
+  const write=await db.query("UPDATE rt_demo_journey SET state=jsonb_set(jsonb_set(state,'{catalog,marketing}',$1::jsonb),'{workspace}',(state->'workspace')||$2::jsonb)||jsonb_build_object('revision',$3::int),revision=revision+1 WHERE id=1 AND state->'catalog' IS NOT NULL RETURNING (state#>'{catalog,marketing}'=$1::jsonb) AS saved",[JSON.stringify(s.catalog.marketing),JSON.stringify({marketingSaves:s.workspace.marketingSaves,history:s.workspace.history,nextMarketing:s.workspace.nextMarketing}),s.revision]);
+  if(write.rowCount!==1||write.rows[0]?.saved!==true)fail(409,'Campaign storage is unavailable. Check the current journey before publishing.');
  }
  async change(session:string,csrf:string,input:unknown){
   const b=exact(input,['operationId','request']),id=uuid(b.operationId),fingerprint=this.service.secrets.lookup(canonical(b));

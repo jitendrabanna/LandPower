@@ -14,7 +14,7 @@ import { ApiError, passwordHash, protection } from '../security.ts';
 import { WORKSPACE_MODULES } from '../../src/domain/workspaceModules.ts';
 import { canOpenModule } from '../../src/domain/accountAccess.ts';
 import { currentStaff } from '../../src/domain/staffAccess.ts';
-import { DemoStore } from '../../src/persistence/demoStorage.ts';
+import { DemoStore, readState } from '../../src/persistence/demoStorage.ts';
 import type { DemoState } from '../../src/domain/types.ts';
 import type { SalesResult, SalesOutcome } from '../../src/domain/salesTypes.ts';
 
@@ -28,7 +28,8 @@ let admin='',csrf='',customer='',customerId='',sales='',marketing='';
 const denied=(p:Promise<unknown>,status:number)=>assert.rejects(p,e=>e instanceof ApiError&&e.status===status);
 before(async()=>{
   assert.match(name,/^radiant_phase3_test_[a-f0-9]{16}$/);await management.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  await pool.query('UPDATE rt_website_settings SET customer_login_enabled=true WHERE id=1');
   const db=await pool.connect();try{await grantRuntime(db);}finally{db.release();}
   for(const role of ['admin','sales','marketing'])await pool.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[role==='admin'?adminId:randomUUID(),role,await passwordHash(password),role,'Phase Three '+role]);
   admin=await service.signIn({login:'admin',password},'admin');csrf=(await service.me(admin)).csrf;
@@ -39,7 +40,9 @@ after(async()=>{await runtimePool.end();await pool.end();assert.match(name,/^rad
 test('all 12 implemented workspaces retain the authenticated administrator and survive existing state validation',async()=>{
   for(const module of WORKSPACE_MODULES){
     const s=await workspace.read(admin,module.id);assert.equal(currentStaff(s)?.id,adminId);assert.equal(currentStaff(s)?.name,'Phase Three admin');assert.equal(s.workspace.context.mode,module.mode);
-    let raw=JSON.stringify(s);const store=new DemoStore({getItem:()=>raw,setItem:(_k,v)=>{raw=v;}});assert.equal(store.getSnapshot().error,'');assert.equal(currentStaff(store.getSnapshot().data)?.id,adminId);
+    // Validate the complete stored journey separately from the role-scoped portal response.
+    readState(JSON.stringify(await service.transaction(db=>journey.state(db))));
+    let raw=JSON.stringify(s);const store=new DemoStore({getItem:()=>raw,setItem:(_k,v)=>{raw=v;}},true);assert.equal(store.getSnapshot().error,'');assert.equal(currentStaff(store.getSnapshot().data)?.id,adminId);
     assert.equal((await service.me(admin)).role,'admin');assert.equal((await service.me(admin)).id,adminId);
     await denied(workspace.read('',module.id),401);for(const session of [sales,marketing,customer]){const who=await service.me(session);if(canOpenModule(who.role,module.id))await workspace.read(session,module.id);else await denied(workspace.read(session,module.id),403);}
   }

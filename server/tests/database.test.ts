@@ -48,7 +48,8 @@ before(async()=>{
   await pool.query(readFileSync(new URL('../public-translations.sql',import.meta.url),'utf8'));
   await pool.query(readFileSync(new URL('../account-contacts.sql',import.meta.url),'utf8'));
   await pool.query(readFileSync(new URL('../bot-protection.sql',import.meta.url),'utf8'));
-  for(const file of ['request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await pool.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  await pool.query('UPDATE rt_website_settings SET customer_login_enabled=true WHERE id=1');
   const grantConnection=await pool.connect();try{await grantRuntime(grantConnection);}finally{grantConnection.release();}
   adminId=randomUUID();await pool.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[adminId,'test-admin',await passwordHash(password),'admin','Fictional staff']);
   adminSession=await service.signIn({login:'test-admin',password},'test-admin-ip');adminCsrf=(await service.me(adminSession)).csrf;

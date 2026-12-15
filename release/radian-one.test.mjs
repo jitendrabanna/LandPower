@@ -1,0 +1,20 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {sourceCampaign,plan,requestFor,assertPublic} from './radian-one.mjs';
+const c={id:'campaign-local-1234',revision:9,title:'Radian One Membership',status:'Active',kind:'membership',ventureId:'palm-springs',membership:{image:'/assets/palm-springs-resort.webp'},targetPlotIds:[],discountBasisPoints:null,presentation:{priority:100,translations:{te:{text:{message:'సభ్యత్వం'}}}}};
+const local={campaigns:[c],records:[{...c,eligible:true}],ventures:[{id:c.ventureId}]};
+const uat={campaigns:[],records:[{id:'legacy',title:'Community Preview',restricted:true,venture:{id:'grove'},status:'Active',revision:1}],ventures:local.ventures};
+test('uses saved ID and preserves translations, excluding local lifecycle metadata',()=>{
+ const b=requestFor(sourceCampaign(local));assert.deepEqual(b.expected,{[c.id]:null});assert.equal(b.fields.presentation.translations.te.text.message,'సభ్యత్వం');assert.ok(!('revision' in b.fields));assert.ok(!('status' in b.fields));
+});
+test('missing target can be added without touching legacy sources',()=>assert.equal(plan(c,uat),'create'));
+test('repeat deployment is a no-op',()=>assert.equal(plan(c,local),'unchanged'));
+test('never reactivate a paused target',()=>assert.throws(()=>plan(c,{...local,campaigns:[{...c,status:'Paused'}]})));
+test('reject a conflicting target revision with different content',()=>assert.throws(()=>plan(c,{...local,campaigns:[{...c,message:'Local UAT edit'}]})));
+test('reject duplicate and alternate IDs',()=>assert.throws(()=>plan(c,{...uat,records:[{...c,id:'another-id'}]})));
+test('no campaign replacement',()=>assert.throws(()=>plan(c,{...uat,records:[{...uat.records[0],restricted:false}]})));
+test('no invented local source',()=>assert.throws(()=>sourceCampaign(uat)));
+test('local record must be eligible',()=>assert.throws(()=>sourceCampaign({...local,records:[c]})));
+test('reject missing venture',()=>assert.throws(()=>plan(c,{...uat,ventures:[]})));
+test('reject unrelated popup',()=>assert.throws(()=>assertPublic({kind:'property'},c.id)));
+test('verify campaign and destination',()=>assertPublic({...c,venture:{id:'palm-springs',href:'#projects/palm-springs'}},c.id));

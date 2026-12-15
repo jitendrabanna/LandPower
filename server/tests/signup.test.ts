@@ -35,7 +35,8 @@ before(async()=>{
   await owner.query(readFileSync(new URL('../public-translations.sql',import.meta.url),'utf8'));
   await owner.query(readFileSync(new URL('../account-contacts.sql',import.meta.url),'utf8'));
   await owner.query(readFileSync(new URL('../bot-protection.sql',import.meta.url),'utf8'));
-  for(const file of ['request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true WHERE id=1');
   assert.deepEqual((await owner.query("SELECT to_jsonb(c)-'signup_origin'-'source_profile_id' AS customer FROM rt_customers c WHERE id=$1",[legacyCustomer])).rows[0].customer,before);
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
 });

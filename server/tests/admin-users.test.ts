@@ -32,7 +32,8 @@ const edit=async(id:string,patch:Record<string,unknown>={},extra:Record<string,u
 const fingerprint=async()=>{const s=(await owner.query('SELECT state FROM rt_demo_journey WHERE id=1')).rows[0].state;return JSON.stringify(s);};
 before(async()=>{
   assert.equal(new URL(process.env.MIGRATION_DATABASE_URL!).pathname,'/postgres');assert.match(name,/^radiant_access_test_[a-f\d]{16}$/);await root.query(`CREATE DATABASE "${name}"`);
-  for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+  for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+  await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true WHERE id=1');
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   await owner.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1)',[JSON.stringify(newState('admin-05b-fixture'))]);
   await provisionDemoAccounts(owner,initial);token=await signin('AdminLP',initial);const a=await service.me(token);csrf=a.csrf;adminId=a.id;

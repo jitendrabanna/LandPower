@@ -30,7 +30,8 @@ let priorBusiness='',mapping:Awaited<ReturnType<typeof provisionDemoAccounts>>,s
 before(async()=>{
   assert.ok(initial?.length===12,'Set DEMO_INITIAL_PASSWORD in the ignored server test configuration.');
   assert.match(name,/^radiant_access_test_[a-f\d]{16}$/);assert.equal(new URL(process.env.MIGRATION_DATABASE_URL!).pathname,'/postgres');await root.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true WHERE id=1');
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   const s=newState('access-fixture-v1'),c=s.profiles.find(p=>p.id==='aarav')!;
   await owner.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1)',[JSON.stringify(s)]);

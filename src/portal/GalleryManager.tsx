@@ -1,5 +1,5 @@
 import {ventureRoute} from '../domain/ventureRoutes.ts';
-import {usePublicText} from '../components/usePublicText.ts';
+import {useMarketingText} from './useMarketingText.ts';
 import {TranslationEditor} from '../components/TranslationEditor.tsx';
 import {galleryTranslationSource} from '../domain/contentTranslations.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -28,12 +28,13 @@ async function encoded(file: File) {
   });
 }
 export function GalleryManager({ session, onRevoked }: { session: Session; onRevoked: () => void }) {
+  const t=useMarketingText();
   const [assignments, setAssignments] = useState<{ventureId:string}[]>([]), [venture, setVenture] = useState('');
   const [gallery, setGallery] = useState<Gallery | null>(null), [uploads, setUploads] = useState<Upload[]>([]);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [message, setMessage] = useState(''), [recover, setRecover] = useState(false), [denied, setDenied] = useState(false), [loading, setLoading] = useState(true);
   const current = useRef<Gallery | null>(null), pending = useRef<Pending | null>(null), lock = useRef(false), generation = useRef(0), query = useRef(0), alive = useRef(true), urls = useRef(new Set<string>()), chooser = useRef<HTMLInputElement>(null);
   const preference = 'land-power-gallery-venture:' + session.id;
-  const canChange = !denied && (session.role === 'admin' || !!session.permissions?.includes('campaigns:change'));
+  const canChange = session.modules.includes('campaigns') && !denied && (session.role === 'admin' || !!session.permissions?.includes('campaigns:change'));
   useEffect(() => { alive.current = true; const previews = urls.current, scopeCounter = generation; return () => { alive.current = false; scopeCounter.current++; previews.forEach(URL.revokeObjectURL); }; }, []);
   const failure = useCallback((e: unknown) => {
     if (!alive.current) return;
@@ -146,19 +147,19 @@ export function GalleryManager({ session, onRevoked }: { session: Session; onRev
     setError(''); setMessage(''); setVenture(id); try { sessionStorage.setItem(preference, id); } catch { /* Optional preference. */ }
   };
   return <section className="gallery-manager venture-photo-manager">
-    <p className="eyebrow">Marketing / Venture photographs</p><h1>Venture photographs</h1><p>Manage the photographs shown on each venture page.</p>
-    <div className="gallery-management-bar"><label>Venture<select value={venture} disabled={busy || recover || denied} onChange={e => chooseVenture(e.target.value)}>{assignments.map(a => <option key={a.ventureId} value={a.ventureId}>{ventureName(a.ventureId)}</option>)}</select></label>
-      {gallery && <strong className="gallery-count">{gallery.managedCount} of {MAX_GALLERY_PHOTOS} photos</strong>}
-      <div className="gallery-primary-actions">{ventureRoute(venture) && <a className="button secondary" href={'/'+ventureRoute(venture)+'?section=gallery'} target="_blank" rel="noreferrer">View public gallery</a>}
+    <p className="eyebrow">{t('Marketing')}</p><h1>{t('Venture photographs')}</h1><p>{t('Manage the photographs shown on each venture page.')}</p>
+    <div className="gallery-management-bar"><label>{t('Venture')}<select value={venture} disabled={busy || recover || denied} onChange={e => chooseVenture(e.target.value)}>{assignments.map(a => <option key={a.ventureId} value={a.ventureId}>{ventureName(a.ventureId)}</option>)}</select></label>
+      {gallery && <div className="gallery-count"><strong>{t('{used} of {max} photos',{used:gallery.managedCount,max:MAX_GALLERY_PHOTOS})}</strong><progress aria-label="Photo capacity used" value={Math.min(gallery.managedCount, MAX_GALLERY_PHOTOS)} max={MAX_GALLERY_PHOTOS}/></div>}
+      <div className="gallery-primary-actions">{ventureRoute(venture) && <a className="button secondary" href={'/'+ventureRoute(venture)+'?section=gallery'} target="_blank" rel="noreferrer">{t('View public gallery')}</a>}
         <input ref={chooser} type="file" hidden multiple accept={GALLERY_MIME_TYPES.join(',')} disabled={busy || recover || !gallery || slots === 0 || !canChange} onChange={e => { choose(e.target.files); e.target.value = ''; }}/>
-        <button className="button primary" disabled={busy || recover || !gallery || slots === 0 || !canChange} onClick={() => chooser.current?.click()}>Add Photos</button>
+        <button className="button primary" disabled={busy || recover || !gallery || slots === 0 || !canChange} onClick={() => chooser.current?.click()}>{t('Add Photos')}</button>
       </div>
     </div>
     {loading && <p role="status">Loading photographs…</p>}
     {!loading && !assignments.length && !error && <p>No venture galleries are assigned to this account.</p>}
     {gallery && <>
-      {gallery.managedCount >= MAX_GALLERY_PHOTOS && <p className="gallery-capacity" role="status">{gallery.managedCount} of {MAX_GALLERY_PHOTOS} photos. Remove a photo to add another.{gallery.managedCount > MAX_GALLERY_PHOTOS && ' All existing photographs are retained here. Visitors see the first 10 published photos in gallery order; filters use that same set.'}</p>}
-      <p className="gallery-policy">{gallery.media.filter(m => m.state === 'published').length} published · {gallery.media.filter(m => m.state === 'draft').length} drafts. Drafts count toward the limit. JPEG, PNG or WebP · 8 MB and 20 megapixels per image.</p>
+      {gallery.managedCount >= MAX_GALLERY_PHOTOS && <p className="gallery-capacity" role="status">{t('{used} of {max} photos',{used:gallery.managedCount,max:MAX_GALLERY_PHOTOS})}. {t('Remove a photo to add another.')}{gallery.managedCount > MAX_GALLERY_PHOTOS && ' All existing photographs are retained here. Visitors see the first 10 published photos in gallery order; filters use that same set.'}</p>}
+      <p className="gallery-policy">{gallery.media.filter(m => m.state === 'published').length} {t('Published')} · {gallery.media.filter(m => m.state === 'draft').length} {t('Drafts')}. {t('Drafts count toward the limit.')} JPEG, PNG or WebP · 8 MB and 20 megapixels per image.</p>
     </>}
     {error && <p role="alert" className="portal-error">{error}</p>}
     {recover && !busy && <button className="button primary" disabled={!canChange} onClick={() => void recoverSave()}>Recover previous save</button>}
@@ -170,22 +171,22 @@ export function GalleryManager({ session, onRevoked }: { session: Session; onRev
     </section>}
     <div className="gallery-manager-grid">{gallery?.media.map((m, i) => <GalleryEditor key={m.id + ':' + m.revision} media={m} venture={ventureName(venture)} busy={busy || recover || !canChange} onSave={change} onMove={delta => { const ids = gallery.media.map(x => x.id); [ids[i], ids[i + delta]] = [ids[i + delta], ids[i]]; void change('reorder', {ids}); }} first={i === 0} last={i === gallery.media.length - 1}/>)}</div>
     {gallery && !gallery.managedCount && <p>No photographs in this venture gallery. Add Photos to begin.</p>}
-    {venture && <button className="text-button gallery-refresh" disabled={busy || recover || denied} onClick={() => void refresh()}>Refresh gallery</button>}
+    {venture && <button className="text-button gallery-refresh" disabled={busy || recover || denied} onClick={() => void refresh()}>{t('Refresh gallery')}</button>}
   </section>;
 }
 function GalleryEditor({media: m, venture, busy, onSave, onMove, first, last}: {media:GalleryMedia; venture:string; busy:boolean; onSave:(action:string, data:unknown)=>Promise<boolean>; onMove:(delta:number)=>void; first:boolean; last:boolean}) {
-  const t=usePublicText();
+  const t=useMarketingText();
   const [draft, setDraft] = useState({title:m.title, caption:m.caption, alt:m.alt, category:m.category, state:m.state,translations:m.translations}), [error, setError] = useState(''), [reading, setReading] = useState(false);
   const active = useRef(true); useEffect(() => { active.current = true; return () => {active.current = false;}; }, []);
   return <article className="gallery-edit-card"><img src={m.thumbnail} alt={m.alt || 'Unpublished photograph preview'} width={m.width} height={m.height} loading="lazy" decoding="async"/>
-    <div className="gallery-card-caption"><strong>{m.title}</strong><button className="text-button" disabled={busy || reading} aria-label={'Remove ' + m.title} onClick={() => { if (window.confirm(`Remove “${m.title}” from ${venture}’s gallery? Its stored image will remain available to existing uses.`)) void onSave('remove', {id:m.id}); }}>Remove</button></div>
-    <small>{m.state === 'published' ? 'Published' : 'Draft'}{m.cover ? ' · Cover' : ''}{m.hero ? ' · Hero' : ''}</small>
-    {m.contentRestricted?<p role="status">{t('This photograph’s details require review before website editing. Its original content is preserved.')}</p>:<details><summary>Edit details</summary><div className="gallery-editor-fields">
+    <div className="gallery-card-caption"><strong>{m.title}</strong><button className="text-button" disabled={busy || reading} aria-label={t('Remove')+' '+m.title} onClick={() => { if (window.confirm(`Remove “${m.title}” from ${venture}’s gallery? Its stored image will remain available to existing uses.`)) void onSave('remove', {id:m.id}); }}>{t('Remove')}</button></div>
+    <small className="mk-asset-state" data-state={m.state}>{t(m.state === 'published' ? 'Published' : 'Draft')}{m.cover ? ' · Cover' : ''}{m.hero ? ' · Hero' : ''}</small>
+    {m.contentRestricted?<p role="status">{t('This photograph’s details require review before website editing. Its original content is preserved.')}</p>:<details><summary>{t('Edit details')}</summary><div className="gallery-editor-fields">
       {(['title','caption','alt'] as const).map(key => <label key={key}>{key === 'alt' ? 'Alternative text' : key === 'caption' ? 'Caption' : 'Title'}{key === 'caption' ? <textarea value={draft[key]} maxLength={600} disabled={busy} onChange={e => setDraft({...draft, [key]:e.target.value})}/> : <input value={draft[key]} maxLength={key === 'title' ? 120 : 300} disabled={busy} onChange={e => setDraft({...draft, [key]:e.target.value})}/>}</label>)}
-      <label>Category<select value={draft.category} disabled={busy} onChange={e => setDraft({...draft, category:e.target.value})}>{GALLERY_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
-      <label>Visibility<select value={draft.state} disabled={busy} onChange={e => setDraft({...draft, state:e.target.value as 'draft'|'published'})}><option value="draft">Draft</option><option value="published">Published</option></select></label>
+      <label>{t('Category')}<select value={draft.category} disabled={busy} onChange={e => setDraft({...draft, category:e.target.value})}>{GALLERY_CATEGORIES.map(c => <option key={c}>{c}</option>)}</select></label>
+      <label>{t('Visibility')}<select value={draft.state} disabled={busy} onChange={e => setDraft({...draft, state:e.target.value as 'draft'|'published'})}><option value="draft">{t('Draft')}</option><option value="published">{t('Published')}</option></select></label>
       <TranslationEditor source={galleryTranslationSource(draft)} fields={{title:{label:'Title',english:draft.title,max:240},caption:{label:'Caption',english:draft.caption,max:1200},alt:{label:'Alternative text',english:draft.alt,max:600}}} value={draft.translations} disabled={busy} onChange={translations=>setDraft({...draft,translations})}/><button className="button primary" disabled={busy || reading} onClick={() => void onSave('edit', {id:m.id, ...draft})}>Save details &amp; visibility</button>
-      <div className="gallery-edit-actions"><button className="button secondary" disabled={busy || m.state !== 'published' || m.cover} onClick={() => void onSave('cover',{id:m.id})}>Use as cover</button><button className="button secondary" disabled={busy || m.state !== 'published' || m.hero} onClick={() => void onSave('hero',{id:m.id})}>Use as hero</button><button disabled={busy || first} onClick={() => onMove(-1)}>Move earlier</button><button disabled={busy || last} onClick={() => onMove(1)}>Move later</button></div>
+      <div className="gallery-edit-actions"><button className="button secondary" disabled={busy || m.state !== 'published' || m.cover} onClick={() => void onSave('cover',{id:m.id})}>{t('Use as cover')}</button><button className="button secondary" disabled={busy || m.state !== 'published' || m.hero} onClick={() => void onSave('hero',{id:m.id})}>{t('Use as hero')}</button><button disabled={busy || first} onClick={() => onMove(-1)}>{t('Move earlier')}</button><button disabled={busy || last} onClick={() => onMove(1)}>{t('Move later')}</button></div>
       <label>Replace image<input type="file" accept={GALLERY_MIME_TYPES.join(',')} disabled={busy || reading} onChange={e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; const invalid = fileError(file); if (invalid) {setError(invalid); return;} setReading(true); void encoded(file).then(base64 => {if (active.current) return onSave('replace',{id:m.id, filename:file.name, base64});}).catch(e => {if (active.current) setError(e.message);}).finally(() => {if (active.current) setReading(false);}); }}/></label>
       {error && <p role="alert">{error}</p>}
     </div></details>}

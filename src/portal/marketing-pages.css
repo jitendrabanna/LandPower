@@ -1,0 +1,153 @@
+/* Same palette and scale as #home. Keep staff controls separate from public previews. */
+.lp-work:has([data-marketing=true]) {
+  --op-paper:#fffdf9; --op-ink:#282b23; --op-body:#282b23; --op-muted:#636459; --op-line:#e5ddcf;
+  --op-gold:#aa792c; --op-gold-dark:#805919; --op-radius:8px;
+  --mk-serif:var(--public-script-font, Georgia, 'Times New Roman', serif);
+  --mk-body:var(--public-script-font, 'DM Sans', Arial, sans-serif);
+  font-family:var(--mk-body);background:#f7f4ec;
+}
+.lp-work:has([data-marketing=true]) .portal-main {max-width:1320px;margin:12px auto 32px;padding-top:0}
+.lp-work [data-marketing=true] .admin-content>.rw-history {margin:0 0 6px;padding:6px 0}
+.lp-work [data-marketing=true] .portal-tabs {margin:0 0 18px;padding:0;gap:8px 20px}
+.lp-work [data-marketing=true] .portal-tabs>a {
+  display:flex;align-items:center;min-height:44px;background:none;color:var(--op-ink);
+  border:0;border-bottom:2px solid transparent;border-radius:0;font-weight:650;
+  text-decoration:none;font-size:.9375rem;padding:8px 2px;
+}
+.lp-work [data-marketing=true] .portal-tabs>a:is(:hover,[aria-current=page]) {
+  color:var(--op-gold-dark);border-bottom-color:var(--op-gold);background:transparent
+}
+[data-marketing=true] :is(.campaign-workspace,.venture-content-editor,.venture-photo-manager) {
+  max-width:none;color:var(--op-ink);min-width:0;
+}
+[data-marketing=true] .admin-content :is(.campaign-toolbar h1,.venture-content-editor>h1,.venture-photo-manager>h1) {
+  font:500 clamp(2rem,2.8vw,2.8rem)/1.15 var(--mk-serif);letter-spacing:-.035em;margin:0 0 6px;color:var(--op-ink)
+}
+[data-marketing=true] :is(.campaign-detail,.campaign-inline-preview,.campaign-edit-panel,.mk-copy)>h2 {
+  font:500 1.6rem/1.2 var(--mk-serif);letter-spacing:-.035em;color:var(--op-ink);margin:0 0 12px
+}
+[data-marketing=true] :is(.campaign-toolbar p,.venture-photo-manager>p,.venture-content-editor>p) {margin:6px 0 10px;color:var(--op-muted)}
+[data-marketing=true] .admin-content :is(.lp-button,.button) {min-height:44px;white-space:normal;border-radius:6px;font-family:var(--mk-body);font-size:.94rem;font-weight:650}
+[data-marketing=true] .admin-content :is(.button.primary,.lp-button:not(.lp-button-outline)):not(:disabled):not(:hover) {
+  background:linear-gradient(115deg,#bb8d41,#aa7828);color:#241c0f;border-color:#a7792e;
+}
+[data-marketing=true] :is(.campaign-toolbar,.campaign-toolbar .lp-actions,.campaign-row-actions) {gap:8px;flex-wrap:wrap}
+[data-marketing=true] :is(.campaign-toolbar,.campaign-toolbar .lp-actions,.gallery-management-bar) {margin-block:6px 12px}
+[data-marketing=true] .mk-summary {display:grid;grid-template-columns:repeat(3,minmax(105px,1fr)) minmax(260px,2fr);gap:12px}
+[data-marketing=true] :is(.mk-summary>div,.campaign-detail,.campaign-inline-preview,.mk-copy,.gallery-management-bar,.venture-content-editor fieldset) {
+  background:var(--op-paper);border:1px solid var(--op-line);border-radius:10px;
+  padding:16px;min-width:0;box-shadow:0 3px 12px #66441808;
+}
+[data-marketing=true] .mk-summary>div {display:grid;align-content:center;padding:12px 16px;gap:3px}
+[data-marketing=true] .mk-summary>div:last-child {background:#fbf1db;border-color:#dfcda3}
+[data-marketing=true] .mk-summary span,[data-marketing=true] .eyebrow {
+  color:var(--op-gold-dark);font:650 .75rem/1.5 var(--mk-body);text-transform:uppercase;letter-spacing:.1em
+}
+[data-marketing=true] .mk-summary strong {font:500 2rem/1.1 var(--mk-serif)}
+[data-marketing=true] .mk-summary>div:last-child strong {font-size:1.35rem}
+[data-marketing=true] .campaign-table-scroll {background:var(--op-paper);border-color:var(--op-line)}
+[data-marketing=true] .campaign-workspace .campaign-table th {background:#f4efe4;color:#61451d}
+[data-marketing=true] .campaign-workspace .campaign-table tr[aria-selected=true] {background:#fcf4e1;box-shadow:inset 3px 0 var(--op-gold)}
+[data-marketing=true] .campaign-name {color:var(--op-ink);text-underline-offset:4px}
+[data-marketing=true] .campaign-name:hover {text-decoration:underline}
+[data-marketing=true] :is(.mk-live,.mk-status,.gallery-edit-card .mk-asset-state) {
+  display:inline-block;background:#f5ecd7;border-radius:6px;color:#694813;
+  padding:5px 9px;font:600 .8125rem/1.4 var(--mk-body)
+}
+[data-marketing=true] :is(.mk-live,.mk-asset-state[data-state=published]) {background:#e9f1df;color:#34522d}
+[data-marketing=true] .campaign-detail-grid {align-items:start;margin-top:12px;gap:16px}
+[data-marketing=true] .campaign-detail :is(dt,dd) {padding-block:9px}
+[data-marketing=true] .campaign-detail dl {gap:0 12px}
+[data-marketing=true] .campaign-rule {margin:8px 0 14px;background:transparent;padding:0;color:var(--op-muted)}
+[data-marketing=true] .campaign-message {line-height:1.5;margin:12px 0}
+[data-marketing=true] .campaign-inline-preview {overflow-wrap:anywhere}
+[data-marketing=true] .campaign-inline-preview .cp-layout {grid-template-columns:minmax(135px,35%) minmax(0,1fr)}
+[data-marketing=true] .campaign-inline-preview :is(.cp-content,.cp-venture-copy) {padding:14px}
+[data-marketing=true] .campaign-inline-preview .cp-actions {display:flex;flex-wrap:wrap}
+[data-marketing=true] .venture-content-editor>label {max-width:420px;margin:12px 0 8px}
+[data-marketing=true] .mk-content-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:start}
+[data-marketing=true] .mk-content-grid fieldset {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
+[data-marketing=true] .mk-content-grid fieldset>label {margin:0;min-width:0}
+[data-marketing=true] .mk-content-grid fieldset>:is(label:first-child,label:has(textarea),details) {grid-column:1/-1}
+[data-marketing=true] .mk-content-grid details {margin:0;padding:12px;border:1px solid var(--op-line)}
+[data-marketing=true] .mk-content-grid summary {cursor:pointer;font-weight:600}
+[data-marketing=true] .admin-content :is(.venture-content-editor,.gallery-management-bar,.campaign-edit-panel) :is(input:not([type=checkbox],[type=file]),select,textarea) {
+  font:400 1rem/1.45 var(--mk-body);border:1px solid #c8bfad;border-radius:6px;
+  padding:10px 12px;color:var(--op-ink);background:#fff;min-height:44px;max-width:100%;
+}
+[data-marketing=true] .mk-copy {position:sticky;top:16px;overflow-wrap:anywhere}
+[data-marketing=true] .mk-copy ul {padding:0;list-style:none}
+[data-marketing=true] .mk-copy li {padding-block:10px;border-top:1px solid var(--op-line)}
+[data-marketing=true] .venture-content-editor>.lp-actions {position:static;gap:10px;flex-wrap:wrap;border-top:1px solid var(--op-line);padding:10px;background:var(--op-paper);margin-top:14px}
+[data-marketing=true] .gallery-management-bar {gap:12px 24px}
+[data-marketing=true] .gallery-count {display:grid;gap:4px;font-size:.9rem}
+[data-marketing=true] progress {accent-color:var(--op-gold);height:10px;width:min(100%,180px)}
+[data-marketing=true] .gallery-edit-card .mk-asset-state {margin:4px 10px 10px}
+[data-marketing=true] .gallery-edit-card:focus-within {border-color:var(--op-gold)}
+[data-marketing=true] .venture-photo-manager .gallery-manager-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+[data-marketing=true] .venture-photo-manager .gallery-edit-card>img {aspect-ratio:16/10}
+[data-marketing=true] .gallery-card-caption {flex-wrap:wrap;align-items:center}
+[data-marketing=true] .gallery-card-caption button {color:#87432f}
+[data-marketing=true] .gallery-edit-card:only-child {max-width:420px}
+@media(max-width:940px){
+  [data-marketing=true] .mk-content-grid {grid-template-columns:1fr}
+  [data-marketing=true] .mk-copy {position:static}
+  [data-marketing=true] .mk-summary {grid-template-columns:repeat(3,minmax(0,1fr))}
+  [data-marketing=true] .mk-summary>div:last-child {grid-column:1/-1}
+}
+@media(max-width:760px){
+  [data-marketing=true] .mk-content-grid fieldset {grid-template-columns:1fr}
+  [data-marketing=true] .campaign-inline-preview :is(.cp-layout,.membership-layout) {display:grid;grid-template-columns:1fr}
+  [data-marketing=true] .campaign-table thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-marketing=true] .campaign-workspace :is(.campaign-table,tbody,tr) {display:block;min-width:0;width:100%}
+  [data-marketing=true] .campaign-table tr {padding:10px;border-bottom:1px solid var(--op-line)}
+  [data-marketing=true] .campaign-workspace .campaign-table td {display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px;border:none;overflow-wrap:anywhere}
+  [data-marketing=true] .campaign-table td::before {content:attr(data-label);flex:0 0 28%;font-size:.8rem;color:var(--op-muted)}
+  [data-marketing=true] .mk-summary {gap:6px}
+  [data-marketing=true] .mk-summary>div {padding:10px 8px}
+  [data-marketing=true] .mk-summary span {font-size:.6875rem;letter-spacing:.025em}
+}
+html:is(:lang(te),:lang(hi),:lang(or)) [data-marketing=true] :is(h1,h2,h3,.mk-summary strong) {
+  line-height:1.4;letter-spacing:normal;font-family:var(--public-script-font)
+}
+.lp-work [data-marketing-only=true]>.admin-sidebar {display:none}
+.lp-work.phase-portal:has([data-marketing=true]) .portal-main {padding-block:0}
+[data-marketing=true] .campaign-inline-preview .membership-content h2 {color:var(--op-ink);font-family:var(--mk-serif)}
+[data-marketing=true] .campaign-inline-preview .membership-benefits {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,95px),1fr))}
+[data-marketing=true] .campaign-inline-preview :is(.cp-content,.membership-content) {min-width:0}
+
+.lp-work .admin-workspace[data-marketing-only=true] {grid-template-columns:minmax(0,1fr)}
+[data-marketing=true] .mk-summary>div {overflow-wrap:anywhere}
+[data-marketing=true] .campaign-inline-preview h2 .mk-status {vertical-align:middle}
+[data-marketing=true] :is(a,button,summary,input,select,textarea):focus-visible {outline:3px solid var(--op-gold-dark);outline-offset:2px}
+
+.lp-work:has([data-marketing=true]) .account-header {min-height:86px;padding-block:3px;gap:6px 20px}
+.lp-work:has([data-marketing=true]) .account-logo .lp-logo {width:94px;height:84px}
+.lp-work:has([data-marketing=true]) .account-logo .lp-logo img {width:152px!important;height:152px!important;left:-29px;top:-31px}
+[data-marketing=true] .mk-summary svg {display:none}
+[data-marketing=true] .mk-status svg {width:16px;height:16px;vertical-align:middle;margin-right:5px}
+[data-marketing=true] .portal-tabs a+a {position:relative}
+@media(min-width:1040px) {
+  [data-marketing=true] .mk-summary>div {grid-template-columns:48px minmax(0,1fr);column-gap:15px}
+  [data-marketing=true] .mk-summary svg {display:block;grid-column:1;grid-row:1/4;align-self:center;width:48px;height:48px;border-right:1px solid var(--op-line);padding-right:14px;color:var(--op-gold)}
+  [data-marketing=true] .portal-tabs a+a::before {content:"";position:absolute;left:-10px;top:12px;height:20px;border-left:1px solid var(--op-line)}
+}
+@media(max-width:700px){
+  .lp-work:has([data-marketing=true]) .account-header {gap:4px 8px;padding:4px 12px}
+  .lp-work:has([data-marketing=true]) .account-logo .lp-logo {width:71px;height:64px}
+  .lp-work:has([data-marketing=true]) .account-logo .lp-logo img {width:114px!important;height:114px!important;left:-22px;top:-23px}
+  .lp-work:has([data-marketing=true]) .account-header-actions {min-width:0;flex:1 1 170px;justify-content:flex-end;gap:6px}
+  .lp-work:has([data-marketing=true]) .account-menu {min-width:0}
+  .lp-work:has([data-marketing=true]) .account-menu summary {overflow-wrap:anywhere;gap:6px}
+  .lp-work:has([data-marketing=true]) .account-menu summary :is(strong,small) {font-size:.8rem}
+  .lp-work:has([data-marketing=true]) .lp-language select {font-size:.8rem;max-width:80px;padding-inline:6px}
+  .lp-work:has([data-marketing=true]) .account-header nav {flex-wrap:wrap;gap:4px 12px}
+  .lp-work.phase-portal:has([data-marketing=true]) .portal-main {padding-inline:12px;margin-top:4px}
+  .lp-work [data-marketing=true] .portal-tabs {gap:0 12px;margin-bottom:12px}
+  [data-marketing=true] .campaign-workspace .campaign-table td::before {flex-basis:auto;min-width:5rem}
+  [data-marketing=true] .mk-summary span {font-size:.78rem;text-transform:none;letter-spacing:normal}
+  [data-marketing=true] .campaign-inline-preview .membership-benefits {grid-template-columns:repeat(auto-fit,minmax(min(100%,136px),1fr))}
+  [data-marketing=true] .campaign-inline-preview .membership-benefits>* {display:flex;flex-direction:column;text-align:center;gap:5px}
+  [data-marketing=true] .campaign-inline-preview .membership-benefits>* span {text-align:center;max-width:100%}
+  [data-marketing=true] .mk-content-grid fieldset {grid-template-columns:minmax(0,1fr)}
+}

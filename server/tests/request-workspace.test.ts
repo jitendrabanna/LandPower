@@ -37,7 +37,9 @@ const body=async(extra:Partial<BookingRequestInput>={},session=customer):Promise
 async function replaceState(s:DemoState){await owner.query('INSERT INTO rt_demo_journey(id,state) VALUES(1,$1) ON CONFLICT(id) DO UPDATE SET state=EXCLUDED.state',[JSON.stringify(s)]);}
 before(async()=>{
  assert.match(name,/^radiant_request_test_[a-f0-9]{16}$/);await manager.query('CREATE DATABASE "'+name+'"');
- for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+ for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+ // These tests exercise signed-in customers in a disposable database.
+ await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true');
  const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
  for(const role of ['sales','admin'])await owner.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[randomUUID(),role,await passwordHash(password),role,'Isolated Booking '+role]);
  sales=await service.signIn({login:'sales',password},'sales');await service.signIn({login:'admin',password},'admin');

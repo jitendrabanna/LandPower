@@ -44,7 +44,9 @@ const binding=():EdgeBinding=>({zoneId:'a'.repeat(32),rulesetId:'b'.repeat(32),r
 const count=async()=>Number((await owner.query('SELECT count(*) n FROM rt_public_enquiry_requests')).rows[0].n);
 before(async()=>{
  assert.match(name,/^radiant_bot_test_[a-f0-9]{16}$/);await manager.query('CREATE DATABASE "'+name+'"');
- for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','bot-protection.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+ for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','bot-protection.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+ // These tests exercise signed-in customers in a disposable database.
+ await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true');
  const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
  for(const [login,role] of [['AdminLP','admin'],['SalesLP','sales'],['OtherAdmin','admin']]){
   accounts[login]=randomUUID();await owner.query('INSERT INTO rt_accounts(id,login,password_hash,role,name,contact_email,contact_mobile) VALUES($1,$2,$3,$4,$2,$5,$6)',[accounts[login],login,await passwordHash(password),role,'shared@example.test','+910000000020']);

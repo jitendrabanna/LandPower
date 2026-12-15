@@ -31,7 +31,9 @@ const get=(path:string,token=agent)=>fetch(base+'/api/'+path,{headers:{Cookie:'r
 const post=(path:string,input:unknown,token=agent,csrf=aCsrf)=>fetch(base+'/api/'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:'radiant_local_session='+token,'X-CSRF-Token':csrf},body:JSON.stringify(input)});
 before(async()=>{
  assert.match(name,/^radiant_sales_test_[a-f0-9]{16}$/);await manager.query('CREATE DATABASE "'+name+'"');
- for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+ for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+ // These tests exercise signed-in customers in a disposable database.
+ await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true');
  const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
  for(const login of ['sales','second'])await owner.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[randomUUID(),login,await passwordHash(password),'sales','Isolated '+login]);
  agent=await service.signIn({login:'sales',password},'a');second=await service.signIn({login:'second',password},'b');aCsrf=(await service.me(agent)).csrf;sCsrf=(await service.me(second)).csrf;

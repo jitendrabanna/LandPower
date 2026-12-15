@@ -35,7 +35,8 @@ const unrelated=(s:Awaited<ReturnType<typeof state>>)=>{const c=structuredClone(
 
 before(async()=>{
   assert.match(name,/^radiant_sitevisit_test_[a-f0-9]{16}$/);await manager.query(`CREATE DATABASE "${name}"`);
-  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+  await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true WHERE id=1');
   const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}
   for(const role of ['admin','sales','marketing'])await owner.query('INSERT INTO rt_accounts(id,login,password_hash,role,name) VALUES($1,$2,$3,$4,$5)',[randomUUID(),role,await passwordHash(password),role,'Isolated Visit '+role]);
   sales=await service.signIn({login:'sales',password},'sales');admin=await service.signIn({login:'admin',password},'admin');marketing=await service.signIn({login:'marketing',password},'marketing');csrf=(await service.me(sales)).csrf;
