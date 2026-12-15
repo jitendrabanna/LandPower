@@ -992,3 +992,32 @@ Native-speaker/business approval has **not** occurred. Browser-controlled permis
 See [the evidence-based report](verification/i2-09/REPORT.md), [source/build checkpoint](verification/i2-09/checkpoint.json) and [screenshots](verification/i2-09/gallery-final.png). Local check: 727 application tests, 135 PostgreSQL tests, lint/typecheck/build passed. Six isolated browser requests reached Sales; Marketing upload/public readback and limits were checked. Existing business data and original assets were preserved.
 
 New simulated booking/payment success is denied by the normal server and public UI; historical outcomes remain recoverable. Public choices exclude fictional seed ventures without deleting their internal history. Withheld contacts are absent rather than shown as placeholders. The final report supersedes earlier readiness statements for the combined public-launch scope: **NOT YET READY** pending authoritative inventory/offer and geography evidence, providers, native/language reviews and target-environment verification. No deployment was performed.
+
+
+## B4-01 — Home page animation (14 December 2026)
+
+The hero uses a fixed 10-second zoom in and 10-second zoom out. Employee Login → My workspace → Website settings → Appearance provides an Admin-only global On/Off setting. PostgreSQL migration 18 adds `rt_website_settings.home_hero_animation_enabled`, default On only on first migration. Existing false values persist. The public projection is `homeHeroAnimationEnabled` plus its revision; unknown/failed reads and reduced-motion preference render a static image. Saves enforce active Admin authorization, CSRF, revision conflicts and idempotent retry, followed by a canonical read. Existing cross-tab invalidation is reused without new polling. Run the existing `npm run db:migrate` before restarting the server in another checkout.
+
+See [the B4-01 implementation and verification report](verification/b4-01/REPORT.md) for exact startup commands, 761 application tests, 267 server tests, timing evidence, screenshots, source preservation, and the pre-existing full-lint blocker. Local migration and API refresh are complete; UAT deployment is separate.
+
+## B4-02 — Landing-page leadership (14 December 2026)
+
+The landing leadership profile now uses the existing ivory/gold theme with the complete approved biography, quotation, four values and visible `rk@landpower.in` email. The original portrait is served locally from `public/assets/land-power/director-1536.webp` and copied into the production build; no external image fetch or fallback is involved. The CTA retains `#company/leadership`, and email uses `mailto:rk@landpower.in`. Existing customer feedback, leadership detail content and B4-01 controls are preserved. No database migration is required.
+
+See [B4-02 implementation, screenshots and verification](verification/b4-02/REPORT.md), including the existing full-lint limitation. Local production preview: `http://127.0.0.1:5283/#home`; development preview: `http://127.0.0.1:5183/#home`. Live deployment is a separate step.
+
+## B4-03 — Brand Ambassador preparation (14 December 2026)
+
+The approved copy, component, translations and scoped ivory/gold styling are prepared. Landing-page integration is waiting for the actual original seated Mishti Chakraborty photograph; no matching original was found in the project assets or application gallery metadata. The supplied design mockup has not been substituted for that photograph. Existing leadership, testimonial and hero behavior remained unchanged by B4-03. See [B4-03 status and verification](verification/b4-03/REPORT.md) for the exact missing input and completed checks.
+
+## B4-04 — Automatic customer reviews (14 December 2026)
+
+One six-review section replaces the compact testimonial, with the approved full text, ivory/gold styling, 5000 ms rotation, manual deadline reset, wrapping arrows, six markers and the retained internal `#testimonials` link. English, Telugu, Hindi and Odia use the existing locale catalog. The first original portrait is served from `/assets/land-power/customer-702.webp`; the other five original portraits are missing and use neutral icons pending the actual files. Full photographic acceptance is therefore blocked. B4-03 remains unmounted for its separate missing photograph.
+
+See [B4-04 report, screenshots, limitations and source checkpoint](verification/b4-04/REPORT.md). TypeScript, scoped lint, production build and 24 focused tests passed. Local production preview: `http://127.0.0.1:5283/#home`. No live deployment was performed.
+
+## B4-05 — Complete leadership detail profile (14 December 2026)
+
+The existing `#company/leadership` URL now opens the full approved profile with its own biography, tagline and quotation, separate from the B4-02 landing copy. It reuses `/assets/land-power/director-1536.webp`, retains the `#contact` connection action and adds the visible `mailto:rk@landpower.in` link. The company overview remains at `#company`, and the existing advisor and site-visit content remain available below the profile.
+
+See [B4-05 verification, screenshots and checkpoint](verification/b4-05/REPORT.md). TypeScript, scoped lint, production build and 24 focused tests passed. Local preview: `http://127.0.0.1:5283/#company/leadership`. The mailto address is verified; external mail-client launching was blocked by browser policy. No live deployment was performed.

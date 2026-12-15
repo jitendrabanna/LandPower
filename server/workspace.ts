@@ -36,6 +36,7 @@ type Operation=keyof typeof operations;
 export class WorkspaceService {
   service:DatabaseService;
   snapshots=new Map<string,{owner:string;access:number;session:string;entry:string;generation:string;value:ManagementSnapshot}>();
+  captureSequences=new Map<string,number>();
   constructor(service:DatabaseService){this.service=service;}
   module(id:unknown){const m=WORKSPACE_MODULES.find(m=>m.id===id);if(!m)fail(404,'Workspace not found.');return m!;}
   async bind(db:PoolClient,session:string,module:unknown,csrf?:string,scopedSales=false){
@@ -71,7 +72,7 @@ export class WorkspaceService {
     });
   }
   async readOnly(session:string,input:unknown){
-    const b=exact(input,['module','action','args']),args=exact(b.args??{},['id','origin','response','versionId','key','intent','entry','explicit','snapshotId','query','stale']);
+    const b=exact(input,['module','action','args']),args=exact(b.args??{},['id','origin','response','versionId','key','intent','entry','explicit','snapshotId','query','stale','sequence']);
     return this.service.transaction(async db=>{
       if(b.action==='management-capture'&&args.explicit)await db.query('SELECT pg_advisory_xact_lock(735104316)');
       const bound=await this.bind(db,session,b.module),s=bound.state,a=bound.actor;
@@ -94,12 +95,19 @@ export class WorkspaceService {
         const entry=uuid(args.entry),sessionKey=hash(session);
         if(b.action==='management-capture'){
           if(args.explicit!==true&&args.explicit!==false)fail(400,'Choose an explicit reporting action.');
+          const captureKey=sessionKey+':'+entry,previous=this.captureSequences.get(captureKey)??0,sequence=args.sequence??previous+1;
+          if(typeof sequence!=='number'||!Number.isSafeInteger(sequence)||sequence<1)return fail(400,'Invalid reporting sequence.');
+          if(sequence<=previous)return {ok:false,code:'stale',message:'A newer reporting request has already been captured.'};
+          this.captureSequences.set(captureKey,sequence);
+          if(this.captureSequences.size>100)this.captureSequences.delete(this.captureSequences.keys().next().value!);
           if(args.explicit&&s.management?.nextRefresh==='failure'){
             s.management.nextRefresh='success';await db.query('UPDATE rt_demo_journey SET state=jsonb_set(state,\'{management,nextRefresh}\',\'"success"\'::jsonb),revision=revision+1 WHERE id=1');
             return {ok:false,code:'simulated',message:'Refresh failed — showing the previous captured data, if available.'};
           }
-          const value=buildManagementSnapshot(s,new Date().toISOString(),randomUUID());
-          for(const [id,old] of this.snapshots)if(old.owner===a.id&&old.session===sessionKey||this.snapshots.size>100)this.snapshots.delete(id);
+          const value=buildManagementSnapshot(s,new Date().toISOString(),randomUUID(),'server');
+          // Sequenced clients can cancel a refresh after its server capture. Keep their
+          // prior immutable snapshot usable; the client gates downloads by accepted view.
+          for(const [id,old] of this.snapshots)if(args.sequence===undefined&&old.owner===a.id&&old.session===sessionKey&&old.entry===entry||this.snapshots.size>100)this.snapshots.delete(id);
           this.snapshots.set(value.id,{owner:a.id,access:a.access_revision,session:sessionKey,entry,generation:s.generation,value});return {ok:true,value};
         }
         const stored=this.snapshots.get(String(args.snapshotId));

@@ -14,7 +14,10 @@ export function managementCharts(snapshot:ManagementSnapshot,venture:string){
     return {venture:v.id,name:v.name,collected:unknown||overflow?null:r.collected.sum,outstanding:unknown||overflow?null:r.outstanding.sum,sale:unknown||overflow?null:r.sale.sum,covered:r.sale.eligible,eligible:o.purchases,state:overflow?'Unavailable':o.metrics.collected.state};
   });
   const operations=scopes.map(v=>({venture:v.id,name:v.name,enquiries:scopedRows(snapshot,'enquiries',v.id).length,visits:scopedRows(snapshot,'visits',v.id).length,bookings:scopedRows(snapshot,'purchases',v.id).length}));
-  return {statuses:overview.inventory,financial,operations,bookable:overview.bookable,conflicts:scopedRows(snapshot,'inventory',venture).filter(r=>r.predicates.includes('conflict')).length,
+  const availability=scopes.map(v=>({venture:v.id,name:v.name,count:scopedRows(snapshot,'inventory',v.id).filter(r=>r.cells.bookable==='Yes').length}));
+  const r=overview.reconciliation,totals=[r.sale.sum,r.collected.sum,r.outstanding.sum];
+  const ring=totals.every(n=>n!==null&&Number.isSafeInteger(n)&&n>=0)&&r.sale.sum!>0&&BigInt(r.sale.sum!)===BigInt(r.collected.sum!)+BigInt(r.outstanding.sum!);
+  return {availability,ring,collection:r,covered:r.sale.eligible,purchases:overview.purchases,statuses:overview.inventory,financial,operations,bookable:overview.bookable,conflicts:scopedRows(snapshot,'inventory',venture).filter(r=>r.predicates.includes('conflict')).length,
     unscoped:venture?0:['enquiries','visits','purchases'].reduce((n,key)=>n+snapshot.reports[key as 'enquiries'|'visits'|'purchases'].filter(r=>r.ventureId===null).length,0)};
 }
 export function managementTrend(snapshot:ManagementSnapshot,query:ReportQuery){

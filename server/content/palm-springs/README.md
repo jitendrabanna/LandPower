@@ -4,6 +4,10 @@ PS-01 uses the existing PostgreSQL catalogue, website-content publishing and man
 
 Stable venture ID/slug: palm-springs. Content family: venture:palm-springs. Canonical route: /#projects/palm-springs. The source manifest is manifest.json.
 
+### B5-04 location embed update
+
+`content.json` contains the exact replacement Google Maps embed supplied on 14 December 2026. New imports use this default. For an existing local installation, check `node --env-file=.env.server server/update-palm-map.ts --database radiant_terra`, then add `--apply` to update only the current published map through the existing CMS save/review/publish mechanism. The command is repeatable, advances the normal public cache generation once, retains publication history, and refuses to overwrite an unfinished Palm Springs draft. It does not import or reset other venture data. Deployment remains a separate release action.
+
 Development setup was applied to radiant_integration_review_b3bbd35fb73cfe63 using .env.i2-14-review and is served at http://127.0.0.1:5190/. Migrations include 13 (venture-content.sql). From the repository root, using the existing development environment:
 
 ~~~powershell

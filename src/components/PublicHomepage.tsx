@@ -1,4 +1,5 @@
 import {VentureProjectCard,useVentureListings} from './VentureListings.tsx';
+import {filterVentureListings} from '../domain/ventureListings.ts';
 import {HeroMotion} from './HeroMotion.tsx';
 import {useSectionReveals} from './useDeferredContent.ts';
 import { usePublicText } from './usePublicText.ts';
@@ -32,7 +33,7 @@ function Portfolio({ filters }: { filters: PublicFilters }) {
   const t=usePublicText();
   const results = filterPublicDevelopments(filters);
   const listings=useVentureListings();
-  const ventures=listings.items.filter(v=>(!filters.status||v.status===filters.status)&&(!filters.type||filters.type==='open-plots'));
+  const ventures=filterVentureListings(listings.items,filters);
   const category = PROPERTY_CATEGORIES.find(item => item.id === filters.type);
   const detailHash = (id: string) => '#developments/' + id + projectsHash(filters).slice('#projects'.length);
   return <section id="projects" tabIndex={-1} className="lp-portfolio lp-container" aria-labelledby="portfolio-title">

@@ -4,14 +4,14 @@ export interface BookingAttemptState {status:'idle'|'pending'|'uncertain'|'rejec
 /** An immutable request remains in memory through language/render/navigation changes.
  * Only its opaque operation ID is persisted by the owner; personal data never enters storage.
  */
-export function createBookingAttempt(send:(body:BookingRequestInput)=>Promise<BookingRequestReceipt>,remember:(id:string|null)=>void){
-  let state:BookingAttemptState={status:'idle',receipt:null,errorCode:''},original:BookingRequestInput|null=null,generation=0;
+export function createBookingAttempt<T extends BookingRequestInput=BookingRequestInput>(send:(body:T)=>Promise<BookingRequestReceipt>,remember:(id:string|null)=>void){
+  let state:BookingAttemptState={status:'idle',receipt:null,errorCode:''},original:T|null=null,generation=0;
   const listeners=new Set<()=>void>(),publish=(next:BookingAttemptState)=>{state=next;listeners.forEach(fn=>fn());};
   return {
     get:()=>state,snapshot:()=>original?structuredClone(original):null,subscribe(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn);};},
     invalidate(){generation++;original=null;publish({status:'idle',receipt:null,errorCode:''});},
     recovered(receipt:BookingRequestReceipt|null){generation++;original=null;remember(null);publish({status:receipt?'saved':'idle',receipt,errorCode:''});},
-    async submit(body?:BookingRequestInput){
+    async submit(body?:T){
       if(state.status==='pending'||state.status==='saved')return;
       if(!original){if(!body)return;original=structuredClone(body);}
       const wasUncertain=state.status==='uncertain',ticket=++generation,snapshot=structuredClone(original);remember(snapshot.operationId);

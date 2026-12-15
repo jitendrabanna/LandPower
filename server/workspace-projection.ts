@@ -9,7 +9,7 @@ import { validatedPurchaseBankStatuses } from '../src/domain/registrationPurchas
 
 /** Explicit module population. It is never saved back as canonical business data. */
 export function workspaceProjection(s:DemoState,actor:Actor,module:WorkspaceModule):DemoState {
-  if(actor.role==='admin'){
+  if(actor.role==='admin'&&module!=='management'){
     const out=structuredClone(s);
     out.serverView={allocatedPlotIds:s.purchases.map(p=>p.plot.id),...(actor.source_profile_id?{transientStaffId:actor.id}:{})};
     return out;

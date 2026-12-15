@@ -6,16 +6,22 @@ import {readWebsiteAuthoring,readWebsitePreview,readWebsiteHistory,resolveWebsit
 import {ventureRoute} from '../src/domain/ventureRoutes.ts';
 import {websiteText} from '../src/domain/websitePresentation.ts';
 import {exact,fail} from './security.ts';
+import type {DemoState} from '../src/domain/types.ts';
+import type {VentureListing} from '../src/domain/ventureListings.ts';
+
+export function publicVentureListings(s:DemoState):VentureListing[]{
+ return s.catalog.ventures.filter(v=>ventureRoute(v.id)).flatMap(v=>{
+  const p=resolveWebsitePublic(s,{familyId:'venture:'+v.id,kind:'venture',ventureId:v.id});
+  if(v.inventoryMode==='reference-only'&&(p.status!=='PUBLISHED'||!p.content?.page))return [];
+  return [{id:v.id,name:websiteText(v.name),location:websiteText(v.portfolioLocation??v.location),route:ventureRoute(v.id)!,...(v.lifecycleStatus?{status:v.lifecycleStatus}:{})}];
+ });
+}
 export class VentureContentService {
  readonly service:DatabaseService;
  constructor(service:DatabaseService){this.service=service;}
  async listings(){return this.service.transaction(async db=>{
   const s=readState(JSON.stringify(await new JourneyService(this.service).state(db)));
-  return s.catalog.ventures.filter(v=>ventureRoute(v.id)).flatMap(v=>{
-   const p=resolveWebsitePublic(s,{familyId:'venture:'+v.id,kind:'venture',ventureId:v.id});
-   if(v.inventoryMode==='reference-only'&&(p.status!=='PUBLISHED'||!p.content?.page))return [];
-   return [{id:v.id,name:websiteText(v.name),location:websiteText(v.location),route:ventureRoute(v.id)!,...(v.id==='grove'?{status:'ongoing' as const}:{})}];
-  });
+  return publicVentureListings(s);
  });}
  async authoring(session:string,id:string){return this.service.transaction(async db=>{
   const b=await new WorkspaceService(this.service).bind(db,session,'website-content');

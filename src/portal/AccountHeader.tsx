@@ -1,3 +1,4 @@
+import {useCustomerAccess} from '../components/CustomerAccessConfig.tsx';
 import {customerLoginHref} from '../domain/plotBrowse.ts';
 import { BrandLockup } from '../components/BrandLockup.tsx';
 import { Icon } from '../components/Icon.tsx';
@@ -19,7 +20,7 @@ export function ProfileMenu({labels=HEADER_LABELS.en,onNavigate}:PublicAccountPr
     <div><a onClick={onNavigate} href={s.role==='customer'?'/portal?entry=customer':workspaceHome(s.role,s.modules)}>{s.role==='customer'?labels.myAccount:labels.myWorkspace}</a><a onClick={onNavigate} href="/#home">{labels.publicWebsite}</a><button type="button" onClick={()=>void a.signOut().then(()=>location.assign('/#home')).catch(()=>a.revoke())}>{labels.signOut}</button></div>
   </details>;
 }
-export function PublicAccountLinks({labels=HEADER_LABELS.en,onNavigate}:PublicAccountProps={}){const a=useAuth(),customerHref=customerLoginHref(location.hash);return a.loading?<span role="status">{labels.checkingAccount}</span>:a.session?<ProfileMenu labels={labels} onNavigate={onNavigate}/>:<><a onClick={onNavigate} href={customerHref}><Icon name="user"/>{labels.customerLogin}</a><a onClick={onNavigate} href="/portal?entry=employee"><Icon name="bank"/>{labels.employeeLogin}</a></>;}
+export function PublicAccountLinks({labels=HEADER_LABELS.en,onNavigate}:PublicAccountProps={}){const a=useAuth(),access=useCustomerAccess(),customerHref=customerLoginHref(location.hash);return a.loading?<span role="status">{labels.checkingAccount}</span>:a.session?<ProfileMenu labels={labels} onNavigate={onNavigate}/>:<>{access.value?.customerLoginEnabled&&<a onClick={onNavigate} href={customerHref}><Icon name="user"/>{labels.customerLogin}</a>}<a onClick={onNavigate} href="/portal?entry=employee"><Icon name="bank"/>{labels.employeeLogin}</a></>;}
 export function AccountHeader({active='explore',publicView=false}:{active?:string;publicView?:boolean}){
   const [locale,setLocale]=useHeaderLocale(),labels=HEADER_LABELS[locale];
   const t=(source:string)=>publicText(locale,source);

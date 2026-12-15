@@ -1,0 +1,27 @@
+/* Detail profile only: retain the landing biography, quote and image styling. */
+.lp-detail-leadership {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:clamp(24px,4vw,56px);align-items:start;color:var(--lp-ink);background:var(--lp-ivory)}
+.lp-detail-leadership .lp-detail-portrait {display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:54% center;border-radius:12px;box-shadow:0 12px 28px #78603b1a}
+.lp-detail-leadership .lp-detail-copy {min-width:0}
+.lp-detail-leadership .lp-eyebrow {display:flex;align-items:center;gap:var(--lp-space-3);color:var(--lp-deep-gold);margin-bottom:var(--lp-space-3)}
+.lp-detail-leadership .lp-eyebrow::before {content:'';width:36px;height:2px;background:var(--lp-gold);flex:none}
+.lp-site .lp-detail-leadership .lp-detail-name {font-size:clamp(2.25rem,4.2vw,4rem);line-height:1.05;margin:0;color:var(--lp-ink);max-width:none}
+.lp-detail-leadership .lp-detail-designation {margin-top:var(--lp-space-3);color:var(--lp-deep-gold);font-weight:650;font-size:.875rem;letter-spacing:.08em;line-height:1.6}
+.lp-detail-leadership .lp-detail-tagline {padding:var(--lp-space-2) var(--lp-space-3);margin-block:var(--lp-space-4);background:color-mix(in srgb,var(--lp-gold) 12%,var(--lp-ivory));border-radius:8px;color:var(--lp-ink);font-weight:650;line-height:1.5}
+.lp-detail-leadership .lp-detail-biography {font-size:1.0625rem;line-height:1.75;color:var(--lp-muted)}
+.lp-detail-leadership .lp-detail-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--lp-space-3) var(--lp-space-4);margin-block:var(--lp-space-4)}
+.lp-detail-leadership .lp-detail-actions a {display:inline-flex;align-items:center;gap:var(--lp-space-2);min-height:44px;max-width:100%}
+.lp-detail-leadership .lp-detail-email {border:1px solid var(--lp-deep-gold);border-radius:8px;padding:8px 16px;text-decoration:none;color:var(--lp-ink)}
+.lp-detail-leadership .lp-detail-email .icon {color:var(--lp-deep-gold);flex:none}
+.lp-detail-leadership .lp-detail-email:hover {background:color-mix(in srgb,var(--lp-gold) 12%,var(--lp-ivory));text-decoration:underline;text-underline-offset:4px}
+.lp-detail-leadership blockquote {border-left:3px solid var(--lp-gold);padding:var(--lp-space-3) var(--lp-space-4);margin:0;background:var(--lp-paper);border-radius:0 8px 8px 0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(1.25rem,1.6vw,1.5rem);font-style:italic;line-height:1.5;color:var(--lp-ink)}
+.lp-leadership-page .lp-content-leadership {padding-top:var(--lp-space-4);border-top:0}
+.lp-leadership-page .lp-advisor-profile h2 {font-size:2rem}
+@media(max-width:900px) {
+  .lp-detail-leadership {grid-template-columns:1fr;gap:var(--lp-space-5)}
+  .lp-detail-leadership .lp-detail-portrait {max-width:440px;justify-self:center}
+}
+@media(max-width:600px) {
+  .lp-leadership-page .lp-advisor-profile h2 {font-size:1.6rem}
+  .lp-detail-leadership .lp-detail-actions {align-items:flex-start;flex-direction:column;gap:var(--lp-space-2)}
+  .lp-detail-leadership blockquote {padding:var(--lp-space-3)}
+}

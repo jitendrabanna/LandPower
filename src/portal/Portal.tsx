@@ -1,3 +1,6 @@
+import {useCustomerAccess} from '../components/CustomerAccessConfig.tsx';
+import {bookingContext} from '../domain/plotBrowse.ts';
+import {ventureBrowseLink} from '../domain/ventureRoutes.ts';
 import { safeBrowseReturn } from '../domain/plotBrowse.ts';
 import { useAuth } from './Auth.tsx';
 import { AccountHeader } from './AccountHeader.tsx';
@@ -26,11 +29,14 @@ function useUnsaved(dirty:boolean){
   },[dirty]);
 }
 export function Portal(){
-  const auth=useAuth(),{session,loading,notice}=auth;
+  const auth=useAuth(),{session,loading,notice}=auth,access=useCustomerAccess();
   const q=new URLSearchParams(location.search),entry=q.get('entry')==='employee'?'employee':'customer';
-  const book=q.has('book'),back=safeBrowseReturn(q.get('returnTo'));
+  const book=q.has('book'),hasReceipt=q.has('requestReference'),back=safeBrowseReturn(q.get('returnTo'));
   useEffect(()=>{document.title=(session?session.role==='customer'?'My Account':'Workspace':entry==='customer'?'Customer Login':'Employee Login')+' | '+BRAND.name;},[session,entry]);
+  const booking=bookingContext(location.search);
+  useEffect(()=>{if(book&&booking.plotId&&!booking.error&&access.value?.customerLoginEnabled===false){const target=back??ventureBrowseLink(booking.ventureId,booking.plotId);location.replace('/'+target+(target.includes('?')?'&':'?')+(hasReceipt?'':'request=booking'));}},[book,booking.plotId,booking.ventureId,booking.error,back,access.value,hasReceipt]);
   const authenticated=async()=>{const current=await auth.changed();if(current?.role==='customer'&&!book&&!q.has('enquire')&&!q.has('records')&&!/^#requests\?reference=ENQ-\d{4,}$/.test(location.hash))location.assign('/'+(back??'#explore'));};
+  if((entry==='customer'&&!session||session?.role==='customer'||book)&&access.value?.customerLoginEnabled!==true)return <div className="portal-shell phase-portal lp-work"><AccountHeader/><main className="portal-main"><section className="portal-card"><h1>{access.error?'Customer access could not load':access.value?'Customer Login is currently unavailable':'Loading website settings…'}</h1><p>{access.error|| (book&&!booking.error?'Opening your guest booking request…':'You can browse plots, request a booking, book a site visit or send an enquiry.')}</p>{access.error&&<button className="button primary" onClick={()=>void access.refresh()}>Retry</button>}<a href={'/'+(back??'#explore')}>Explore Plots</a><a href="/portal?entry=employee">Employee Login</a></section></main></div>;
   return <div className="portal-shell phase-portal lp-work"><AccountHeader active={session?.role==='customer'?'account':'workspace'}/><main className="portal-main">{notice&&<p role="status" className="portal-notice">{notice}</p>}{loading?<p role="status">Checking your session…</p>:session?book&&session.role!=='customer'?<section className="portal-card"><h1>Customer booking</h1><p>You are signed in as {session.name}. Booking this catalogue plot requires a customer account. Your employee identity has not changed.</p><a href={'/'+(back??'#explore')}>Return to the selected plot</a><button className="button primary" onClick={()=>void auth.signOut().then(()=>location.reload())}>Sign out &amp; use Customer Login</button></section>:session.role==='customer'?<CustomerJourney key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/>:<Suspense fallback={<p role="status">Loading workspace…</p>}><AdminWorkspace key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/></Suspense>:<CustomerAccess entry={entry} onSuccess={authenticated}/>}</main><footer className="portal-footer"><span>{BRAND.descriptor}</span><span>{BRAND.credit}</span></footer></div>;
 }
 export function SignedIn({session,onRevoked}:{session:Session;onRevoked:()=>void}){

@@ -7,7 +7,7 @@ export const PROFILES: Profile[] = [
   { id: 'meera', name: 'Meera Demo', email: 'meera@example.test', mobile: '+91 00000 00002' },
 ];
 export const VENTURES: Venture[] = [
-  { id: 'grove', name: 'River Oaks Phase-II', location: 'Client-supplied plan', region: 'Simulated prices & bookings', kind: 'real', layoutImage: '/assets/river-oaks-phase-ii.png', prefix: 'RO', rate: RIVER_OAKS_RATE_PAISE, held: [], booked: [], sold: RIVER_SOLD, restricted: RIVER_MORTGAGED },
+  { id: 'grove', name: 'River Oaks Phase-II', lifecycleStatus: 'ongoing', portfolioLocation: 'Ragolu, Srikakulam', location: 'Client-supplied plan', region: 'Simulated prices & bookings', kind: 'real', layoutImage: '/assets/river-oaks-phase-ii.png', prefix: 'RO', rate: RIVER_OAKS_RATE_PAISE, held: [], booked: [], sold: RIVER_SOLD, restricted: RIVER_MORTGAGED },
   { id: 'meadows', name: 'Radiant Meadows', location: 'Bheemunipatnam', region: 'Visakhapatnam area', kind: 'fictional', prefix: 'B', rate: 16_500_00, held: [5, 17], booked: [10, 18], sold: [3], restricted: [7] },
 ];
 export const BANKS = ['Demo Bank A', 'Demo Bank B'] as const;

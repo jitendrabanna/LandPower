@@ -1,4 +1,10 @@
 const paths = {
+  eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
+  scales: <><path d="M12 3v18M7 21h10M4 6h16M5 6l-3 8h6L5 6Zm14 0-3 8h6l-3-8ZM2 14a3 3 0 0 0 6 0m8 0a3 3 0 0 0 6 0"/></>,
+  shield: <><path d="M12 3c3 2 6 3 9 3v6c0 5-4 8-9 10-5-2-9-5-9-10V6c3 0 6-1 9-3Z"/></>,
+  trendingUp: <><path d="m3 17 6-6 4 4L21 7M15 7h6v6"/></>,
+  arrowRight: <><path d="M3 12h18m-6-6 6 6-6 6"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></>,
   chat: <><path d="M21 11a9 9 0 0 1-9 9 10 10 0 0 1-4-.9L3 21l1.5-4.8A9 9 0 1 1 21 11Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></>,
   globe: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6h14M5 18h14"/></>,
   calendar: <><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></>,

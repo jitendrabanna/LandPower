@@ -6,7 +6,8 @@ import {publicText} from '../src/domain/publicLocale.ts';
 import {SMS_TEMPLATE_VERSION,SMS_TEXT,SMS_GENERAL_TEXT} from '../src/domain/requestIntegrations.ts';
 export function recipientVersion(customer:{id:string;mobile:string;phone_verified_at:unknown},account:string){return hash(canonical({id:customer.id,mobile:customer.mobile,verified:customer.phone_verified_at,account}));}
 export async function recordReferenceSms(db:PoolClient,service:DatabaseService,e:Enquiry,actor:Actor){
- const b=e.bookingRequest!;const c=(await db.query('SELECT id,mobile,phone_verified_at FROM rt_current_customer_contacts WHERE id=$1',[b.customerId])).rows[0];
+ const b=e.bookingRequest;if(!b?.accountId||!b.customerId)return;
+ const c=(await db.query('SELECT id,mobile,phone_verified_at FROM rt_current_customer_contacts WHERE id=$1',[b.customerId])).rows[0];
  let recipient:string|null=null;try{if(c?.mobile)recipient=internationalPhone(c.mobile);}catch{/* An unavailable mobile holds only the notification. */}
  const adapter=service.outbound.sms,template=adapter?.smsTemplates?.[b.language];
  const reason=!recipient||!c.phone_verified_at?'contact':!adapter?.configured?'configuration':!template||template.version!==SMS_TEMPLATE_VERSION?'language':null;

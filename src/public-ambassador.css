@@ -1,0 +1,42 @@
+/* Informational landing-page section; all styling stays within this component. */
+.lp-home-ambassador {
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+  align-items:center;
+  gap:clamp(24px,4vw,56px);
+  padding-block:var(--lp-section-gap);
+  border-top:1px solid var(--lp-line);
+  background:var(--lp-ivory);
+  color:var(--lp-ink);
+}
+.lp-ambassador-copy {min-width:0}
+.lp-home-ambassador .lp-eyebrow {
+  display:flex;align-items:center;gap:var(--lp-space-2);color:var(--lp-deep-gold);
+}
+.lp-home-ambassador .lp-eyebrow::before {
+  content:'';width:36px;height:1px;background:var(--lp-gold);flex:none;
+}
+.lp-site .lp-home-ambassador h2 {
+  font-size:clamp(2rem,3.8vw,3.5rem);line-height:1.05;margin:0;color:var(--lp-ink);
+}
+.lp-home-ambassador h2 span {display:block}
+.lp-home-ambassador .lp-ambassador-subtitle {
+  color:var(--lp-deep-gold);font-size:.8125rem;font-weight:650;letter-spacing:.1em;
+  line-height:1.6;margin-top:var(--lp-space-2);
+}
+.lp-home-ambassador .lp-ambassador-introduction {
+  color:var(--lp-ink);font-size:1.25rem;font-weight:650;line-height:1.6;
+  margin-top:var(--lp-space-5);
+}
+.lp-home-ambassador .lp-ambassador-description {
+  color:var(--lp-muted);font-size:1.0625rem;line-height:1.7;margin-top:var(--lp-space-4);
+}
+.lp-home-ambassador .lp-ambassador-portrait {
+  display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center;
+  border-radius:8px;box-shadow:0 8px 25px #78603b14;
+}
+@media(max-width:900px) {
+  .lp-home-ambassador {grid-template-columns:1fr;gap:var(--lp-space-5)}
+  .lp-home-ambassador h2 span {display:inline}
+  .lp-home-ambassador .lp-ambassador-portrait {max-width:480px;justify-self:center}
+}

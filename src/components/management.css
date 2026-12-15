@@ -1,3 +1,34 @@
 .management-workspace{max-width:1480px;margin:auto;padding:28px 24px}.management-toolbar,.management-actions,.management-modes,.management-pagination{display:flex;align-items:end;gap:12px;flex-wrap:wrap}.management-toolbar{margin:18px 0}.management-toolbar label{display:grid;gap:6px;font-size:.85rem;min-width:170px}.management-toolbar select,.management-toolbar input{background:white;border:1px solid #cbd8d1;border-radius:8px;padding:10px;color:#203d32;max-width:100%}.management-actions{margin-left:auto}.management-capture{display:grid;gap:5px;background:#eff5f1;border-left:3px solid #52775c;padding:14px 18px;margin:16px 0;color:#365545;font-size:.86rem}.management-modes{margin:20px 0}.management-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.management-cards button{text-align:left;display:grid;align-content:start;gap:10px;border:1px solid #d6e0d9;background:white;border-radius:12px;padding:20px;cursor:pointer;color:#244434}.management-cards strong{font-size:clamp(1.2rem,2vw,1.9rem);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.management-cards small{line-height:1.5;color:#596e61}.management-group{background:white;border:1px solid #dce5df;border-radius:10px;margin:16px 0;padding:16px}.management-group h2{font-size:1rem;margin:0 0 12px}.management-group summary{cursor:pointer;font-weight:650}.management-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.management-groups .management-group{margin:0}.management-counts{display:grid;gap:9px;text-align:left}.management-counts button{text-align:left}.management-amounts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:15px 0}.management-amounts>div{display:grid;gap:6px;font-size:.85rem}.management-amounts strong{font-size:1.08rem}.management-report{margin:28px 0}.management-table-total{display:flex;flex-wrap:wrap;gap:10px 20px;padding:12px;background:#f3f6f3;font-size:.85rem}.management-table-total span{display:block}.management-table-wrap{overflow:auto;border:1px solid #d9e2dc;border-radius:10px;margin:12px 0}.management-table-wrap table{width:100%;border-collapse:collapse;font-size:.8rem;white-space:normal;background:white}.management-table-wrap th{background:#edf3ee;text-align:left;white-space:nowrap;font-weight:650;padding:12px}.management-table-wrap td{padding:12px;min-width:110px;max-width:260px;border-top:1px solid #e3e9e4;overflow-wrap:anywhere;vertical-align:top}.management-pagination{align-items:center}.management-detail>div{display:grid;grid-template-columns:1fr 1.5fr;border-bottom:1px solid #e0e7e1;padding:10px 0;gap:12px}.management-detail dd{margin:0;overflow-wrap:anywhere}.management-workspace :focus-visible{outline:3px solid #9b6b35;outline-offset:3px}.management-workspace .fineprint{line-height:1.6}
 @media(max-width:800px){.management-cards,.management-amounts,.management-groups{grid-template-columns:repeat(2,minmax(0,1fr))}.management-workspace{padding:20px 14px}.management-actions{margin-left:0}.management-toolbar label{min-width:0;flex:1 1 160px}}
 @media(max-width:440px){.management-cards,.management-groups{grid-template-columns:1fr}.management-detail>div{grid-template-columns:1fr}.management-cards button{padding:16px}.management-pagination{font-size:.8rem}}
+
+/* Management uses the shared staff palette; no public or Sales selectors. */
+.admin-workspace:has(.management-workspace){display:block;min-width:0}
+.admin-workspace:has(.management-workspace)>.admin-sidebar,.admin-content:has(.management-workspace)>.admin-identity{display:none}
+.admin-content:has(.management-workspace)>details{margin-bottom:12px}
+.lp-work .management-workspace{padding:8px 0 24px;max-width:none;min-width:0}
+.management-workspace .op-heading{margin-bottom:14px}
+.management-workspace .op-heading h1{font-family:var(--op-serif,Georgia,serif);font-size:clamp(2rem,3vw,3rem)}
+.management-workspace .op-summary{padding:16px;gap:14px}
+.management-workspace .op-summary strong{font-size:clamp(1.5rem,2.2vw,2.4rem)}
+.management-workspace .op-summary small span{font-size:inherit;font-weight:400}
+.management-section-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.management-section-heading h2,.management-requests h2{font-family:var(--op-serif,Georgia,serif);font-size:1.45rem;margin:0}
+.management-requests{display:grid;grid-template-columns:1.5fr repeat(4,minmax(0,1fr));gap:12px;background:var(--op-paper,#fff);border:1px solid var(--op-line,#ded8cb);border-radius:12px;padding:18px;margin:14px 0}
+.management-requests p{font-size:.8rem;margin:6px 0}
+.management-requests button{background:none;border:0;border-left:1px solid var(--op-line,#ded8cb);padding:0 14px;text-align:left;color:var(--op-ink,#153f30);display:grid;gap:5px;align-content:center;cursor:pointer}
+.management-requests strong{font:600 1.8rem var(--op-serif,Georgia,serif)}
+.management-requests>small{grid-column:1/-1;color:var(--op-muted,#596158)}
+.management-period-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.management-basis{font-size:.85rem}
+.management-payment .management-amounts strong{font:600 1.45rem var(--op-serif,Georgia,serif)}
+.management-workspace .management-payment{border-color:var(--op-line,#ded8cb)}
+.management-workspace .management-groups{margin-top:16px}
+.management-workspace .management-capture{border:0;background:transparent;font-size:.78rem}
+.lp-work .portal-main:has(.management-workspace){margin-top:12px;padding-top:0}
+.lp-work .management-workspace .management-capture{padding:6px 0;margin:8px 0}
+.lp-work .management-workspace>.op-heading{margin-bottom:12px}
+.lp-work .management-workspace>.management-toolbar{margin:12px 0}
+.lp-work .management-workspace .op-heading h1{font-size:clamp(2rem,3vw,2.8rem);line-height:1.1}
+@media(max-width:1000px){.management-requests{grid-template-columns:repeat(2,minmax(0,1fr))}.management-requests>div{grid-column:1/-1}.management-period-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.management-period-kpis{grid-template-columns:1fr}.management-requests{padding:14px}.management-requests button{padding:8px}.management-workspace .management-actions{width:100%;margin-left:0}.management-actions .button{flex:1}.management-toolbar input,.management-toolbar select{width:100%}.management-amounts{grid-template-columns:1fr 1fr}.management-workspace .management-modes .button{flex:1;padding:10px}}

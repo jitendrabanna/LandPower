@@ -1,4 +1,5 @@
 import { validWebsiteRequest } from './siteVisitRequest.ts';
+import {validSavedBookingRequest} from './bookingRequest.ts';
 import type { DemoState, Purchase } from './types.ts';
 import type { ManagementSnapshot, ReportKey, ReportRow, Cell } from './managementTypes.ts';
 import { REPORTS } from './managementDefinitions.ts';
@@ -22,7 +23,7 @@ const text=(v:unknown,fallback='Not captured in original booking')=>typeof v==='
 const amount=(v:unknown):number|null=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?v:null;
 export function deepFreeze<T>(value:T):T {if(value&&typeof value==='object'&&!Object.isFrozen(value)){Object.freeze(value);for(const item of Object.values(value))deepFreeze(item);}return value;}
 /** Internal pure captured-dataset projection; role enforcement belongs to the Management service. */
-export function buildManagementSnapshot(s:DemoState,at:string,id:string):ManagementSnapshot {
+export function buildManagementSnapshot(s:DemoState,at:string,id:string,source:'server'|'browser'='browser'):ManagementSnapshot {
   if(eventInstant(at)===null)throw new ManagementError('unavailable','The capture clock is unavailable.');
   const reports=Object.fromEntries(REPORTS.map(d=>[d.key,[]])) as unknown as Record<ReportKey,ReportRow[]>;
   const snap:ManagementSnapshot={id,capturedAt:at,istDate:businessDate(at),sourceRevision:s.revision,ventures:s.catalog.ventures.filter(v=>s.catalog.ventures.filter(x=>x.id===v.id).length===1).map(v=>({id:v.id,name:text(v.name,v.id)})),reports,issues:[],definitions:structuredClone(REPORTS)};
@@ -34,11 +35,16 @@ export function buildManagementSnapshot(s:DemoState,at:string,id:string):Managem
     reports[report].push({key,ventureId,cells:{...safe,issue},predicates,issue,...extra});
   };
   const valid=new Map<string,Purchase>();
+  snap.source=source;
   for(const p of s.purchases){try{
     confirmedBookingEvidence(s,p.id,false);
     if(s.purchases.filter(x=>x.plot.id===p.plot.id).length!==1)throw Error('Conflicting plot allocation.');
     valid.set(p.id,p);
   }catch{quality(p.id,null,'purchases','Invalid confirmation or owner/property link');}}
+  for(const p of s.purchases){
+    if(reports.purchaseRecords.some(r=>r.key===p.id))continue;
+    add('purchaseRecords',p.id,s.purchases.filter(x=>x.id===p.id).length===1?scope(p.ventureId):null,{reference:p.id,customer:text(p.customer?.name),venture:text(p.venture?.name,p.ventureId),plot:plotNumber(p.plot),created:p.createdAt??null,status:valid.has(p.id)?'Confirmed (simulated)':'Needs review',issue:valid.has(p.id)?'':'Confirmation or owner/property evidence unavailable'});
+  }
   for(const plot of s.catalog.plots){
     if(reports.inventory.some(r=>r.key===plot.id))continue;
     const ventureId=scope(plot.ventureId);if(s.catalog.plots.filter(x=>x.id===plot.id).length!==1){quality(plot.id,null,'inventory','Duplicate plot identity');add('inventory',plot.id,null,{venture:'Unscoped',plot:plot.id,area:null,status:'Needs review',bookable:'Unavailable',issue:'Duplicate plot identity'});continue;}
@@ -94,13 +100,21 @@ export function buildManagementSnapshot(s:DemoState,at:string,id:string):Managem
   for(const e of s.sales.enquiries){
     if(reports.enquiries.some(r=>r.key===e.id))continue;
     const v=scope(e.ventureId);let issue='',linked:string|null=null;
-    try{if(s.sales.enquiries.filter(x=>x.id===e.id).length!==1||(e.customerId===null?!validWebsiteRequest(e):!s.profiles.some(p=>p.id===e.customerId))||(e.ventureId===null?!validWebsiteRequest(e):!v)||!['New','In progress','Closed','Converted'].includes(e.progress))throw Error();if(!validWebsiteRequest(e))sourceOwner(s,{kind:'enquiry',id:e.id});
+    const website=validWebsiteRequest(e)||!!(validSavedBookingRequest(e.bookingRequest)&&(e.bookingRequest.identity==='guest'?e.customerId===null:!!e.customerId)&&s.catalog.plots.some(p=>p.id===e.plotId&&p.ventureId===e.ventureId));
+    try{if(s.sales.enquiries.filter(x=>x.id===e.id).length!==1||(e.customerId===null?!website:!s.profiles.some(p=>p.id===e.customerId))||(e.ventureId===null?!website:!v)||!['New','In progress','Closed','Converted'].includes(e.progress))throw Error();if(!website)sourceOwner(s,{kind:'enquiry',id:e.id});
       if(e.linkedPurchaseId){if(!valid.has(e.linkedPurchaseId)||s.sales.enquiries.filter(x=>x.linkedPurchaseId===e.linkedPurchaseId).length!==1||e.progress!=='Converted')throw Error();linked=e.linkedPurchaseId;}
       else if(s.purchases.some(p=>p.enquiryId===e.id))throw Error();
     }catch{issue='Enquiry source or conversion link needs review';}
     const source=e.source?.campaign?`${text(e.source.channel,'Unattributed')} · ${text(e.source.campaign.title,'Captured campaign')} · revision ${e.source.campaign.revision}`:text(e.source?.channel,'Unattributed')+' · Unattributed';
-    const rowScope=(validWebsiteRequest(e)||s.profiles.some(p=>p.id===e.customerId))&&s.sales.enquiries.filter(x=>x.id===e.id).length===1?v:null;
-    add('enquiries',e.id,rowScope,{reference:e.reference,customer:text(e.contact?.name),venture:text(e.context?.venture,e.ventureId??undefined),plot:e.context?.plot??'No plot selected',status:issue?'Needs review':e.progress,source,booking:linked,created:e.createdAt??null,linked:e.linkedAt??null,issue},linked&&!issue?['converted']:[]);
+    const rowScope=(website||s.profiles.some(p=>p.id===e.customerId))&&s.sales.enquiries.filter(x=>x.id===e.id).length===1?v:null;
+    const category=e.bookingRequest?'Booking':e.siteVisitRequest?'Site Visit':'Enquiry';
+    const categoryPredicate=e.bookingRequest?'booking-request':e.siteVisitRequest?'site-request':'enquiry';
+    const base={reference:e.reference,venture:text(e.context?.venture,e.ventureId??undefined),plot:e.context?.plot??'No plot selected',category};
+    add('enquiries',e.id,rowScope,{...base,customer:text(e.contact?.name),status:issue?'Needs review':e.progress,source,booking:linked,created:e.createdAt??null,linked:e.linkedAt??null,issue},[categoryPredicate,...(linked&&!issue?['converted']:[]),...(!issue&&['New','In progress'].includes(e.progress)?['open']:[]),...(!issue&&e.progress==='Closed'?['closed']:[])]);
+    add('requestActivity','received:'+e.id,rowScope,{...base,status:'Received',at:e.createdAt??null,issue},['received',categoryPredicate],{eventAt:e.createdAt??null});
+    const closures=e.events.filter(event=>event.kind==='closed');
+    for(const event of closures.filter((event,index,all)=>all.findIndex(x=>x.id===event.id)===index))add('requestActivity','closed:'+e.id+':'+event.id,rowScope,{...base,status:'Closed',at:event.at,issue},['closed',categoryPredicate],{eventAt:event.at});
+    if(e.progress==='Closed'&&!closures.length)add('requestActivity','closed:'+e.id+':unknown',rowScope,{...base,status:'Closed',at:null,issue:'Closure date unavailable'},['closed',categoryPredicate],{eventAt:null});
     if(issue)quality(e.id,rowScope,'enquiries',issue);
     add('marketing','acquisition:'+e.id,rowScope,{kind:'Enquiry acquisition',source,venture:text(e.context?.venture,e.ventureId??undefined),reference:e.reference,status:issue?'Needs review':e.progress,count:1,linked:linked&&!issue?1:0,issue},[],{groupId:e.source?.campaign?.id??'unattributed:'+text(e.source?.channel,'unknown')});
   }
@@ -113,7 +127,7 @@ export function buildManagementSnapshot(s:DemoState,at:string,id:string):Managem
     add('support',r.id,v,{reference:r.reference,booking:r.bookingId,customer:text(r.context?.customerName),venture:text(r.context?.ventureName),plot:text(r.context?.plot),category:text(r.category?.name,'Unknown historical category'),status:issue?'Needs review':r.status,created:r.createdAt??null,updated:r.lastPublicAt??null,issue},issue?[]:['New','In progress','Awaiting customer'].includes(r.status)?['open','not-closed']:r.status==='Resolved'?['awaiting-decision','not-closed']:['closed'],{groupId:r.category?.id});if(issue)quality(r.id,v,'support',issue);
   }
   for(const c of campaignsIn(s.catalog)){if(reports.marketing.some(r=>r.key==='campaign:'+c.id))continue;const duplicate=campaignsIn(s.catalog).filter(x=>x.id===c.id).length!==1;add('marketing','campaign:'+c.id,duplicate?null:c.ventureId?scope(c.ventureId):null,{kind:'Current campaign configuration',source:duplicate?'Campaign identity needs review':c.title,venture:duplicate?'Unscoped':snap.ventures.find(v=>v.id===c.ventureId)?.name??'Not configured',reference:null,status:duplicate?'Needs review':c.status,count:1,linked:null,issue:duplicate?'Duplicate campaign identity':''},[],{groupId:c.id});if(duplicate)quality(c.id,null,'marketing','Duplicate campaign identity');}
-  for(const key of ['bookings','collections'] as const)for(const r of reports[key]){const instant=eventInstant(r.eventAt);if(instant===null||instant>Date.parse(at)){r.issue=instant===null?'Activity timestamp unavailable':'Unsupported future event time';r.cells.issue=[r.cells.issue,r.issue].filter(Boolean).join('; ');quality(r.key,r.ventureId,key,r.issue);}}
+  for(const key of ['bookings','collections','requestActivity'] as const)for(const r of reports[key]){const instant=eventInstant(r.eventAt);if(instant===null||instant>Date.parse(at)){r.issue=instant===null?'Activity timestamp unavailable':'Unsupported future event time';r.cells.issue=[r.cells.issue,r.issue].filter(Boolean).join('; ');quality(r.key,r.ventureId,key,r.issue);}}
   for(const visit of s.sales.visits){
     if(reports.visits.some(r=>r.key===visit.id))continue;
     const e=s.sales.enquiries.find(e=>e.id===visit.enquiryId),parent=reports.enquiries.find(r=>r.key===visit.enquiryId);

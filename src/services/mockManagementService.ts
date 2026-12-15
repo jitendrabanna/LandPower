@@ -20,6 +20,7 @@ const failed=(error:unknown):ManagementResult<never>=>{const e=error instanceof 
 export interface PreparedManagementExport {filename:string;text:string;rowCount:number;snapshotId:string;view:number}
 /** One entry-scoped capability. No copied source data or operation ledger is persisted. */
 export class ManagementSession {
+  private captureSequence=0;
   private context:{generation:string;profileId:DemoState['profileId'];contextEpoch:number};
   private active=true;
   private access:StaffInvocation|null;
@@ -50,7 +51,7 @@ export class ManagementSession {
     const view=this.view,key=`${view}:${explicit}`;const flight=this.flights.get(key);if(flight)return flight;
     const run=(async()=>{try{
       this.current(view);if(explicit&&this.accepted&&query)validateManagementQuery(this.accepted,query);
-      if(this.store.remote){const result=await this.store.remote.read<ManagementResult<ManagementSnapshot>>('management-capture',{entry:this.entry,explicit},this.controller.signal);this.current(view);if(result.ok){this.accepted=result.value;this.failedAt=null;}else if(explicit)this.failedAt=new Date().toISOString();return result;}
+      if(this.store.remote){const result=await this.store.remote.read<ManagementResult<ManagementSnapshot>>('management-capture',{entry:this.entry,explicit,sequence:++this.captureSequence},this.controller.signal);this.current(view);if(result.ok){this.accepted=result.value;this.failedAt=null;}else if(explicit)this.failedAt=new Date().toISOString();return result;}
       return await runMockRequest(this.store,{...options,signal:this.controller.signal},()=>{
         this.current(view);let result:ManagementSnapshot|null=null;let simulated=false;
         const at=(options?.now??(()=>new Date().toISOString()))();

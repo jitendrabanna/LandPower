@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {filterVentureListings} from '../src/domain/ventureListings.ts';
+import type {VentureListing} from '../src/domain/ventureListings.ts';
 import { filterPublicDevelopments, isDemoHash, projectsHash, publicFiltersFromHash, PUBLIC_CONTACT, siteVisitWhatsApp } from '../src/domain/publicMarketing.ts';
 
 test('published status filters and URL selections round trip without treating unknown metadata as matching', () => {
@@ -19,6 +21,28 @@ test('unknown and malicious filter parameters are discarded; reset produces the 
   assert.deepEqual(publicFiltersFromHash('#projects?type=%3Cscript%3E&status=completed'), { type: '', status: 'completed' });
   assert.deepEqual(publicFiltersFromHash('#projects?type=open-plots&status=ongoing'), { type: 'open-plots', status: 'ongoing' });
   assert.equal(projectsHash({ type: '', status: '' }), '#projects');
+});
+
+test('venture lifecycle and overview filters combine without name exceptions, duplicates or a fixed count',()=>{
+ const ventures:VentureListing[]=[
+  {id:'grove',name:'River Oaks Phase-II',location:'Site A',route:'#a',status:'ongoing'},
+  {id:'palm-springs',name:'Renamed venture',location:'Site B',route:'#b',status:'ongoing'},
+  {id:'unknown',name:'Palm Springs',location:'Site C',route:'#c'},
+ ];
+ const result=(type:''|'open-plots'|'luxury-villas',status:''|'ongoing'|'upcoming'|'completed')=>{
+  const filters={type,status};return [...filterVentureListings(ventures,filters),...filterPublicDevelopments(filters)];
+ };
+ assert.deepEqual(result('','ongoing').map(v=>v.id),['grove','palm-springs','ongoing']);
+ assert.equal(result('open-plots','ongoing').length,3);
+ assert.equal(result('luxury-villas','ongoing').length,0);
+ assert.deepEqual(result('','upcoming').map(v=>v.id),['upcoming']);
+ assert.deepEqual(result('','completed').map(v=>v.id),['completed']);
+ assert.equal(result('','').length,6);
+ ventures.push({id:'new',name:'Additional venture',location:'Site D',route:'#d',status:'ongoing'});
+ assert.equal(result('','ongoing').length,4);
+ ventures[1].status='completed';
+ assert.deepEqual(result('','completed').map(v=>v.id),['palm-springs','completed']);
+ assert.equal(result('','ongoing').some(v=>v.id==='palm-springs'),false);
 });
 
 test('all existing demo deep links retain the original application while public anchors stay public', () => {

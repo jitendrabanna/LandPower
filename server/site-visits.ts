@@ -1,3 +1,4 @@
+import {customerAccess} from './customer-access.ts';
 import {botCheckpoint} from './bot-protection.ts';
 import {ventureRoute} from '../src/domain/ventureRoutes.ts';
 import {publicContactTemplate} from '../src/domain/publicContact.ts';
@@ -57,7 +58,7 @@ export class SiteVisitService {
     return {today:businessDate(),ventures:s.catalog.ventures.filter(v=>PUBLIC_BROWSE_VENTURES.includes(v.id)).map(v=>({id:v.id,name:v.name,location:v.location,image:v.id==='grove'?'/assets/land-power/plots-800.webp':null,plots:s.catalog.plots.filter(p=>p.ventureId===v.id&&!p.sourceMissing).map(p=>({id:p.id,label:plotNumber(p)}))}))};
   });}
   async customer(db:PoolClient,session:string){
-    if(!session)return null;
+    if(!session||!(await customerAccess(db)).customerLoginEnabled)return null;
     const a=await this.service.actor(db,session);return a.role==='customer'?a.customer_id:null;
   }
   async submitGeneral(input:unknown,session:string,address:string){

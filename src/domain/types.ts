@@ -25,6 +25,10 @@ export interface DemoCatalog {
 export interface Customer { name: string; email: string; mobile: string }
 export interface Profile extends Customer { id: ProfileId; revision?:number }
 export interface Venture {
+  /** Project lifecycle, independent of plot inventory availability. */
+  lifecycleStatus?: import('./publicMarketing.ts').DevelopmentStatus;
+  /** Reviewed portfolio label; legacy location/provenance stays intact. */
+  portfolioLocation?: string;
   inventoryMode?: 'reference-only';
   revision?: number;
   description?: string;

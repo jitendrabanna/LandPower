@@ -1,3 +1,4 @@
+import {customerAccess,requireCustomerAccess} from './customer-access.ts';
 import {WhatsAppService} from './whatsapp.ts';
 import type {WaBusinessInput} from '../src/domain/whatsappBusiness.ts';
 import {botCheckpoint,botReplay} from './bot-protection.ts';
@@ -37,17 +38,19 @@ export class DatabaseService {
     catch (e) { await db.query('ROLLBACK').catch(() => undefined); if ((e as {code?:string}).code === '23505') throw new ApiError(409, 'A matching account, customer, plot or reservation already exists. Review the existing record.'); throw e; }
     finally { db.release(); }
   }
-  async actor(db: PoolClient, session: string, csrf?: string): Promise<Actor> {
+  async actor(db: PoolClient, session: string, csrf?: string, allowDisabledCustomer=false): Promise<Actor> {
     const {rows} = await db.query(`SELECT a.id,a.role,a.name,a.customer_id,a.source_profile_id,a.access_revision,a.permission_overrides,s.csrf FROM rt_accounts a JOIN rt_sessions s ON s.account_id=a.id
       WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp() AND a.active AND a.access_revision=s.access_revision FOR SHARE OF a,s`, [hash(session)]);
     if (!rows[0]||!ACCOUNT_ROLES.includes(rows[0].role)||!validOverrides(rows[0].permission_overrides)) fail(401, 'Sign in again to continue.');
     if (csrf !== undefined && csrf !== rows[0].csrf) fail(403, 'Session confirmation is invalid. Reload and sign in again.');
+    if(rows[0].role==='customer'&&!allowDisabledCustomer)await requireCustomerAccess(db,true,true);
     return rows[0] as Actor;
   }
   staff(actor: Actor,action='view') { if (!['admin','sales'].includes(actor.role)) fail(403, 'Staff access is required.');this.moduleAccess(actor,'sales',action); }
   admin(actor: Actor) { if (actor.role !== 'admin') fail(403, 'Project administration access is required.'); }
   moduleAccess(actor:Actor,module:unknown,action='view'){if(!permissionAllowed(actor.role,actor.permission_overrides,module,action))fail(403,'Your current access does not permit this workspace action.');}
   permission(actor: Actor, action: string) {
+    if(action==='website-appearance'||action==='customer-access'){this.admin(actor);this.moduleAccess(actor,'administration','change');return;}
     if(action==='administration:user'){this.admin(actor);return;}
     if(action.startsWith('workspace:')){const modules:Record<string,string[]>={inventory:['workspace'],marketing:['campaigns'],sales:['sales'],finance:['finance'],documents:['documents'],registration:['registration'],support:['support'],bank:['bank-loans'],website:['website-content'],administration:['administration']};if(!modules[action.slice(10)]?.some(m=>permissionAllowed(actor.role,actor.permission_overrides,m,'change')))fail(403,'This outcome is unavailable to your current access.');return;}
     if(action==='request-integrations'){if(actor.role!=='customer')this.staff(actor,'change');return;}
@@ -78,6 +81,7 @@ export class DatabaseService {
   async signIn(input: unknown, address: string, existingSession='') {
     const b = exact(input, ['login','password','entry']), supplied = text(b.login,'Username, email or mobile',254).toLowerCase();
     if(b.entry!==undefined&&!['customer','employee'].includes(String(b.entry)))fail(400,'Choose Customer or Employee Login.');
+    if(b.entry==='customer')await requireCustomerAccess(this.pool);
     const login=supplied.startsWith('+')?internationalPhone(supplied):supplied;
     if(typeof b.password!=='string'||!b.password||b.password.length>128)fail(400,'Enter your password.');
     const p = b.password as string;
@@ -89,10 +93,18 @@ export class DatabaseService {
     if (!valid || !rows[0]?.active) fail(401,'Sign-in details are incorrect or access is unavailable.');
     if(b.entry&&(b.entry==='customer')!==(rows[0].role==='customer'))fail(403,rows[0].role==='customer'?'Use Customer Login for this account.':'Use Employee Login for this account.');
     return this.transaction(async db => {
-      if(existingSession){const old=(await db.query('SELECT account_id FROM rt_sessions WHERE token_hash=$1 AND expires_at>clock_timestamp()',[hash(existingSession)])).rows[0];if(old&&old.account_id!==rows[0].id)fail(409,'Sign out of the current account before signing in to another account.');}
       const {rows: current} = await db.query('SELECT id,role FROM rt_accounts WHERE id=$1 AND active AND password_hash=$2 FOR UPDATE',[rows[0].id,rows[0].password_hash]);
       if (!current.length) fail(401,'Sign-in details changed. Please sign in again.');
       if(b.entry&&(b.entry==='customer')!==(current[0].role==='customer'))fail(403,current[0].role==='customer'?'Use Customer Login for this account.':'Use Employee Login for this account.');
+      if(current[0].role==='customer')await requireCustomerAccess(db,true,true);
+      if(existingSession){
+        const old=(await db.query('SELECT s.account_id,a.role FROM rt_sessions s JOIN rt_accounts a ON a.id=s.account_id WHERE s.token_hash=$1 AND s.expires_at>clock_timestamp()',[hash(existingSession)])).rows[0];
+        if(old&&old.account_id!==rows[0].id){
+          // A disabled customer session has no account-menu sign-out control. Allow
+          // this browser to replace it only after authenticating staff credentials.
+          if(old.role!=='customer'||current[0].role==='customer'||(await customerAccess(db,true)).customerLoginEnabled)fail(409,'Sign out of the current account before signing in to another account.');
+        }
+      }
       await botCheckpoint(db,rows[0].id,undefined,undefined,current[0].role==='admin');
       if(existingSession)await db.query('DELETE FROM rt_sessions WHERE token_hash=$1',[hash(existingSession)]);
       await db.query('UPDATE rt_accounts SET last_sign_in_at=clock_timestamp() WHERE id=$1',[rows[0].id]);
@@ -120,7 +132,7 @@ export class DatabaseService {
     });
   }
   async signOut(session: string, csrf: string) {
-    return this.transaction(async db=> {await this.actor(db,session,csrf); await db.query('DELETE FROM rt_sessions WHERE token_hash=$1',[hash(session)]); return {signedOut:true};});
+    return this.transaction(async db=> {await this.actor(db,session,csrf,true); await db.query('DELETE FROM rt_sessions WHERE token_hash=$1',[hash(session)]); return {signedOut:true};});
   }
   async catalogue() {
     return this.transaction(async db=> {

@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {saveBookingDraft,readBookingDraft,clearBookingDraft,rememberBookingTransition,bookingTransition} from '../src/services/bookingDraft.ts';
+import {bookingContext,safeBrowseReturn} from '../src/domain/plotBrowse.ts';
+import {validCustomerAccess} from '../src/domain/customerAccess.ts';
+const values=new Map<string,string>();Object.defineProperty(globalThis,'sessionStorage',{value:{getItem:(k:string)=>values.get(k)??null,setItem:(k:string,v:string)=>values.set(k,v),removeItem:(k:string)=>values.delete(k)},configurable:true});
+test('mode-change draft is scoped to the selected plot, expires, and carries no account/credential authority',()=>{
+ const draft={ventureId:'grove',plotId:'RO-053',name:'Synthetic Guest',email:'guest@example.test',mobile:'00000000',callingCode:'+974',funding:'bank' as const};saveBookingDraft(draft);assert.deepEqual(readBookingDraft('grove','RO-053'),draft);assert.equal(readBookingDraft('grove','RO-054'),null);assert.doesNotMatch(JSON.stringify([...values.values()]),/password|token|accountId|customerId/);const stored=JSON.parse(values.get('land-power-booking-draft')!);stored.expires=1;values.set('land-power-booking-draft',JSON.stringify(stored));assert.equal(readBookingDraft('grove','RO-053'),null);clearBookingDraft();
+});
+test('uncertain cross-mode transition retains only the original operation and plot identity',()=>{const id=crypto.randomUUID();rememberBookingTransition('grove','RO-053',id);assert.equal(bookingTransition('grove','RO-053'),id);assert.equal(bookingTransition('grove','RO-054'),null);rememberBookingTransition('grove','RO-053',null);assert.equal(bookingTransition('grove','RO-053'),null);});
+test('configuration errors cannot be mistaken for OFF; external and mismatched booking returns are rejected',()=>{assert.equal(validCustomerAccess(null),false);assert.equal(validCustomerAccess({customerLoginEnabled:'false',revision:1}),false);assert.equal(validCustomerAccess({customerLoginEnabled:false,revision:1}),true);assert.equal(safeBrowseReturn('https://external.test'),null);assert.ok(bookingContext('?book=RO-053&venture=grove&returnTo='+encodeURIComponent('#explore?venture=grove&plot=RO-054')).error);});

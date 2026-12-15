@@ -1,3 +1,5 @@
+import {reviewMessages} from '../locales/reviews.ts';
+import {leadershipDetailMessages} from '../locales/leadershipDetail.ts';
 import {plotRecordMessages} from '../locales/plotRecord.ts';
 import {whatsappMessages} from '../locales/whatsapp.ts';
 import {botProtectionMessages} from '../locales/botProtection.ts';
@@ -29,7 +31,7 @@ import type { MessageRow, MessageValues } from '../locales/types.ts';
 
 export const FORMAT_LOCALES = { en: 'en-IN', te: 'te-IN', hi: 'hi-IN', or: 'or-IN' } as const;
 const columns = { en: 0, te: 1, hi: 2, or: 3 } as const;
-export const publicMessages: readonly MessageRow[] = [...plotRecordMessages,...whatsappMessages,...botProtectionMessages,...accountContactMessages,...membershipMessages,...ventureContentMessages,...accountEntryMessages,...requestIntegrationMessages,...salesWorkspaceMessages,...requestWorkspaceMessages,...bookingRequestMessages,...launchMessages,...performanceMessages,...coreMessages, ...chatMessages, ...requestMessages, ...inventoryMessages,...offerMessages,...galleryMessages,...galleryAltMessages,...placeMessages,...homeMessages,...editorialMessages,...policyMessages,...serviceMessages,...additionalMessages];
+export const publicMessages: readonly MessageRow[] = [...leadershipDetailMessages,...reviewMessages,...plotRecordMessages,...whatsappMessages,...botProtectionMessages,...accountContactMessages,...membershipMessages,...ventureContentMessages,...accountEntryMessages,...requestIntegrationMessages,...salesWorkspaceMessages,...requestWorkspaceMessages,...bookingRequestMessages,...launchMessages,...performanceMessages,...coreMessages, ...chatMessages, ...requestMessages, ...inventoryMessages,...offerMessages,...galleryMessages,...galleryAltMessages,...placeMessages,...homeMessages,...editorialMessages,...policyMessages,...serviceMessages,...additionalMessages];
 const catalog = new Map(publicMessages.map(row => [row[0], row]));
 const singular:Record<string,MessageRow>={
  '{count} photos':['{count} photo','{count} ఫోటో','{count} फ़ोटो','{count} ଫଟୋ'],

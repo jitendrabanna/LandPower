@@ -4,6 +4,7 @@ import { PROPERTY_CATEGORIES, projectsHash, PUBLIC_CONTACT } from '../domain/pub
 import { RIVER_ROUTE } from '../domain/gallery.ts';
 import { MarketingPhoto } from './MarketingPhoto.tsx';
 import { Icon } from './Icon.tsx';
+import { PublicLeadershipDetail } from './PublicLeadershipDetail.tsx';
 
 type ContentRoute = NonNullable<ReturnType<typeof publicContentRoute>>;
 
@@ -17,10 +18,12 @@ function NextStep({ onVisit, context = '' }: { onVisit: (context: string) => voi
   return <aside className="lp-content-next"><div><p className="lp-eyebrow">{t("Your next step")}</p><h2>{t("Let’s make it a conversation.")}</h2><p>{t("Tell us what matters to you. We’ll help you explore the possibilities.")}</p></div><div className="lp-actions"><button className="lp-button" onClick={() => onVisit(context)}>{t("Book a Site Visit")}</button><a className="lp-button lp-button-outline" href="#projects">{t("Explore ventures")}</a></div></aside>;
 }
 
-function CompanyPage({ onVisit }: { onVisit: (context: string) => void }) {
+function CompanyPage({ onVisit, leadership = false }: { onVisit: (context: string) => void; leadership?: boolean }) {
   const t=usePublicText();
-  return <article className="lp-content-page">
-    <Breadcrumb title={t("About Land Power")} />
+  const AdvisorHeading = leadership ? 'h2' : 'h3';
+  return <article className={`lp-content-page${leadership ? ' lp-leadership-page' : ''}`}>
+    {leadership ? <nav className="lp-content-breadcrumb lp-container" aria-label={t('Breadcrumb')}><a href="#home">{t('Home')}</a><span aria-hidden="true">/</span><a href={CONTENT_LINKS.company}>{t('About Land Power')}</a><span aria-hidden="true">/</span><span aria-current="page">{t('Our leadership')}</span></nav> : <Breadcrumb title={t("About Land Power")} />}
+    {!leadership && <>
     <section className="lp-editorial-hero lp-container"><div><p className="lp-eyebrow">{t("Land Power · Our story")}</p><h1>{t('Good places begin with good principles.')}</h1><p className="lp-content-lead">{t("Property is personal. Our approach starts with the people who will call it their own.")}</p><div className="lp-actions"><a className="lp-button" href={CONTENT_LINKS.leadership}>{t("Meet our leadership")}</a><a className="lp-text-link" href="#projects">{t("Explore our work")}</a></div></div><figure><MarketingPhoto name="villa" alt={t("Villa architecture in Land Power’s company imagery")} hero /><figcaption>{t("Rooted in Visakhapatnam. Looking to the future.")}</figcaption></figure></section>
     <div className="lp-content-ribbon"><div className="lp-container"><span>{t("Based in Visakhapatnam")}</span><span>{t("People at the centre")}</span><span>{t("Community in mind")}</span></div></div>
     <section className="lp-content-intro lp-container"><div><p className="lp-eyebrow">{t("Our philosophy")}</p><h2>{t('Confidence grows from understanding.')}</h2></div><div><p>{t("Land Power develops property with a focus on clear communication, careful planning and lasting relationships. Its offering spans open plots, villas, residential communities and commercial spaces.")}</p><p>{t("Our ambition is to help families make informed property decisions, with guidance on documents and a clear view of the place they are considering.")}</p></div></section>
@@ -30,7 +33,8 @@ function CompanyPage({ onVisit }: { onVisit: (context: string) => void }) {
       ['Shared responsibility', 'Teams working together throughout a development.'],
       ['Community care', 'Support for education, health and practical welfare.'],
     ].map(([title, text]) => <div key={title}><dt>{t(title)}</dt><dd>{t(text)}</dd></div>)}</dl></section>
-    <section id="company-leadership" tabIndex={-1} className="lp-content-leadership lp-container" aria-labelledby="company-leadership-title"><div className="lp-content-section-heading"><p className="lp-eyebrow">{t("Our leadership")}</p><h2 id="company-leadership-title">{t("The people behind our principles.")}</h2></div><div className="lp-director-profile"><figure><img src="/assets/land-power/director.webp" width="600" height="400" alt={t("Ramakrishna Rompivalasa")} loading="lazy" /></figure><div><p className="lp-eyebrow">{t("Managing Director & Designated Partner")}</p><h3>{t("Ramakrishna")}<br />{t("Rompivalasa")}</h3><p>{t("Ramakrishna Rompivalasa leads Land Power with experience in real estate development, project oversight and social welfare in Visakhapatnam.")}</p><p>{t("His approach places trust, reputation and long-term relationships at the heart of the business.")}</p><a className="lp-text-link" href="#contact">{t("Connect with Land Power")}</a></div></div><div className="lp-advisor-profile"><img src="/assets/land-power/strategy-advisor.jpg" width="300" height="360" alt={t("M. Jagannadha Rao")} loading="lazy" /><div><p className="lp-eyebrow">{t("Chief Strategy Advisor")}</p><h3>{t("M. Jagannadha Rao")}</h3><p className="lp-advisor-role">{t("Former Vice Chancellor, Adikavi Nannayya University")}</p><p>{t("He contributes academic leadership and strategic guidance to responsible development and community-minded decisions.")}</p></div></div></section>
+    </>}
+    <section id="company-leadership" tabIndex={-1} className="lp-content-leadership lp-container" aria-labelledby="company-leadership-title"><PublicLeadershipDetail primary={leadership} /><div className="lp-advisor-profile"><img src="/assets/land-power/strategy-advisor.jpg" width="300" height="360" alt={t("M. Jagannadha Rao")} loading="lazy" /><div><p className="lp-eyebrow">{t("Chief Strategy Advisor")}</p><AdvisorHeading>{t("M. Jagannadha Rao")}</AdvisorHeading><p className="lp-advisor-role">{t("Former Vice Chancellor, Adikavi Nannayya University")}</p><p>{t("He contributes academic leadership and strategic guidance to responsible development and community-minded decisions.")}</p></div></div></section>
     <div className="lp-container"><NextStep onVisit={onVisit} /></div>
   </article>;
 }
@@ -75,7 +79,7 @@ function PolicyPage({ kind }: { kind: 'privacy' | 'terms' }) {
 }
 
 export function PublicContent({ route, onVisit }: { route: ContentRoute; onVisit: (context: string) => void }) {
-  if (route.kind === 'company') return <CompanyPage onVisit={onVisit} />;
+  if (route.kind === 'company') return <CompanyPage onVisit={onVisit} leadership={route.section === 'company-leadership'} />;
   if (route.kind === 'testimonials') return <TestimonialsPage onVisit={onVisit} />;
   if (route.kind === 'service') return <ServicePage key={route.service} service={route.service} onVisit={onVisit} />;
   return <PolicyPage kind={route.kind} />;

@@ -1,3 +1,4 @@
+import {requireCustomerAccess} from './customer-access.ts';
 import {botCheckpoint} from './bot-protection.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseService } from './service.ts';
@@ -22,6 +23,7 @@ export class CustomerActivation {
   constructor(db:DatabaseService,provider:VerificationProvider){this.db=db;this.provider=provider;}
   ready(){if(channelsFor(this.provider).length!==2)fail(503,'Email and phone verification are not configured for existing-account activation. Please contact the site administrator.');}
   async register(input:unknown,address:string) {
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['customer','password','acknowledge','operationId','flowToken']);
     if(b.acknowledge!==true)fail(400,'Confirm the customer information notice.');
     const c=customerInput(b.customer),p=password(b.password),op=uuid(b.operationId),secret=flowSecret(b.flowToken);
@@ -31,6 +33,7 @@ export class CustomerActivation {
     await this.db.limit('signup:'+address,10);
     const fingerprint=this.db.secrets.lookup(canonical({customer:c,password:p})),encrypted=await passwordHash(p);
     const customerId=await this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[op]);
       const prior=(await db.query('SELECT * FROM rt_registration_requests WHERE id=$1',[op])).rows[0];
       if(prior){if(prior.fingerprint!==fingerprint||prior.token_hash!==hash(secret))fail(409,'This registration request has different details. Recover the original registration.');return prior.customer_id as string;}
@@ -44,9 +47,11 @@ export class CustomerActivation {
     return {pending:true,delivery,message:'Registration saved. Verify your email and phone to activate your customer account.'};
   }
   async requestEmail(input:unknown,address:string) {
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['email','operationId']),e=email(b.email),op=uuid(b.operationId);
     this.ready();await this.db.limit('activation-email-ip:'+address,20);await this.db.limit('activation-email:'+e,5);
     const customer=await this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       const c=(await db.query("SELECT id,mobile FROM rt_customers WHERE email=$1 AND signup_origin='legacy' FOR SHARE",[e])).rows[0];
       const prior=(await db.query('SELECT customer_id,channel FROM rt_verification_delivery WHERE id=$1',[op])).rows[0];
       if(prior){if(!c||prior.customer_id!==c.id||prior.channel!=='email')fail(409,'The delivery request was already used.');return c.id as string;}
@@ -103,6 +108,7 @@ export class CustomerActivation {
     });
   }
   async verifyEmail(input:unknown,address:string) {
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['email','code','flowToken']),e=email(b.email),code=verificationCode(b.code),secret=flowSecret(b.flowToken);
     this.ready();await this.db.limit('email-check-ip:'+address,30);await this.db.limit('email-check:'+e,5);
     const a=(await this.db.pool.query(join+" WHERE c.email=$1 AND c.signup_origin='legacy'",[e])).rows[0];
@@ -112,6 +118,7 @@ export class CustomerActivation {
     await this.db.transaction(db=>botCheckpoint(db));
     if(!await this.provider.check(a.email_sid,code,e))fail(400,'The email code is incorrect or expired.');
     await this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       const row=(await db.query('SELECT * FROM rt_customer_activation WHERE customer_id=$1 FOR UPDATE',[a.customer_id])).rows[0];
       if(row.completed_at||row.email_sid!==a.email_sid||row.email_attempt!==a.email_attempt)fail(409,'Activation changed. Use the latest email code.');
       if(row.email_verified_at&&row.token_hash!==hash(secret))fail(409,'This email code was already used. Continue in the original activation session.');
@@ -126,12 +133,14 @@ export class CustomerActivation {
     return a;
   }
   async status(input:unknown){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['flowToken']),a=await this.pending(flowSecret(b.flowToken));
     const originalWithoutPassword=a.completed_at&&a.completion_fingerprint===this.db.secrets.lookup(canonical({operationId:a.completed_request,password:null}));
     return {emailVerified:!!a.email_verified_at,phoneVerified:!!a.phone_verified_at,completed:!!a.completed_at,hasPassword:!!a.password_hash||!!originalWithoutPassword,
       mobileHint:a.email_verified_at?'•••• '+a.mobile.slice(-4):null};
   }
   async sendPhone(input:unknown,address:string){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['flowToken','operationId']),secret=flowSecret(b.flowToken),op=uuid(b.operationId);
     await this.db.limit('sms-ip:'+address,10);
     const a=await this.pending(secret);
@@ -140,6 +149,7 @@ export class CustomerActivation {
     return {delivery:await this.send(a.customer_id,'sms',op,secret)};
   }
   async verifyPhone(input:unknown,address:string){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['flowToken','code']),secret=flowSecret(b.flowToken),code=verificationCode(b.code),a=await this.pending(secret);
     if(!a.email_verified_at||a.completed_at)fail(403,'This activation session is unavailable.');
     await this.db.limit('phone-check:'+a.customer_id,5);await this.db.limit('phone-check-ip:'+address,30);
@@ -149,17 +159,20 @@ export class CustomerActivation {
     await this.db.transaction(db=>botCheckpoint(db));
     if(!await this.provider.check(a.phone_sid,code,internationalPhone(a.mobile)))fail(400,'The phone code is incorrect or expired.');
     await this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       const r=(await db.query("UPDATE rt_customer_activation SET phone_verified_at=clock_timestamp() WHERE customer_id=$1 AND token_hash=$2 AND phone_sid=$3 AND phone_attempt=$4 AND expires_at>clock_timestamp() AND phone_expires_at>clock_timestamp() AND completed_at IS NULL RETURNING customer_id",[a.customer_id,hash(secret),a.phone_sid,a.phone_attempt])).rows;
       if(!r.length)fail(409,'Activation changed. Review the latest phone code.');
     });
     return this.status({flowToken:secret});
   }
   async complete(input:unknown,address:string){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['flowToken','operationId','password']),secret=flowSecret(b.flowToken),op=uuid(b.operationId);
     await this.db.limit('activate:'+address,15);
     const p=b.password===undefined?undefined:password(b.password),encrypted=p?await passwordHash(p):undefined;
     const fingerprint=this.db.secrets.lookup(canonical({operationId:op,password:p??null}));
     return this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       const a=(await db.query(join+' WHERE a.token_hash=$1 FOR UPDATE OF a,c',[hash(secret)])).rows[0];
       if(!a)fail(401,'Activation session is unavailable.');
       if(a.completed_at){

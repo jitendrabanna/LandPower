@@ -1,3 +1,4 @@
+import {requireCustomerAccess} from './customer-access.ts';
 import {botCheckpoint} from './bot-protection.ts';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseService } from './service.ts';
@@ -17,6 +18,7 @@ export class CustomerSignup {
   db:DatabaseService;provider:VerificationProvider;
   constructor(db:DatabaseService,provider:VerificationProvider){this.db=db;this.provider=provider;}
   async request(input:unknown,address:string){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['attemptId','flowToken','operationId','expectedRevision','customer','channel']);
     const id=uuid(b.attemptId),op=uuid(b.operationId),key=secret(b.flowToken),c=details(b.customer);
     if(!['email','sms'].includes(String(b.channel))||!Number.isSafeInteger(b.expectedRevision)||Number(b.expectedRevision)<0)fail(400,'Review your contact choice.');
@@ -25,6 +27,7 @@ export class CustomerSignup {
     const fingerprint=this.db.secrets.lookup(canonical({id,op,expectedRevision:b.expectedRevision,customer:c,channel}));
     await this.db.limit('registration-ip:'+address,20);
     const result=await this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['signup:'+id]);
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',['signup-destination:'+destination]);
       const a=(await db.query('SELECT * FROM rt_signup_attempts WHERE id=$1 FOR UPDATE',[id])).rows[0];
@@ -77,6 +80,7 @@ export class CustomerSignup {
     return this.status({attemptId:id,flowToken:key});
   }
   async status(input:unknown){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['attemptId','flowToken']),id=uuid(b.attemptId),key=secret(b.flowToken);
     const a=(await this.db.pool.query(`SELECT a.*,d.state AS delivery,d.expires_at AS code_expires_at,
       (SELECT max(created_at+CASE WHEN sid IS NULL THEN interval '10 minutes' ELSE interval '60 seconds' END) FROM rt_signup_deliveries WHERE attempt_id=a.id OR destination=a.destination) AS resend_at
@@ -87,6 +91,7 @@ export class CustomerSignup {
       expired:expired(a.expires_at),resendAt:a.resend_at,codeExpiresAt:a.code_expires_at,grantExpiresAt:a.grant_expires_at,serverNow:new Date().toISOString()};
   }
   async verify(input:unknown,address:string){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['attemptId','flowToken','revision','code']),id=uuid(b.attemptId),key=secret(b.flowToken),code=text(b.code,'Verification code',10);
     if(!/^\d{4,10}$/.test(code))fail(400,'Enter the numeric code you received.');
     await this.db.limit('registration-check-ip:'+address,30);
@@ -101,6 +106,7 @@ export class CustomerSignup {
     await this.db.transaction(db=>botCheckpoint(db));
     if(!await this.provider.check(d.sid,code,a.destination))fail(400,'The code is incorrect or expired.');
     await this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       const r=await db.query(`UPDATE rt_signup_attempts SET verified_at=clock_timestamp(),grant_expires_at=clock_timestamp()+interval '15 minutes'
         WHERE id=$1 AND token_hash=$2 AND revision=$3 AND current_delivery=$4 AND completed_at IS NULL AND expires_at>clock_timestamp()
         AND EXISTS(SELECT 1 FROM rt_signup_deliveries WHERE id=$4 AND expires_at>clock_timestamp() AND state='Requested') RETURNING id`,[id,hash(key),a.revision,d.id]);
@@ -109,10 +115,12 @@ export class CustomerSignup {
     return this.status({attemptId:id,flowToken:key});
   }
   async finish(input:unknown,address:string){
+    await requireCustomerAccess(this.db.pool);
     const b=exact(input,['attemptId','flowToken','operationId','revision','password']),id=uuid(b.attemptId),key=secret(b.flowToken),op=uuid(b.operationId),p=password(b.password);
     await this.db.limit('registration-finish:'+address,15);
     const fingerprint=this.db.secrets.lookup(canonical({id,op,revision:b.revision,password:p})),verifier=await passwordHash(p);
     return this.db.transaction(async db=>{
+      await requireCustomerAccess(db,true,true);
       const a=(await db.query('SELECT * FROM rt_signup_attempts WHERE id=$1 AND token_hash=$2 FOR UPDATE',[id,hash(key)])).rows[0];
       if(!a)missing();
       if(a.completed_at){

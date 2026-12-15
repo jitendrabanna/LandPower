@@ -17,7 +17,7 @@ export async function api<T>(path:string,body?:unknown,csrf?:string):Promise<T>{
   let result:unknown;
   try{result=await response.json();}catch{throw new HttpError(503,'The server response could not be confirmed.');}
   if(protectedRequest&&captured!==authEpoch)throw new HttpError(499,'The signed-in account changed. This response was discarded.');
-  if(!response.ok){if(protectedRequest&&response.status===401)window.dispatchEvent(new Event('land-power-access-revoked'));const failure=result as {message?:string;code?:string;field?:string};verificationResponse(path,failure.code);throw new HttpError(response.status,failure.message||'Request could not complete.',failure.code,failure.field);}
+  if(!response.ok){if(protectedRequest&&response.status===401)window.dispatchEvent(new Event('land-power-access-revoked'));const failure=result as {message?:string;code?:string;field?:string};if(path!=='/session'&&(failure.code==='customer_access_off'||failure.code==='customer_access_on'))window.dispatchEvent(new Event('land-power-customer-access-changed'));verificationResponse(path,failure.code);throw new HttpError(response.status,failure.message||'Request could not complete.',failure.code,failure.field);}
   if(body!==undefined)verificationResponse(path,undefined,true);
   return result as T;
 }

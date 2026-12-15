@@ -1,0 +1,58 @@
+/* Landing-page profile only; detail pages and neighboring content keep their theme. */
+.lp-home-leadership {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);
+  align-items:center;
+  gap:clamp(24px,4vw,56px);
+  padding-block:var(--lp-section-gap);
+  border-top:1px solid var(--lp-line);
+  background:var(--lp-ivory);
+}
+.lp-home-leadership .lp-leadership-portrait {
+  display:block;width:100%;height:auto;aspect-ratio:3/4;
+  object-fit:cover;object-position:50% center;border-radius:8px;
+}
+.lp-leadership-copy {min-width:0}
+.lp-home-leadership .lp-eyebrow {
+  display:flex;align-items:center;gap:var(--lp-space-2);color:var(--lp-deep-gold);
+}
+.lp-home-leadership .lp-eyebrow::before {
+  content:'';width:36px;height:1px;background:var(--lp-gold);flex:none;
+}
+.lp-site .lp-home-leadership h2 {
+  font-size:clamp(2rem,3.8vw,3.5rem);line-height:1.05;margin:0;color:var(--lp-ink);
+}
+.lp-home-leadership .lp-leadership-designation {
+  color:var(--lp-deep-gold);font-size:.8125rem;font-weight:650;letter-spacing:.1em;
+  line-height:1.6;margin-top:var(--lp-space-2);
+}
+.lp-home-leadership blockquote {
+  border-left:3px solid var(--lp-gold);padding-left:var(--lp-space-4);
+  margin:var(--lp-space-4) 0;font-family:Georgia,'Times New Roman',serif;
+  font-size:clamp(1.25rem,1.6vw,1.5rem);font-style:italic;line-height:1.5;color:var(--lp-ink);
+}
+.lp-home-leadership .lp-leadership-biography {color:var(--lp-muted);line-height:1.7}
+.lp-leadership-values {
+  list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:var(--lp-space-3);padding:var(--lp-space-4) 0 0;
+  margin:var(--lp-space-5) 0;border-top:1px solid var(--lp-line);
+}
+.lp-leadership-values li {display:flex;flex-direction:column;align-items:center;gap:var(--lp-space-1);min-width:0;text-align:center}
+.lp-leadership-values .icon {width:30px;height:30px;color:var(--lp-deep-gold);stroke-width:1.5}
+.lp-leadership-values span {font-family:Georgia,'Times New Roman',serif;font-size:1.25rem;line-height:1.4}
+.lp-leadership-actions {display:flex;align-items:center;flex-wrap:wrap;gap:var(--lp-space-2) var(--lp-space-4)}
+.lp-leadership-actions a {display:inline-flex;align-items:center;gap:var(--lp-space-2);min-height:44px;max-width:100%}
+.lp-leadership-actions .icon {flex:none}
+.lp-leadership-email {border-left:1px solid var(--lp-line);padding-left:var(--lp-space-4);color:var(--lp-deep-gold);text-decoration:none}
+.lp-leadership-email:hover {text-decoration:underline;text-underline-offset:5px}
+.lp-customer-perspective {padding-block:var(--lp-section-gap);border-top:1px solid var(--lp-line)}
+.lp-customer-perspective .lp-testimonial {max-width:780px}
+@media(max-width:900px) {
+  .lp-home-leadership {grid-template-columns:1fr;gap:var(--lp-space-5)}
+  .lp-home-leadership .lp-leadership-portrait {max-width:440px;justify-self:center}
+}
+@media(max-width:600px) {
+  .lp-leadership-values {grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--lp-space-4)}
+  .lp-leadership-email {border-left:0;padding-left:0}
+  .lp-home-leadership blockquote {padding-left:var(--lp-space-3)}
+}

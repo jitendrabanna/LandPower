@@ -11,10 +11,31 @@ import {safeSourceRoute} from '../src/domain/siteVisitRequest.ts';
 import {publicText} from '../src/domain/publicLocale.ts';
 import type {WebsiteInput,WebsiteScope} from '../src/domain/websiteTypes.ts';
 import type {DemoState} from '../src/domain/types.ts';
+import {publicVentureListings} from '../server/venture-content.ts';
+import {readVenture} from '../src/persistence/catalogStorage.ts';
 const scope:WebsiteScope={familyId:'venture:palm-springs',kind:'venture',ventureId:'palm-springs'};
 const input=JSON.parse(readFileSync(new URL('../server/content/palm-springs/content.json',import.meta.url),'utf8')) as WebsiteInput;
 function palm(){const s=authorState();s.catalog.ventures.push({id:'palm-springs',name:'Palm Springs',location:'Bhogapuram',region:'Andhra Pradesh',kind:'real',inventoryMode:'reference-only',layoutImage:'/assets/palm-springs-layout.png',prefix:'PS',rate:0,held:[],booked:[],sold:[],restricted:[]});return s;}
 const business=(s:DemoState)=>({plots:s.catalog.plots,campaigns:s.catalog.campaigns,marketing:s.catalog.marketing,offers:s.catalog.offers,finance:s.finance,documents:s.documents,purchases:s.purchases});
+test('portfolio metadata survives persistence and projection without replacing provenance or assuming Ongoing',()=>{
+ const h=harness(palm()),v=h.s.catalog.ventures.find(v=>v.id==='palm-springs')!;
+ v.lifecycleStatus='ongoing';v.portfolioLocation='Bhogapuram, Visakhapatnam';
+ const before=business(h.s);
+ assert.equal(publicVentureListings(h.s).some(v=>v.id==='palm-springs'),false);
+ h.save(input,scope);h.publish(scope);
+ const restored=readState(JSON.stringify(h.s)),cards=publicVentureListings(restored);
+ assert.deepEqual(cards.map(v=>v.id),['grove','palm-springs']);
+ assert.equal(cards[0].location,'Ragolu, Srikakulam');assert.equal(cards[1].location,'Bhogapuram, Visakhapatnam');
+ assert.ok(cards.every(v=>v.status==='ongoing'));
+ assert.equal(restored.catalog.ventures[0].location,'Client-supplied plan');
+ assert.deepEqual(business(restored),before);
+ const savedPalm=restored.catalog.ventures.find(v=>v.id==='palm-springs')!;
+ savedPalm.name='A revised published name';savedPalm.lifecycleStatus='upcoming';
+ assert.equal(publicVentureListings(readState(JSON.stringify(restored)))[1].status,'upcoming');
+ delete savedPalm.lifecycleStatus;
+ assert.equal(publicVentureListings(readState(JSON.stringify(restored)))[1].status,undefined);
+ assert.throws(()=>readVenture({...savedPalm,lifecycleStatus:'Available'}));
+});
 test('reference venture round-trips without inventing plots, payment plans or checklists',()=>{
  const s=palm(),before=business(s);assert.deepEqual(business(readState(JSON.stringify(s))),before);
  const duplicate=structuredClone(s);duplicate.catalog.ventures.push(duplicate.catalog.ventures[2]);assert.throws(()=>readState(JSON.stringify(duplicate)));
@@ -48,7 +69,7 @@ test('source layout stays byte-identical and public assets exclude the complete 
  const manifest=JSON.parse(readFileSync(new URL('../server/content/palm-springs/manifest.json',import.meta.url),'utf8'));
  const image=readFileSync(new URL('../public/assets/palm-springs-layout.png',import.meta.url));assert.equal(createHash('sha256').update(image).digest('hex'),manifest.layout.sha256);
  assert.equal(manifest.assets.length,9);assert.equal(new Set(manifest.assets.map((a:{sha256:string})=>a.sha256)).size,9);
- assert.equal(input.page!.location.embedUrl,'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d2334.0630078876675!2d83.53030255974562!3d18.03547553469715!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sae!4v1797058541349!5m2!1sen!2sae');
+ assert.equal(input.page!.location.embedUrl,'https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d1387.838593137215!2d83.53452504475999!3d18.03592878384852!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sae!4v1797251431862!5m2!1sen!2sae');
 });
 test('approved venture content has all four language variants',()=>{
  const page=input.page!,strings=[input.heading,input.introduction,...input.highlights,page.tagline,page.supportingLine,page.attribution,page.overviewHeading,page.amenitiesIntroduction,page.layout.caption,page.location.title,page.location.text,...page.groups.flatMap(g=>[g.title,...g.items])];

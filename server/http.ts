@@ -1,3 +1,4 @@
+import {CustomerAccessService,requireCustomerAccess} from './customer-access.ts';
 import {WhatsAppService} from './whatsapp.ts';
 import {BotProtection} from './bot-protection.ts';
 import {VentureContentService} from './venture-content.ts';
@@ -13,6 +14,7 @@ import {WebsiteViewService,websiteOperation,websiteGallery} from './website-view
 import { GalleryService } from './gallery.ts';
 import { JourneyService } from './journey.ts';
 import {CampaignPromotionService} from './campaign-promotion.ts';
+import {WebsiteAppearanceService} from './website-appearance.ts';
 import { WorkspaceService } from './workspace.ts';
 import { AdminUsersService } from './admin-users.ts';
 import { SiteVisitService } from './site-visits.ts';
@@ -39,6 +41,8 @@ export function application(service: DatabaseService, origin: string, secure: bo
   const journey=new JourneyService(service);
   const workspace=new WorkspaceService(service);
   const campaigns=new CampaignPromotionService(service);
+  const appearance=new WebsiteAppearanceService(service);
+  const customerAccess=new CustomerAccessService(service);
   const adminUsers=new AdminUsersService(service);
   const siteVisits=new SiteVisitService(service);
   const bookingRequests=new BookingRequestService(service),website=new WebsiteViewService(service);
@@ -77,6 +81,11 @@ export function application(service: DatabaseService, origin: string, secure: bo
       if(path==='/api/admin/whatsapp/history'&&req.method==='GET'){send(200,await whatsapp.history(session(req),Object.fromEntries(url.searchParams)));return;}
       if(path==='/api/admin/whatsapp/detail'&&req.method==='GET'){send(200,await whatsapp.detail(session(req),url.searchParams.get('id')??''));return;}
       if(path==='/api/admin/security'&&req.method==='GET'){send(200,await bot.status(session(req)));return;}
+      if(path==='/api/public/customer-access'&&req.method==='GET'){if(url.search)fail(400,'Unsupported customer access query.');send(200,await customerAccess.read());return;}
+      if(path==='/api/admin/customer-access'&&req.method==='GET'){send(200,await customerAccess.adminRead(session(req)));return;}
+      if(path==='/api/public/booking-request'&&req.method==='GET'){exact(Object.fromEntries(url.searchParams),['venture','plot']);send(200,await bookingRequests.guestContext(url.searchParams.get('venture')??'',url.searchParams.get('plot')??''));return;}
+      if(path==='/api/public/appearance'&&req.method==='GET'){if(url.search)fail(400,'Unsupported appearance query.');send(200,await appearance.read());return;}
+      if(path==='/api/admin/appearance'&&req.method==='GET'){send(200,await appearance.adminRead(session(req)));return;}
       if(path==='/api/campaigns/authoring'&&req.method==='GET'){send(200,await campaigns.authoring(session(req)));return;}
       if(path==='/api/campaign-promotion'&&req.method==='GET'){if([...url.searchParams.keys()].some(k=>k!=='id'))fail(400,'Unsupported promotion query.');send(200,await website.promotion(url.searchParams.get('id')??undefined));return;}
       if(path==='/api/site-visits/options'&&req.method==='GET'){send(200,await siteVisits.options());return;}
@@ -95,9 +104,9 @@ export function application(service: DatabaseService, origin: string, secure: bo
         if(path==='/api/sales-workspace/activity'){send(200,await salesWorkflow.activity(session(req),ref,url.searchParams.get('before')));return;}
       }
       if(path==='/api/sales/enquiries'&&req.method==='GET'){send(200,strictSalesInbox(await workspace.salesInbox(session(req))));return;}
-      if(path==='/api/registration-options'&&req.method==='GET'){const channels=channelsFor(service.activation.provider);send(200,{verificationAvailable:channels.length===2,channels,policy:SIGNUP_POLICY,activationPolicy:ACTIVATION_POLICY,simulatedVerification:!!service.signup.provider.testOnly,locationAvailable:cities.configured});return;}
+      if(path==='/api/registration-options'&&req.method==='GET'){await requireCustomerAccess(service.pool);const channels=channelsFor(service.activation.provider);send(200,{verificationAvailable:channels.length===2,channels,policy:SIGNUP_POLICY,activationPolicy:ACTIVATION_POLICY,simulatedVerification:!!service.signup.provider.testOnly,locationAvailable:cities.configured});return;}
       if(path==='/api/customer-directory'&&req.method==='GET'){send(200,await service.customerDirectory(session(req),url.searchParams.get('q')||'',url.searchParams.get('page')||'1'));return;}
-      if(path==='/api/workspace'&&req.method==='GET'){send(200,await website.workspace(session(req),url.searchParams.get('module'),url.searchParams.get('venture')??''));return;}
+      if(path==='/api/workspace'&&req.method==='GET'){send(200,url.searchParams.get('module')==='management'?await workspace.read(session(req),'management'):await website.workspace(session(req),url.searchParams.get('module'),url.searchParams.get('venture')??''));return;}
       if(path==='/api/website/plot-record'&&req.method==='GET'){exact(Object.fromEntries(url.searchParams),['venture','plot']);send(200,await website.plotRecord(session(req),url.searchParams.get('venture')??'',url.searchParams.get('plot')??''));return;}
       if(path.startsWith('/api/ventures/')&&req.method==='GET'){send(200,await website.browse(path.slice('/api/ventures/'.length)));return;}
       if(path==='/api/journey/quote'&&req.method==='GET'){send(200,await journey.quote(session(req),url.searchParams.get('plot')||'',url.searchParams.get('plan')||undefined,url.searchParams.get('venture')??'grove'));return;}
@@ -133,6 +142,7 @@ export function application(service: DatabaseService, origin: string, secure: bo
       if(path.startsWith('/api/invitations/')&&req.method==='GET'){send(200,await service.invitation(session(req),path.slice('/api/invitations/'.length)));return;}
       if(req.method!=='POST')fail(404,'Route not found.');
       const body=await readJson(req,path==='/api/request-workspace/change'?14*1024*1024:path==='/api/gallery-change'?12*1024*1024:16384);
+      if(path==='/api/public/booking-request'){send(200,await bot.run('/public/booking-request',body,req.headers['x-turnstile-token'],req.headers['x-bot-operation'],address,()=>bookingRequests.submitGuest(body,address)));return;}
       if(path==='/api/site-visits'){publicContactInput(body);send(200,await bot.run('/site-visits',body,req.headers['x-turnstile-token'],req.headers['x-bot-operation'],address,()=>siteVisits.submit(body,session(req),address)));return;}
       if(path==='/api/enquiries'){publicContactInput(body);send(200,await bot.run('/enquiries',body,req.headers['x-turnstile-token'],req.headers['x-bot-operation'],address,()=>siteVisits.submitGeneral(body,session(req),address)));return;}
       if(path==='/api/location/search'){
@@ -160,6 +170,8 @@ export function application(service: DatabaseService, origin: string, secure: bo
         res.setHeader('Set-Cookie',cookie(raw)); send(200,{signedIn:true});return;
       }
       const csrf=String(req.headers['x-csrf-token']||'');
+      if(path==='/api/admin/customer-access'){send(200,await customerAccess.change(session(req),csrf,body));return;}
+      if(path==='/api/admin/appearance'){send(200,await appearance.change(session(req),csrf,body));return;}
       if(path==='/api/admin/whatsapp/check'){exact(body,[]);send(200,await whatsapp.check(session(req),csrf));return;}
       if(path==='/api/admin/whatsapp/change'){send(200,await whatsapp.mutation(session(req),csrf,body));return;}
       if(path==='/api/admin/security'){send(200,await bot.change(session(req),csrf,body));return;}
@@ -173,7 +185,7 @@ export function application(service: DatabaseService, origin: string, secure: bo
       if(path==='/api/admin/history'){send(200,await adminUsers.history(session(req),body));return;}
       if(path==='/api/admin/settings/read'){exact(body,[]);const s=await workspace.read(session(req),'administration');send(200,{settings:s.contactSettings,generation:s.generation});return;}
       if(path==='/api/workspace/scenario'){send(200,await workspace.scenario(session(req),csrf,body));return;}
-      if(path==='/api/workspace/read'){await service.me(session(req));fail(410,'This financial view is no longer available on the website.');}
+      if(path==='/api/workspace/read'){const reporting=body as {module?:string;action?:string};if(reporting.module==='management'&&reporting.action?.startsWith('management-')){send(200,await workspace.readOnly(session(req),body));return;}await service.me(session(req));fail(410,'This financial view is no longer available on the website.');}
       if(path==='/api/sales/enquiries/change'){await service.me(session(req));fail(410,'Use the current Sales enquiry workspace.');}
       if(path==='/api/workspace/change'){const legacy=body as {module?:string;request?:{action?:string}};if(legacy.module==='sales')fail(410,'Use the approved message templates in the request workspace.');send(200,websiteOperation(await workspace.change(session(req),csrf,body)));return;}
       if(path==='/api/journey/change'){const legacy=body as {action?:string;data?:{action?:string}};if(legacy.action==='enquiry')fail(410,'Use the current enquiry form or the approved messages in your request workspace.');send(200,websiteOperation(await journey.change(session(req),csrf,body)));return;}

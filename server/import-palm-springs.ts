@@ -28,7 +28,7 @@ try{
  if(matches.length>1||matches.some(v=>v.id!=='palm-springs'))throw Error('An existing Palm Springs identity requires reconciliation before import.');
  let created=false;
  if(!matches.length){
-  s.catalog.ventures.push({id:'palm-springs',name:'Palm Springs',location:'Bhogapuram',region:'Andhra Pradesh',kind:'real',inventoryMode:'reference-only',description:'A Bali-inspired residential plotted community in Bhogapuram.',layoutImage:'/assets/palm-springs-layout.png',prefix:'PS',rate:0,held:[],booked:[],sold:[],restricted:[],revision:1});
+  s.catalog.ventures.push({id:'palm-springs',name:'Palm Springs',lifecycleStatus:'ongoing',portfolioLocation:'Bhogapuram, Visakhapatnam',location:'Bhogapuram',region:'Andhra Pradesh',kind:'real',inventoryMode:'reference-only',description:'A Bali-inspired residential plotted community in Bhogapuram.',layoutImage:'/assets/palm-springs-layout.png',prefix:'PS',rate:0,held:[],booked:[],sold:[],restricted:[],revision:1});
   created=true;
  }
  // rate is a legacy required internal field; zero is never projected to public content or plots.

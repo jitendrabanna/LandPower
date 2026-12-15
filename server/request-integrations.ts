@@ -16,7 +16,7 @@ export class RequestIntegrationService {
  readonly service:DatabaseService;readonly requests:RequestWorkspaceService;readonly sales:SalesWorkspaceService;
  constructor(service:DatabaseService){this.service=service;this.requests=new RequestWorkspaceService(service);this.sales=new SalesWorkspaceService(service);}
  async bankScope(db:PoolClient,e:Enquiry){
-  const b=e.bookingRequest;if(b?.funding!=='bank'||!b.preferredBank)return null;
+  const b=e.bookingRequest;if(b?.funding!=='bank'||!b.preferredBank||!b.customerId||!b.accountId)return null;
   const preparation=(await db.query('SELECT * FROM rt_sales_bank_preparations WHERE enquiry_ref=$1 ORDER BY created_at DESC,id DESC LIMIT 1',[e.reference])).rows[0];
   const c=(await db.query('SELECT id,name,email,mobile FROM rt_current_customer_contacts WHERE id=$1',[b.customerId])).rows[0];
   if(!preparation||!c)return {preparation:null,snapshot:null,scope:null,current:false};

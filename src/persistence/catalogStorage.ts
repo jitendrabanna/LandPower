@@ -1,4 +1,5 @@
 import {publicPlotIdentity} from '../domain/ventureRoutes.ts';
+import {DEVELOPMENT_STATUSES} from '../domain/publicMarketing.ts';
 import { readSourceRecord } from './sourceStorage.ts';
 import { sourceDimensions } from '../domain/measurements.ts';
 import { STATUSES } from '../domain/inventory.ts';
@@ -36,6 +37,8 @@ export function readVenture(value: unknown): Venture {
   const v = object(value);
   if (v.layoutImage !== undefined && !/^\/assets\/[\w.-]+$/.test(text(v.layoutImage))) throw new Error(INVALID);
   return {
+    ...(v.lifecycleStatus===undefined?{}:{lifecycleStatus:choice(v.lifecycleStatus,DEVELOPMENT_STATUSES)}),
+    ...(v.portfolioLocation===undefined?{}:{portfolioLocation:text(v.portfolioLocation)}),
     ...(v.inventoryMode===undefined?{}:{inventoryMode:choice(v.inventoryMode,['reference-only'] as const)}),
     ...(v.revision===undefined?{}:{revision:integer(v.revision)}),
     ...(v.description===undefined?{}:{description:typeof v.description==='string'?v.description:text(v.description)}),

@@ -78,7 +78,7 @@
 .lp-site .lp-header .lp-header-visit {padding:10px 14px;font-size:.875rem}
 .lp-site .lp-actions {gap:var(--lp-space-2)}
 .lp-site .lp-section-heading {gap:var(--lp-space-4)}
-.lp-site :is(.lp-about,.lp-principles,.lp-people,.lp-gallery,.lp-contact) {padding-block:var(--lp-section-gap)}
+.lp-site :is(.lp-about,.lp-principles,.lp-gallery,.lp-contact) {padding-block:var(--lp-section-gap)}
 .lp-site .lp-about {gap:clamp(24px,4vw,56px)}
 .lp-site .lp-detail {padding-block:var(--lp-space-5) var(--lp-section-gap)}
 .lp-site .lp-detail>.lp-text-link {margin-bottom:var(--lp-space-4)}

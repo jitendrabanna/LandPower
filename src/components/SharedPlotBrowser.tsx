@@ -1,3 +1,5 @@
+import {GuestBookingDialog} from './GuestBookingDialog.tsx';
+import {useCustomerAccess} from './CustomerAccessConfig.tsx';
 import {PlotRecordDetails} from './PlotRecordDetails.tsx';
 import {VentureLayoutViewer} from './VentureLayoutViewer.tsx';
 import {ventureRoute} from '../domain/ventureRoutes.ts';
@@ -46,6 +48,7 @@ export function useBrowseSnapshot(ventureId:string){
 export function SharedPlotBrowser({hash,data,pending,error,refresh,where='explore'}:{hash:string;data:BrowseSnapshot|null;pending:boolean;error:string;refresh:()=>Promise<void>;where?:'explore'|'venture'}){
   const t=usePublicText(),[locale]=useHeaderLocale();
   const c=browseContext(hash,where==='venture'),detailRef=useRef<HTMLElement>(null);
+  const access=useCustomerAccess(),[guestBooking,setGuestBooking]=useState(false),[bookBusy,setBookBusy]=useState(false),[bookError,setBookError]=useState('');
   const [enquiry,setEnquiry]=useState(false);
   const [visit,setVisit]=useState<{plotId?:string;campaignId?:string}|null>(null);
   const change=(patch:Partial<BrowseContext>,replace=false)=>{
@@ -64,6 +67,14 @@ export function SharedPlotBrowser({hash,data,pending,error,refresh,where='explor
   const plotCampaign=selected?valid?.campaigns.find(p=>p.id===valid.offers[selected.id]?.campaignId):undefined;
   const visitCampaign=originCampaign?.kind==='membership'?originCampaign:selected?(originCampaign?.id===plotCampaign?.id?originCampaign:undefined):originCampaign;
   const openVisit=()=>{if(c.error||!valid||(c.plotId&&!selected))return;if(visitCampaign)rememberPromotionOrigin(visitCampaign.venture.id,visitCampaign.id);setVisit({plotId:selected&&!selected.sourceMissing?selected.id:undefined,campaignId:visitCampaign?.id});};
+  async function openBooking(){
+    if(bookBusy)return;setBookBusy(true);setBookError('');
+    try{const mode=await access.refresh();if(!mode){setBookError('Customer access settings could not load. Please retry.');return;}if(mode.customerLoginEnabled)location.assign(bookingHref(c,where));else setGuestBooking(true);}finally{setBookBusy(false);}
+  }
+  const requested=new URLSearchParams(hash.split('?')[1]).get('request')==='booking';
+  const requestedBookingHref=bookingHref(c,where);
+  useEffect(()=>{if(!requested||!access.value||!c.plotId||!fact?.bookable||c.error)return;if(access.value.customerLoginEnabled)location.replace(requestedBookingHref);else setGuestBooking(true);},[requested,access.value,c.plotId,c.error,fact?.bookable,requestedBookingHref]);
+  function closeBooking(){setGuestBooking(false);if(requested)change({});}
   const clear=()=>change({filters:{...EMPTY_FILTERS},query:'',sort:'number'});
   const heading=where==='venture'?'Plots & layout':'Explore Plots';
   if(valid?.venture.inventoryMode==='reference-only'&&!valid.plots.length&&!c.error)return <>{where==='explore'&&<nav className="pb-ventures" aria-label={t('Choose a venture')}>{valid.ventures.map(v=><button key={v.id} aria-pressed={v.id===c.ventureId} onClick={()=>change({ventureId:v.id,plotId:'',filters:{...EMPTY_FILTERS},query:'',campaignId:'',sort:'number'})}>{v.name}</button>)}</nav>}{c.plotId&&<p role="alert" className="pb-notice">{t("The selected plot does not belong to this venture or is unavailable. Select a plot from this inventory.")}</p>}<VentureReferenceLayout data={valid} pending={pending} error={error} onRetry={()=>void refresh()} campaignId={c.campaignId||promotionOrigin(c.ventureId)||''}/></>;
@@ -98,7 +109,8 @@ export function SharedPlotBrowser({hash,data,pending,error,refresh,where='explor
           <PlotFacts plot={selected} publicView/>{fact.issue&&<p className="pb-note">{t(fact.issue)}</p>}<details><summary>{t("Plot measurements")}</summary><PlotSourceDetails plot={selected} publicView/></details>
           <PlotRecordDetails key={selected.id} ventureId={valid.venture.id} plotId={selected.id}/>
           <p className="pb-note">{t(fact.bookable?'Our Sales team will guide you through the booking process.':'This plot is no longer available for a booking request.')}</p>
-          {fact.bookable&&!c.error&&(pending?<button className="lp-button lp-button-gold" disabled>{t('Book Plot')}</button>:<a className="lp-button lp-button-gold" href={bookingHref(c,where)}>{t('Book Plot')}</a>)}
+          {fact.bookable&&!c.error&&(pending?<button className="lp-button lp-button-gold" disabled>{t('Book Plot')}</button>:<button className="lp-button lp-button-gold" disabled={bookBusy} onClick={()=>void openBooking()}>{t(bookBusy?'Loading…':'Book Plot')}</button>)}
+          {bookError&&<p role="alert">{t(bookError)}</p>}
           {!selected.sourceMissing&&<button className="lp-button lp-button-outline" disabled={pending||!!c.error} onClick={openVisit}>{t("Book a Site Visit")}</button>}
           {!selected.sourceMissing&&!c.error&&<button className="lp-button lp-button-outline" disabled={pending} onClick={()=>setEnquiry(true)}>{t("Send an Enquiry")}</button>}
           <small>{t("Confirm your interest. Our team will contact you about the next steps.")}</small>
@@ -106,6 +118,7 @@ export function SharedPlotBrowser({hash,data,pending,error,refresh,where='explor
         {where==='explore'&&(ventureRoute(valid.venture.id)?<a className="pb-return" href={browseHref({...c,section:'plots'},'venture')}>{t("← Venture overview")}</a>:<a className="pb-return" href="#home">{t("Public website")}</a>)}
       </aside></div>
     </>}
+    {guestBooking&&valid&&selected&&<GuestBookingDialog key={valid.venture.id+':'+selected.id} ventureId={valid.venture.id} plotId={selected.id} back={browseHref(c,where)} accountHref={bookingHref(c,where)} onClose={closeBooking}/>}
     {enquiry&&valid&&selected&&<GeneralEnquiryDialog key={selected.id} ventureId={valid.venture.id} plotId={selected.id} campaignId={visitCampaign?.id} context={valid.venture.name+' · Plot '+plotNumber(selected)} onClose={()=>setEnquiry(false)}/>}
     {visit&&valid&&<SiteVisitDialog ventureId={valid.venture.id} plotId={visit.plotId} campaignId={visit.campaignId} context={valid.venture.name+(visit.plotId?' · Plot '+plotNumber(valid.plots.find(p=>p.id===visit.plotId)!):'')} onClose={()=>setVisit(null)}/>}
   </section>;

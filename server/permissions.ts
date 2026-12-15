@@ -2,6 +2,14 @@ import type { PoolClient } from 'pg';
 export async function grantRuntime(db:PoolClient){
   await db.query('GRANT USAGE ON SCHEMA public TO radiant_app');
   await db.query('REVOKE ALL ON ALL TABLES IN SCHEMA public FROM radiant_app');
+  if((await db.query("SELECT to_regclass('rt_guest_booking_requests') AS present")).rows[0].present){
+    await db.query('GRANT SELECT,INSERT ON rt_guest_booking_requests TO radiant_app');
+    await db.query('GRANT UPDATE(customer_login_enabled) ON rt_website_settings TO radiant_app');
+  }
+  if((await db.query("SELECT to_regclass('rt_website_settings') AS present")).rows[0].present){
+    await db.query('GRANT SELECT ON rt_website_settings TO radiant_app');
+    await db.query('GRANT UPDATE(home_hero_animation_enabled,revision) ON rt_website_settings TO radiant_app');
+  }
   if((await db.query("SELECT 1 FROM information_schema.columns WHERE table_name='rt_accounts' AND column_name='record_revision'")).rowCount)await db.query('GRANT UPDATE(login,permission_overrides,record_revision,last_sign_in_at) ON rt_accounts TO radiant_app');
   if((await db.query("SELECT to_regclass('rt_login_aliases') AS present")).rows[0].present){
     await db.query('GRANT SELECT,INSERT,UPDATE ON rt_login_aliases TO radiant_app');
