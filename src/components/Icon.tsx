@@ -1,4 +1,8 @@
 const paths = {
+  lock: <><rect x="4" y="10" width="16" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></>,
+  badge: <><rect x="3" y="5" width="18" height="17" rx="2"/><path d="M12 2v5M8 18a4 4 0 0 1 8 0"/><circle cx="12" cy="11" r="2"/></>,
+  search: <><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></>,
+  copy: <><rect x="4" y="7" width="13" height="14" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v12"/></>,
   eye: <><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></>,
   scales: <><path d="M12 3v18M7 21h10M4 6h16M5 6l-3 8h6L5 6Zm14 0-3 8h6l-3-8ZM2 14a3 3 0 0 0 6 0m8 0a3 3 0 0 0 6 0"/></>,
   shield: <><path d="M12 3c3 2 6 3 9 3v6c0 5-4 8-9 10-5-2-9-5-9-10V6c3 0 6-1 9-3Z"/></>,
@@ -36,4 +40,3 @@ export type IconName = keyof typeof paths;
 export function Icon({ name, className = '' }: { name: IconName; className?: string }) {
   return <svg className={`icon ${className}`} width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
 }
-

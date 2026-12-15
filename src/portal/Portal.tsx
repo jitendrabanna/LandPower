@@ -8,7 +8,7 @@ import { AccountHeader } from './AccountHeader.tsx';
 const AdminWorkspace=lazy(()=>import('./AdminWorkspace.tsx').then(m=>({default:m.AdminWorkspace})));
 import { CustomerJourney } from './CustomerJourney.tsx';
 import { areaDescription } from '../domain/measurements.ts';
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { BRAND } from '../config/brand.ts';
 
 import { api, HttpError, when } from './api.ts';
@@ -17,6 +17,12 @@ import { CustomerAccess } from './CustomerAccess.tsx';
 import { CustomerFields, blankCustomer } from './CustomerFields.tsx';
 import { CustomerDirectory } from './CustomerDirectory.tsx';
 import './portal.css';
+import './employee.css';
+
+function watchRoute(update:()=>void){
+  window.addEventListener('hashchange',update);
+  return ()=>window.removeEventListener('hashchange',update);
+}
 
 function permitLeave(){return window.dispatchEvent(new Event('radiant-portal-leave',{cancelable:true}));}
 function useUnsaved(dirty:boolean){
@@ -35,9 +41,13 @@ export function Portal(){
   useEffect(()=>{document.title=(session?session.role==='customer'?'My Account':'Workspace':entry==='customer'?'Customer Login':'Employee Login')+' | '+BRAND.name;},[session,entry]);
   const booking=bookingContext(location.search);
   useEffect(()=>{if(book&&booking.plotId&&!booking.error&&access.value?.customerLoginEnabled===false){const target=back??ventureBrowseLink(booking.ventureId,booking.plotId);location.replace('/'+target+(target.includes('?')?'&':'?')+(hasReceipt?'':'request=booking'));}},[book,booking.plotId,booking.ventureId,booking.error,back,access.value,hasReceipt]);
+  const salesRoute=useSyncExternalStore(watchRoute,()=>/^#(?:sales|quotation)(?:[/?]|$)/.test(location.hash));
+  const employee=!session&&entry==='employee';
+  const sales=salesRoute&&!book&&session?.modules.includes('sales')&&session.role!=='customer';
+  const staffView=employee?'login':sales?'sales':undefined;
   const authenticated=async()=>{const current=await auth.changed();if(current?.role==='customer'&&!book&&!q.has('enquire')&&!q.has('records')&&!/^#requests\?reference=ENQ-\d{4,}$/.test(location.hash))location.assign('/'+(back??'#explore'));};
   if((entry==='customer'&&!session||session?.role==='customer'||book)&&access.value?.customerLoginEnabled!==true)return <div className="portal-shell phase-portal lp-work"><AccountHeader/><main className="portal-main"><section className="portal-card"><h1>{access.error?'Customer access could not load':access.value?'Customer Login is currently unavailable':'Loading website settings…'}</h1><p>{access.error|| (book&&!booking.error?'Opening your guest booking request…':'You can browse plots, request a booking, book a site visit or send an enquiry.')}</p>{access.error&&<button className="button primary" onClick={()=>void access.refresh()}>Retry</button>}<a href={'/'+(back??'#explore')}>Explore Plots</a><a href="/portal?entry=employee">Employee Login</a></section></main></div>;
-  return <div className="portal-shell phase-portal lp-work"><AccountHeader active={session?.role==='customer'?'account':'workspace'}/><main className="portal-main">{notice&&<p role="status" className="portal-notice">{notice}</p>}{loading?<p role="status">Checking your session…</p>:session?book&&session.role!=='customer'?<section className="portal-card"><h1>Customer booking</h1><p>You are signed in as {session.name}. Booking this catalogue plot requires a customer account. Your employee identity has not changed.</p><a href={'/'+(back??'#explore')}>Return to the selected plot</a><button className="button primary" onClick={()=>void auth.signOut().then(()=>location.reload())}>Sign out &amp; use Customer Login</button></section>:session.role==='customer'?<CustomerJourney key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/>:<Suspense fallback={<p role="status">Loading workspace…</p>}><AdminWorkspace key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/></Suspense>:<CustomerAccess entry={entry} onSuccess={authenticated}/>}</main><footer className="portal-footer"><span>{BRAND.descriptor}</span><span>{BRAND.credit}</span></footer></div>;
+  return <div className={'portal-shell phase-portal lp-work'+(staffView?' staff-shell staff-'+staffView:'')}><AccountHeader staffView={staffView} active={session?.role==='customer'?'account':'workspace'}/><main className="portal-main">{notice&&(!employee||loading)&&<p role="status" className="portal-notice">{notice}</p>}{loading?<p role="status">Checking your session…</p>:session?book&&session.role!=='customer'?<section className="portal-card"><h1>Customer booking</h1><p>You are signed in as {session.name}. Booking this catalogue plot requires a customer account. Your employee identity has not changed.</p><a href={'/'+(back??'#explore')}>Return to the selected plot</a><button className="button primary" onClick={()=>void auth.signOut().then(()=>location.reload())}>Sign out &amp; use Customer Login</button></section>:session.role==='customer'?<CustomerJourney key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/>:<Suspense fallback={<p role="status">Loading workspace…</p>}><AdminWorkspace key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/></Suspense>:<CustomerAccess notice={notice} entry={entry} onSuccess={authenticated}/>}</main><footer className="portal-footer"><span>{BRAND.descriptor}</span><span>{BRAND.credit}</span></footer></div>;
 }
 export function SignedIn({session,onRevoked}:{session:Session;onRevoked:()=>void}){
   const [catalogue,setCatalogue]=useState<Catalogue|null>(null),[reservations,setReservations]=useState<Reservation[]>([]),[error,setError]=useState(''),[view,setView]=useState<'customers'|'plots'|'reservations'|'projects'>(session.role==='customer'?'plots':'customers'),[projectId,setProjectId]=useState(''),[plot,setPlot]=useState<ServerPlot|null>(null),[recovery,setRecovery]=useState<string|null>(()=>sessionStorage.getItem('rt-recovery:'+session.id)),[busy,setBusy]=useState(false),[message,setMessage]=useState('');

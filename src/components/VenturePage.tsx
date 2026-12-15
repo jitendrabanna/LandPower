@@ -3,6 +3,7 @@ import {ventureForRoute} from '../domain/ventureRoutes.ts';
 import {VentureOverview,VentureIntroduction,VentureAmenities,VentureReferenceLocation} from './VenturePresentation.tsx';
 import '../venture-content.css';
 import '../venture-premium.css';
+import '../venture-spacing.css';
 import { usePublicText } from './usePublicText.ts';
 import { promotionOrigin } from '../domain/promotionSession.ts';
 import { useEffect, useState } from 'react';
@@ -31,7 +32,7 @@ export function VenturePage({hash}:{hash:string}){
   const {active,jump}=useVentureNavigation(c.section,c.ventureId,!!data&&validRoute);
   useEffect(()=>{document.title=(name||'Project')+' | Land Power';},[name]);
   if(validRoute&&!data)return <div className={"lp-site phase-site"+(rich?" venture-presentation-site":"")}><PublicHeader hash={hash} onVisit={()=>{}}/><main className="lp-container phase-section"><h1>{t(read.pending?'Loading project…':'Project details are unavailable right now.')}</h1>{read.error&&<button className="lp-button" onClick={()=>void read.refresh()}>{t('Retry details')}</button>}</main><PublicFooter/></div>;
-  return <div className={"lp-site phase-site"+(rich?" venture-presentation-site":"")}><PublicHeader hash={hash} onVisit={()=>openVisit(name)}/><main id="lp-main" className="lp-container" tabIndex={-1}>
+  return <div className={"lp-site phase-site"+(rich?" venture-presentation-site":"")}><PublicHeader hash={hash} onVisit={()=>openVisit(name)}/><main id="lp-main" data-venture={validRoute && (c.ventureId === 'grove' || c.ventureId === 'palm-springs') ? c.ventureId : undefined} className="lp-container" tabIndex={-1}>
     {!validRoute?<section className="phase-section"><h1>{t("Project not found")}</h1><p>{t("This link does not identify the requested venture.")}</p><a href="/#projects">{t("Explore projects")}</a></section>:<>
     <nav className="phase-breadcrumb" aria-label={t("Breadcrumb")}><a href="/#home">{t("Home")}</a><span>/</span><a href="/#projects">{t("Projects")}</a><span>/ {t(name)}</span></nav>
     {rich&&data?<VentureOverview data={data} layoutHref={browseHref({...c,section:'plots'},'venture')} onVisit={()=>openVisit(name)}/>:<section id="venture-overview" className="phase-intro"><span className="phase-status">{t("Ongoing project")}</span><h1>{data?.venture.name??'River Oaks Phase-II'}</h1><p>{t("Explore the layout, review plot details and plan your site visit.")}</p><div className="lp-actions"><a className="lp-button" href={browseHref({...c,section:'plots'},'venture')}>{t("Explore Plots")}</a><button className="lp-button lp-button-outline" disabled={!!c.error} onClick={()=>openVisit('River Oaks Phase-II')}>{t("Book a Site Visit")}</button></div></section>}

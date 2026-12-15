@@ -1,0 +1,188 @@
+/* Public detail views only. Keep the site header, footer and Explore page independent. */
+#lp-main[data-venture] {
+  --lp-section-gap: clamp(16px, 1.5vw, 24px);
+  --venture-forest: var(--lp-ink);
+  --venture-display: var(--public-script-font, Georgia, 'Times New Roman', serif);
+  --venture-title: clamp(2.5rem, 4.65vw, 4.6rem);
+  --venture-subtitle: clamp(2rem, 2.8vw, 2.8rem);
+  --venture-support: 1.25rem;
+  --venture-action: 1rem;
+  --venture-action-leading: 1.5;
+  --venture-tracking: -.035em;
+  --venture-leading: 1.06;
+}
+@media (min-width: 1600px) {
+  #lp-main[data-venture] { --venture-title: 4.9rem; }
+}
+@media (max-width: 900px) {
+  #lp-main[data-venture] { --venture-title: 3.4rem; }
+}
+@media (max-width: 600px) {
+  #lp-main[data-venture] {
+    --venture-title: clamp(2.25rem, 8.4vw, 3.1rem);
+    --venture-leading: 1.1;
+    --venture-tracking: -.04em;
+    --venture-support: 1rem;
+    --venture-action: .9375rem;
+    --venture-subtitle: 2rem;
+  }
+}
+/* Hero, portfolio headings and supporting text use the #home scales. */
+#lp-main[data-venture] :is(.phase-intro, .venture-overview-copy) h1 {
+  font: 500 var(--venture-title)/var(--venture-leading) var(--venture-display);
+  letter-spacing: var(--venture-tracking);
+  margin-block: 0 8px;
+  text-wrap: balance;
+}
+#lp-main[data-venture] .phase-intro h1 { color: var(--lp-ink); margin-top: 6px; }
+#lp-main[data-venture] .venture-overview-copy h1 { color: #fffaf0; }
+#lp-main[data-venture] :is(.phase-section, .pb-heading, .venture-introduction-copy, .lp-section-heading) h2 {
+  color: var(--lp-ink);
+  font: 500 var(--venture-subtitle)/1.15 var(--venture-display);
+  letter-spacing: -.035em;
+  margin-block: 0 10px;
+}
+#lp-main[data-venture] :is(.venture-nav-name, .venture-highlights strong, .venture-amenity-copy h3, .venture-location-copy h3, .pb-detail-title h3) {
+  color: var(--lp-ink);
+  font: 500 1.6rem/1.2 var(--venture-display);
+  letter-spacing: -.035em;
+}
+#lp-main[data-venture] :is(.pb-heading, .venture-introduction-copy, .venture-editorial-heading, .phase-section) .lp-eyebrow {
+  color: #80602c;
+  margin-block: 0 8px !important; /* Match the homepage's important eyebrow margin. */
+}
+#lp-main[data-venture] .lp-button {
+  font-size: var(--venture-action);
+  line-height: var(--venture-action-leading);
+  font-weight: 650;
+  min-height: var(--lp-control-height);
+  padding-block: 10px;
+}
+#lp-main[data-venture] .phase-breadcrumb { padding-block: 10px; color: var(--lp-muted); }
+#lp-main[data-venture] .phase-section-nav { min-height: 0; padding-block: 2px; }
+#lp-main[data-venture] .venture-nav-links { gap: clamp(16px, 2vw, 24px); padding-block: 0; }
+#lp-main[data-venture] .phase-section-nav a {
+  min-height: var(--lp-control-height);
+  padding-block: 8px 6px;
+  border-bottom-width: 2px;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: var(--venture-action-leading);
+}
+#lp-main[data-venture] .phase-section-nav a[aria-current] { color: #795314; border-color: #a77825; }
+#lp-main[data-venture] > .phase-section { padding-block: var(--lp-section-gap); }
+
+/* River Oaks retains its text introduction and the original registration link. */
+#lp-main[data-venture] .phase-intro { padding-block: 0 14px; }
+#lp-main[data-venture] .phase-intro > p { font-size: 1rem; margin-bottom: 12px; }
+#lp-main[data-venture] .venture-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 8px 20px;
+  margin-block: 0 12px;
+  padding: 10px 16px;
+  background: var(--lp-paper);
+  border: 1px solid var(--lp-line);
+  border-radius: 8px;
+}
+#lp-main[data-venture] .venture-facts > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 0;
+}
+#lp-main[data-venture] .venture-facts dt { margin: 0; font-size: .875rem; color: var(--lp-muted); }
+#lp-main[data-venture] .venture-facts dd { margin: 0; color: var(--lp-ink); font-weight: 600; }
+#lp-main[data-venture] .venture-facts dd a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--lp-control-height);
+  color: var(--lp-deep-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+/* Palm Springs keeps its illustration and credit. Grow for translated copy. */
+#lp-main[data-venture] .venture-overview { min-height: clamp(360px, 46svh, 460px); }
+#lp-main[data-venture] .venture-overview-copy { padding-block: 36px 60px; }
+#lp-main[data-venture] .venture-tagline {
+  font-family: var(--public-script-font, Georgia, serif);
+  font-size: var(--venture-support);
+  line-height: 1.65;
+  margin-bottom: 4px;
+}
+#lp-main[data-venture] .venture-hero-support { margin-bottom: 16px; }
+#lp-main[data-venture] .venture-attribution { margin-top: 12px; }
+#lp-main[data-venture] .venture-highlights { padding-block: 14px; row-gap: 10px; }
+#lp-main[data-venture] .venture-highlights > div { padding-block: 0; gap: 4px; }
+#lp-main[data-venture] .venture-highlights span { font-weight: 650; color: #80602c; }
+#lp-main[data-venture] .venture-introduction-inner { align-items: start; gap: var(--lp-section-gap); }
+#lp-main[data-venture] .venture-introduction-inner figure img { height: auto; max-height: 360px; object-fit: contain; }
+#lp-main[data-venture] :is(.venture-editorial-heading, .venture-amenity-choices, .lp-section-heading) { margin-bottom: 14px; }
+#lp-main[data-venture] .phase-tabs { margin-block: 12px; }
+#lp-main[data-venture] .venture-signature { margin-top: 14px; }
+
+/* Keep the five controls on one row when space permits. Leave plot coordinates unchanged. */
+#lp-main[data-venture] #venture-plots { --pb-ink: var(--lp-ink); padding-block: var(--lp-section-gap); }
+#lp-main[data-venture] .pb-heading { margin-bottom: 8px; flex-wrap: wrap; gap: 10px; }
+#lp-main[data-venture] .pb-heading h2 { margin-bottom: 0; }
+#lp-main[data-venture] #venture-plots > .pb-note { padding-block: 8px; margin-block: 8px; }
+#lp-main[data-venture] .pb-counts { padding-block: 0; margin-block: 8px; gap: 4px 16px; }
+#lp-main[data-venture] .pb-toolbar { margin-block: 10px; }
+#lp-main[data-venture="palm-springs"] .pb-toolbar { padding: 12px; }
+#lp-main[data-venture] .pb-filters { grid-template-columns: repeat(5,minmax(0,1fr)); }
+#lp-main[data-venture] .pb-filters label { font-size: .875rem; gap: 4px; }
+#lp-main[data-venture] .pb-filters :is(input,select) {
+  font-size: .9375rem;
+  font-weight: 500;
+  min-height: var(--lp-control-height);
+  padding-block: 8px;
+}
+#lp-main[data-venture] .pb-results { flex-wrap: wrap; gap: 8px 12px; margin-block: 8px 0; }
+#lp-main[data-venture] :is(.pb-results .text-button, .real-map-heading button, .site-map-tools button, .plan-zoom-controls button, .venture-layout-tools button, .venture-layout-tools a) {
+  min-height: var(--lp-control-height);
+  min-width: var(--lp-control-height);
+}
+#lp-main[data-venture] .venture-layout-tools a { display: inline-flex; align-items: center; justify-content: center; }
+#lp-main[data-venture] .pb-filters input:focus-visible { outline: 3px solid #805919; outline-offset: 5px; }
+/* Keep the focus ring visible inside clipped controls. */
+#lp-main[data-venture] :is(.venture-nav-links a, .pb-toggle button, .plan-zoom-controls button):focus-visible { outline-offset: -3px; }
+@media (max-width: 1000px) {
+  #lp-main[data-venture] .pb-filters { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #lp-main[data-venture] .venture-nav-name { font-size: 1.2rem; padding-top: 4px; }
+}
+@media (max-width: 760px) {
+  #lp-main[data-venture] .venture-overview-copy { padding-block: 28px 60px; }
+  #lp-main[data-venture] .venture-hero-art figcaption { max-width: calc(100% - 2 * var(--lp-gutter)); }
+  #lp-main[data-venture] .venture-highlights > div:last-child { padding-top: 10px; }
+  #lp-main[data-venture] .venture-highlights strong { font-size: 1.35rem; }
+  #lp-main[data-venture] .pb-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #lp-main[data-venture] .pb-filters :is(input,select) { font-size: 1rem; }
+}
+@media (max-width: 480px) {
+  #lp-main[data-venture] .pb-filters label:last-child { grid-column: 1 / -1; }
+  #lp-main[data-venture] .pb-toggle { margin-left: 0; }
+}
+@media (max-width: 380px) {
+  #lp-main[data-venture] .pb-filters { grid-template-columns: 1fr; }
+  /* Give the select its own row while keeping short labels beside it. */
+  html:lang(en) #lp-main[data-venture] .pb-filters label {
+    grid-template-columns: 5.75rem minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+  }
+}
+html:is(:lang(te),:lang(hi),:lang(or)) #lp-main[data-venture] {
+  --venture-title: clamp(2.2rem, 4.5vw, 4.5rem);
+  --venture-action-leading: 1.55;
+}
+html:is(:lang(te),:lang(hi),:lang(or)) #lp-main[data-venture] :is(.venture-highlights span, .lp-eyebrow) {
+  letter-spacing: normal;
+}
+html:is(:lang(te),:lang(hi),:lang(or)) #lp-main[data-venture] :is(h1,h2,h3,.venture-nav-name,.venture-highlights strong) {
+  letter-spacing: normal;
+  line-height: 1.4;
+  font-family: var(--public-script-font);
+}

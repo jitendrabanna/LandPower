@@ -1,0 +1,83 @@
+/* Only the employee entry and the signed-in Sales routes opt in. */
+.lp-work.staff-shell {
+  --staff-shadow:0 4px 16px #42341609,0 1px 3px #42341608;
+  background:var(--lp-ivory);color:var(--lp-ink);font:400 1rem/1.5 'DM Sans',Arial,sans-serif;
+  overflow-wrap:anywhere;
+}
+.staff-shell .account-header {
+  min-height:88px;padding:0 max(var(--lp-gutter),calc((100% - 1320px)/2));
+  background:var(--lp-paper);color:inherit;border-color:var(--lp-line);gap:clamp(12px,2.2vw,32px);
+}
+.staff-shell .account-logo .lp-logo{width:94px;height:84px}
+.staff-shell .account-logo .lp-logo img{width:152px!important;height:152px!important;left:-29px;top:-31px}
+.staff-shell .account-header nav{gap:clamp(10px,2vw,32px);flex-wrap:wrap;overflow:visible}
+.staff-login .account-header nav{justify-content:flex-end}
+.staff-shell .account-header nav>a,.staff-shell .account-launcher-button{font:650 .875rem/1.5 'DM Sans',Arial,sans-serif;color:inherit;padding:12px 0;min-height:44px;white-space:normal}
+.staff-shell .account-header nav>a:is(:hover,[aria-current]),.staff-shell .account-launcher-button{border-bottom:3px solid #a77825;color:#795314}
+.staff-shell .account-header .lp-language{display:flex;align-items:center;gap:5px;margin:0}
+.staff-shell .account-header .lp-language select{width:auto;min-height:44px;max-width:124px;margin:0;padding:8px 19px 8px 3px;border:0;background:transparent;color:inherit;font:inherit;font-size:.875rem;appearance:none}
+.staff-shell .account-menu{color:inherit;font:inherit;font-size:.9rem;padding-left:16px;border-left:1px solid var(--lp-line)}
+.staff-shell .account-menu>summary{min-height:44px;max-width:19rem}
+.staff-shell .account-menu>div{width:min(320px,90vw);max-height:70dvh;overflow:auto}
+.staff-shell .account-menu .rw-history{padding:.7rem;margin:0}
+.staff-shell .account-menu .rw-history summary{font-weight:650;min-height:44px}
+.staff-shell .account-menu dd{margin-left:0}
+.staff-shell .account-avatar{flex:none;background:#f5ead3;color:#69470f}
+.staff-shell .portal-main{width:calc(100% - 2 * var(--lp-gutter));max-width:1320px;margin:26px auto}
+.staff-shell .portal-main :is(h1,h2,h3){font-family:var(--op-serif);font-weight:500;letter-spacing:-.035em;color:inherit}
+.staff-shell .portal-main h1{font-size:clamp(2rem,2.8vw,2.8rem);line-height:1.15;margin:0}
+.staff-shell .portal-main .button.primary,.staff-shell .sw-page .lp-button:not(.lp-button-outline){
+  background:linear-gradient(115deg,#bb8d41,#aa7828);border:1px solid #a7792e;color:#241c0f;
+  min-height:44px;font-weight:700;border-radius:6px;box-shadow:none;gap:10px;
+}
+.staff-shell .portal-main .button.primary:hover:enabled,.staff-shell .sw-page .lp-button:not(.lp-button-outline):is(:hover,:focus-visible):not(:disabled){background:#805919;color:white}
+.staff-shell .portal-main :is(a,button,input,select,textarea,summary):focus-visible{outline:3px solid var(--op-focus);outline-offset:3px}
+.staff-login .portal-main{display:grid;align-content:center}
+.employee-panel{background:var(--lp-paper);display:grid;grid-template-columns:54% 46%;border-radius:18px;box-shadow:0 10px 34px #44331819}
+.employee-villa{position:relative;isolation:isolate;display:flex;align-items:flex-end;border-radius:18px 0 0 18px;overflow:hidden;padding:clamp(22px,3vw,48px)}
+.employee-villa img,.employee-villa:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% center;z-index:-1}
+.employee-villa:after{content:"";background:linear-gradient(transparent 43%,#201d13e8)}
+.employee-villa div{text-shadow:0 1px 6px #211a11a8;color:#fffdf9;font:500 clamp(2.5rem,4.65vw,4.6rem)/1.06 var(--op-serif);letter-spacing:-.035em}
+.employee-villa span{display:block;color:#ffe2a3;font:700 .85rem/1.5 'DM Sans',Arial,sans-serif;letter-spacing:.2em;margin-bottom:8px}
+.employee-body{min-width:0;padding:clamp(28px,4.5vw,70px)}
+.staff-login .employee-body .eyebrow{display:flex;gap:10px;align-items:center;text-transform:uppercase;font-weight:700;color:var(--lp-deep-gold);margin-bottom:14px}
+.employee-body .eyebrow .icon{width:26px;height:26px}
+.employee-body p{margin:6px 0 0;color:var(--lp-muted)}
+.employee-body form{display:grid;gap:20px;grid-template-columns:minmax(0,1fr);margin-top:26px}
+.employee-body form label{display:block;position:relative;font-weight:650}
+.employee-body form label>.icon{position:absolute;bottom:15px;left:15px;color:var(--lp-deep-gold);pointer-events:none}
+.staff-login .employee-body label input:not([type=checkbox]):not([type=radio]){display:block;width:100%;margin:6px 0 0;padding:10px 44px 10px 46px;min-height:50px;font:400 1rem/1.5 'DM Sans',Arial,sans-serif;border:1px solid #c6bda9;border-radius:7px;background:transparent;color:inherit}
+.employee-body .access-password{display:block;position:relative;margin:0}
+.employee-body .access-password .text-button{position:absolute;right:2px;bottom:2px;display:grid;place-items:center;width:46px;height:46px;margin:0;color:var(--lp-deep-gold)}
+.employee-body .text-button[aria-pressed=true]:after{content:"";position:absolute;width:22px;height:2px;background:currentColor;transform:rotate(45deg)}
+.staff-login .employee-body .button.primary{min-height:50px;margin-top:10px;font-size:1rem}
+.employee-body .employee-help{text-align:center;font-size:.9rem;margin-top:20px}
+@media(max-width:1000px){
+  .employee-panel{grid-template-columns:44% 56%}
+  .staff-shell .account-menu>summary>span:nth-child(2){display:none}
+}
+@media(max-width:700px){
+  .staff-shell .account-header{gap:4px 10px;min-height:64px;flex-wrap:wrap}
+  .staff-shell .account-logo .lp-logo{width:71px;height:64px}
+  .staff-shell .account-logo .lp-logo img{width:114px!important;height:114px!important;left:-22px;top:-23px}
+  .staff-shell .account-header-actions{gap:8px;margin-left:auto}
+  .staff-shell .account-menu{padding-left:8px}
+  .staff-shell .account-header nav{justify-content:space-around;flex-basis:100%;order:3}
+  .staff-login .account-header nav{order:0;flex:1 1 110px}
+  .staff-shell .portal-main{margin:16px auto}
+  .employee-panel{display:block}
+  .employee-body{padding:24px 18px}
+  .employee-villa{height:125px;padding:16px 20px;border-radius:18px 18px 0 0}
+  .employee-villa:after{background:linear-gradient(transparent,#201d13a6 43%,#201d13ea)}
+ .employee-villa div{font-size:1.8rem}
+  .employee-villa span{font-size:.7rem}
+  .employee-body form{gap:14px;margin-top:16px}
+}
+@media(max-width:700px) and (max-height:730px){.employee-villa{display:none}}
+
+@media(prefers-contrast:more){
+ .staff-shell .portal-main .button.primary,.staff-shell .sw-page .lp-button:not(.lp-button-outline){background:#805919;color:white}
+}
+@media(forced-colors:active){
+ .staff-shell :is(button,a)[aria-pressed=true],.staff-shell [aria-selected=true]{outline:2px solid Highlight}
+}

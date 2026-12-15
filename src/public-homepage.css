@@ -3,7 +3,8 @@
 .lp-logo img{position:absolute;display:block;width:240px!important;max-width:none!important;height:240px!important;left:-45px;top:-49px;object-fit:contain}
 .portal-header .lp-logo,.site-header .lp-logo{width:125px;height:112px}
 .portal-header .lp-logo img,.site-header .lp-logo img{width:200px!important;height:200px!important;left:-37px;top:-40px}
-.lp-site{--lp-ivory:#f7f4ec;--lp-paper:#fffdf9;--lp-ink:#282b23;--lp-muted:#636459;--lp-gold:#aa792c;--lp-deep-gold:#805919;--lp-line:#e5ddcf;background:var(--lp-ivory);color:var(--lp-ink);font:400 1rem/1.65 'DM Sans',Arial,sans-serif;overflow-wrap:break-word}
+.lp-site,.staff-shell{--lp-ivory:#f7f4ec;--lp-paper:#fffdf9;--lp-ink:#282b23;--lp-muted:#636459;--lp-gold:#aa792c;--lp-deep-gold:#805919;--lp-line:#e5ddcf}
+.lp-site{background:var(--lp-ivory);color:var(--lp-ink);font:400 1rem/1.65 'DM Sans',Arial,sans-serif;overflow-wrap:break-word}
 .lp-site h1,.lp-site h2,.lp-site h3,.lp-visit-modal h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;letter-spacing:-.035em;color:inherit}
 .lp-site h1{font-size:clamp(2.5rem,4.65vw,4.6rem);line-height:1.06}
 .lp-site h2,.lp-visit-modal h2{font-size:clamp(2rem,2.8vw,2.8rem);line-height:1.15}

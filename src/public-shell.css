@@ -1,5 +1,5 @@
 /* Shared public shell only. Account/workspace headers retain their established layout. */
-.lp-site {
+.lp-site,.staff-shell {
   --lp-space-1:8px;--lp-space-2:12px;--lp-space-3:16px;--lp-space-4:24px;--lp-space-5:32px;
   --lp-gutter:clamp(16px,3.3vw,48px);--lp-section-gap:clamp(32px,4.5vw,64px);
   --lp-control-height:44px;--lp-control-radius:6px;
