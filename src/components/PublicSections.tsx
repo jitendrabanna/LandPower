@@ -8,6 +8,7 @@ import { BrandLockup } from './BrandLockup.tsx';
 import { Icon } from './Icon.tsx';
 import { MarketingPhoto, marketingImage } from './MarketingPhoto.tsx';
 import { PublicLeadership } from './PublicLeadership.tsx';
+import { PublicAmbassador } from './PublicAmbassador.tsx';
 import { PublicReviews } from './PublicReviews.tsx';
 
 export function PublicCompanySections() {
@@ -19,6 +20,7 @@ export function PublicCompanySections() {
     </section>
     <section className="lp-principles lp-container" aria-labelledby="lp-principles-title"><div className="lp-section-heading"><div><p className="lp-eyebrow">{t("Our approach")}</p><h2 id="lp-principles-title">{t("Built around your peace of mind")}</h2></div></div><div className="lp-three-columns"><div><Icon name="pin" /><h3>{t("Local understanding")}</h3><p>{t("A company based in Visakhapatnam, with a focus on the region and its communities.")}</p></div><div><Icon name="receipt" /><h3>{t("Clear conversations")}</h3><p>{t("Discuss project documents, layout plans and your questions directly with the team.")}</p></div><div><Icon name="leaf" /><h3>{t("Community at heart")}</h3><p>{t("Education, healthcare and practical welfare form part of Land Power’s social commitment.")}</p></div></div></section>
     <PublicLeadership />
+    <PublicAmbassador />
     <PublicReviews />
     <section id="gallery" tabIndex={-1} className="lp-gallery lp-container" aria-labelledby="lp-gallery-title"><div className="lp-section-heading"><div><p className="lp-eyebrow">{t("A closer look")}</p><h2 id="lp-gallery-title">{t("Places & possibilities")}</h2></div><p>{t("Explore imagery from our public website.")}</p></div><div className="lp-gallery-grid">{[{ name: 'plots', caption: 'Open-plot layouts' }, { name: 'villa', caption: 'Villa living' }, { name: 'upcoming', caption: 'Future developments' }].map(item => <figure key={item.name}><a href={marketingImage(item.name, 1400)} target="_blank" rel="noreferrer" aria-label={t('Open full image: {caption}',{caption:t(item.caption)})}><MarketingPhoto name={item.name} alt={t('{caption} — published company imagery',{caption:t(item.caption)})} /></a><figcaption>{t(item.caption)}</figcaption></figure>)}</div><p className="lp-small">{t("For current photographs of an individual project, please ask our team.")}</p></section>
     <section className="lp-community" aria-labelledby="lp-community-title"><div className="lp-container"><div><p className="lp-eyebrow">{t("Our commitment to society")}</p><h2 id="lp-community-title">{t("Growing with our community")}</h2><p>{t("Land Power’s published CSR programme supports students, community health camps and practical relief for people in need.")}</p></div><ul><li><Icon name="checkCircle" />{t("Education & school supplies")}</li><li><Icon name="checkCircle" />{t("Healthcare & medical relief")}</li><li><Icon name="checkCircle" />{t("Community welfare")}</li></ul></div></section>

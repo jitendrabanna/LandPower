@@ -15,8 +15,6 @@
 .lp-review-person {display:flex;align-items:center;gap:var(--lp-space-4);border-top:1px solid var(--lp-line);padding-top:var(--lp-space-4);margin-top:auto}
 .lp-review-person>div {min-width:0}
 .lp-review-portrait {display:block;flex:none;width:100px;height:100px;object-fit:cover;object-position:center 28%;border-radius:50%;border:1px solid var(--lp-line);background:var(--lp-ivory)}
-.lp-review-portrait-missing {display:grid;place-items:center;color:var(--lp-deep-gold)}
-.lp-review-portrait-missing .icon {width:42%;height:42%;stroke-width:1.2}
 .lp-reviews .lp-review-name {display:block;font-family:Georgia,'Times New Roman',serif;font-size:1.5rem;line-height:1.25;color:var(--lp-ink);font-weight:600}
 .lp-review-person .lp-review-name {margin-bottom:var(--lp-space-1)}
 .lp-review-person>div>p:last-child {color:var(--lp-muted);font-size:.9375rem;line-height:1.5}

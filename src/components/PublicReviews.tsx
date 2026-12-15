@@ -7,9 +7,8 @@ import { usePublicText } from './usePublicText.ts';
 import '../public-reviews.css';
 
 function Portrait({ review }: { review: CustomerReview }) {
-  return review.portrait
-    ? <img className="lp-review-portrait" src={review.portrait} alt="" width="120" height="120" loading="lazy" decoding="async" />
-    : <span className="lp-review-portrait lp-review-portrait-missing" aria-hidden="true"><Icon name="user" /></span>;
+  return <img className="lp-review-portrait" src={review.portrait} style={{ objectPosition: review.portraitPosition }}
+    alt="" width="120" height="120" loading="lazy" decoding="async" />;
 }
 
 export function PublicReviews() {
