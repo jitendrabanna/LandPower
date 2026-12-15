@@ -140,7 +140,8 @@ html:is(:lang(te),:lang(hi),:lang(or)) [data-marketing=true] :is(h1,h2,h3,.mk-su
   .lp-work:has([data-marketing=true]) .account-menu {min-width:0}
   .lp-work:has([data-marketing=true]) .account-menu summary {overflow-wrap:anywhere;gap:6px}
   .lp-work:has([data-marketing=true]) .account-menu summary :is(strong,small) {font-size:.8rem}
-  .lp-work:has([data-marketing=true]) .lp-language select {font-size:.8rem;max-width:80px;padding-inline:6px}
+  .lp-work:has([data-marketing=true]) .lp-language {flex:0 0 74px}
+  .lp-work:has([data-marketing=true]) .lp-language select {font-size:.8rem;width:100%;max-width:100%;padding-inline:6px}
   .lp-work:has([data-marketing=true]) .account-header nav {flex-wrap:wrap;gap:4px 12px}
   .lp-work.phase-portal:has([data-marketing=true]) .portal-main {padding-inline:12px;margin-top:4px}
   .lp-work [data-marketing=true] .portal-tabs {gap:0 12px;margin-bottom:12px}
@@ -150,4 +151,11 @@ html:is(:lang(te),:lang(hi),:lang(or)) [data-marketing=true] :is(h1,h2,h3,.mk-su
   [data-marketing=true] .campaign-inline-preview .membership-benefits>* {display:flex;flex-direction:column;text-align:center;gap:5px}
   [data-marketing=true] .campaign-inline-preview .membership-benefits>* span {text-align:center;max-width:100%}
   [data-marketing=true] .mk-content-grid fieldset {grid-template-columns:minmax(0,1fr)}
+}
+
+@media(max-width:360px) {
+  [data-marketing=true] .mk-summary {grid-template-columns:1.23fr 1fr 1fr}
+  [data-marketing=true] .mk-summary>div {padding-inline:6px}
+  .lp-work:has([data-marketing=true]) .account-header {padding-inline:8px;gap:4px}
+  .lp-work:has([data-marketing=true]) .account-header-actions {gap:4px}
 }

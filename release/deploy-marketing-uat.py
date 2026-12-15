@@ -263,13 +263,18 @@ class Deployer:
         self.release.chmod(0o755)
         os.chown(self.release, self.uid, self.gid)
         for args in (["init", "--quiet"], ["remote", "add", "origin", REPOSITORY],
-                     ["fetch", "--depth=2", "origin", "refs/heads/uat"], ["checkout", "--quiet", "--detach", "FETCH_HEAD"]):
+                     ["fetch", "--depth=3", "origin", "refs/heads/uat"], ["checkout", "--quiet", "--detach", "FETCH_HEAD"]):
             self.run(["git", "-C", self.release, *args], app_user=True)
         if self.run(["git", "-C", self.release, "rev-parse", "HEAD"], app_user=True, private=True) != COMMIT:
             raise DeploymentError("Downloaded source does not match the selected commit.")
         parents = self.run(["git", "-C", self.release, "show", "-s", "--format=%P", "HEAD"], app_user=True, private=True)
-        if parents != BASELINE:
-            raise DeploymentError("Expected one new UAT commit on " + BASELINE + ". Review branch history.")
+        # The compact-width follow-up must be on the reviewed B6-05 release.
+        if parents != "937e523bb82527fdbb4ccc9e8f0bbd7d75dbde26":
+            raise DeploymentError("Unexpected UAT parent. Review branch history.")
+        grandparent = self.run(["git", "-C", self.release, "show", "-s", "--format=%P", parents],
+                               app_user=True, private=True)
+        if grandparent != BASELINE:
+            raise DeploymentError("The original UAT base does not match the installed application.")
         self.say("3/6 Installing dependencies and running lint, tests and the production build. Details are written to the log.")
         build_env = {**self.env, "NODE_ENV": "production", "CI": "true", "npm_config_cache": str(self.release / ".npm-cache")}
         self.run([self.npm, "ci", "--include=dev"], cwd=self.release, env=build_env, app_user=True, timeout=1200)
