@@ -116,19 +116,20 @@ test('current access revision revokes old sessions after role A→B→A and deac
   const next=await service.signIn({login:'InventoryLP',password:initial},'restored');assert.equal((await service.me(next)).accessRevision,a.accessRevision+2);
   await owner.query('UPDATE rt_accounts SET active=false WHERE id=$1',[a.id]);await deny(service.me(next),401);await deny(service.signIn({login:'InventoryLP',password:initial},'inactive'),401);await owner.query('UPDATE rt_accounts SET active=true WHERE id=$1',[a.id]);await deny(service.me(next),401);
 });
-test('Admin alone can set simulation controls; Inventory failure/retry and replay preserve unrelated business data',async()=>{
+test('Admin alone can set simulation controls; admin inventory failure/retry and replay preserve unrelated business data',async()=>{
   const originalStaff=(await state()).staffAccess!.staff.map(p=>p.id);
   const admin=session('AdminLP'),a=await service.me(admin),inv=await service.signIn({login:'InventoryLP',password:initial},'inventory-action'),i=await service.me(inv);
   for(const key of ['booking','inventory','marketing','sales','finance','documents','collections','bank','registration','support','management','website','administration']){
     await deny(work.scenario(session('ManagementLP'),(await service.me(session('ManagementLP'))).csrf,{key,value:'failure'}),403);
     const before=await state();await work.scenario(admin,a.csrf,{key,value:'failure'});await work.scenario(admin,a.csrf,{key,value:'success'});assert.equal(business(await state()),business(before));
   }
-  const s=await work.read(inv,'workspace'),p=s.catalog.plots.find(p=>p.id==='RO-013')!,id=randomUUID();
-  const body={operationId:id,module:'workspace',action:'inventory',request:{requestId:'REQ-DEMO-'+id,generation:s.generation,actorId:i.id,contextEpoch:s.workspace.context.epoch,entity:'plot',entityId:p.id,expectedRevision:p.revision??0,changes:{premium:p.premium+100},reason:'Isolated access fixture'}};
-  await work.scenario(admin,a.csrf,{key:'inventory',value:'failure'});const before=business(await state()),failed=await work.change(inv,i.csrf,body);assert.equal((failed.result as {ok:boolean}).ok,false);assert.equal(business(await state()),before);
-  const fresh=randomUUID(),saved=await work.change(inv,i.csrf,{...body,operationId:fresh,request:{...body.request,requestId:'REQ-DEMO-'+fresh}});assert.equal((saved.result as {ok:boolean}).ok,true);assert.equal(saved.state.catalog.plots.find(x=>x.id===p.id)?.premium,p.premium+100);
-  const after=business(await state());assert.deepEqual((await work.change(inv,i.csrf,body)).result,failed.result);assert.equal(business(await state()),after);
-  const audit=(await owner.query('SELECT actor_id,actor_role FROM rt_audit WHERE target_id=$1',[fresh])).rows[0];assert.equal(audit.actor_id,i.id);assert.equal(audit.actor_role,'inventory');
+  const s=await work.read(admin,'workspace'),p=s.catalog.plots.find(p=>p.id==='RO-013')!,id=randomUUID();
+  const body={operationId:id,module:'workspace',action:'inventory',request:{requestId:'REQ-DEMO-'+id,generation:s.generation,actorId:a.id,contextEpoch:s.workspace.context.epoch,entity:'plot',entityId:p.id,expectedRevision:p.revision??0,changes:{premium:p.premium+100},reason:'Isolated access fixture'}};
+  await deny(work.change(inv,i.csrf,{...body,request:{...body.request,actorId:i.id}}),403);
+  await work.scenario(admin,a.csrf,{key:'inventory',value:'failure'});const before=business(await state()),failed=await work.change(admin,a.csrf,body);assert.equal((failed.result as {ok:boolean}).ok,false);assert.equal(business(await state()),before);
+  const fresh=randomUUID(),saved=await work.change(admin,a.csrf,{...body,operationId:fresh,request:{...body.request,requestId:'REQ-DEMO-'+fresh}});assert.equal((saved.result as {ok:boolean}).ok,true);assert.equal(saved.state.catalog.plots.find(x=>x.id===p.id)?.premium,p.premium+100);
+  const after=business(await state());assert.deepEqual((await work.change(admin,a.csrf,body)).result,failed.result);assert.equal(business(await state()),after);
+  const audit=(await owner.query('SELECT actor_id,actor_role FROM rt_audit WHERE target_id=$1',[fresh])).rows[0];assert.equal(audit.actor_id,a.id);assert.equal(audit.actor_role,'admin');
   assert.deepEqual((await state()).staffAccess!.staff.map(p=>p.id),originalStaff);
 });
 test('module projections with saved bookings/enquiries exclude unrelated departments and identity material',async()=>{

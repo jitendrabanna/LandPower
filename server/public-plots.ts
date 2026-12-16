@@ -13,6 +13,7 @@ import { readCampaign } from '../src/persistence/marketingStorage.ts';
 export function publicPlot(p:Plot,status=p.initialStatus):Plot {
   const r=p.sourceRecord;
   return {id:p.id,ventureId:p.ventureId,number:plotNumber(p),area:p.area,dimensions:p.dimensions,facing:p.facing,road:p.road,rate:p.rate,premium:p.premium,initialStatus:status,revision:p.revision,
+    ...(p.survey?.corner!==undefined||p.survey?.plotType?{survey:{corner:p.survey.corner,plotType:p.survey.plotType}}:{}),
     ...(p.sitePlan?{sitePlan:{source:p.sitePlan.source,number:p.sitePlan.number,points:p.sitePlan.points.map(v=>[...v]),label:[...p.sitePlan.label],section:p.sitePlan.section}}:{}),
     ...(p.measurementsPending?{measurementsPending:true}:{}),
     ...(p.sourceMissing?{sourceMissing:true}:{}),...(p.restrictionReason?{restrictionReason:p.restrictionReason,bankAvailability:p.bankAvailability}:{}),

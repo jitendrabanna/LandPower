@@ -48,7 +48,7 @@ export function buildManagementSnapshot(s:DemoState,at:string,id:string,source:'
   for(const plot of s.catalog.plots){
     if(reports.inventory.some(r=>r.key===plot.id))continue;
     const ventureId=scope(plot.ventureId);if(s.catalog.plots.filter(x=>x.id===plot.id).length!==1){quality(plot.id,null,'inventory','Duplicate plot identity');add('inventory',plot.id,null,{venture:'Unscoped',plot:plot.id,area:null,status:'Needs review',bookable:'Unavailable',issue:'Duplicate plot identity'});continue;}
-    const recorded=plot.sourceRecord?.status??plot.initialStatus;
+    const recorded=plot.initialStatus==='Booked'?'Booked':plot.sourceRecord?.status??plot.initialStatus;
     const supported=['Available','Held','Booked','Sold','Registered','Restricted'].includes(recorded);
     const allocated=[...valid.values()].some(p=>p.plot.id===plot.id);
     const badLink=s.purchases.some(p=>p.plot.id===plot.id&&!valid.has(p.id));

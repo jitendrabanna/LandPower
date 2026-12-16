@@ -7,7 +7,9 @@ import {useHeaderLocale} from '../components/useHeaderLocale.ts';
 import {Icon} from '../components/Icon.tsx';
 import {istDay,salesTimestamp} from './salesDates.ts';
 import {publicDate} from '../domain/publicLocale.ts';
-import {BankAssistanceWorkspace} from './RequestIntegrations.tsx';
+import {SalesOwner,useOwnershipRefresh} from './SalesOwner.tsx';
+import {followupStatus} from '../domain/salesTime.ts';
+import {FollowupBadge,useSalesMinute} from './SalesNextAction.tsx';
 import {SalesEnquiryWorkspace} from './SalesEnquiryWorkspace.tsx';
 import '../sales-workspace.css';
 const selected=()=>/^#sales\/(ENQ-[0-9]{4,})(?:\/bank)?$/.exec(location.hash)?.[1]??'';
@@ -15,12 +17,14 @@ const initial={q:'',progress:'',venture:'',due:'false'};
 const columns=['Customer / Reference','Venture / Plot','Status','Assigned to','Next follow-up','Action'];
 export function SalesInbox({session,onRevoked}:{session:Session;onRevoked:()=>void}){
  const t=usePublicText(),[locale]=useHeaderLocale();
+ const now=useSalesMinute(),today=istDay(new Date(now));
  const [reference,setReference]=useState(selected),[bankView,setBankView]=useState(()=>location.hash.endsWith('/bank'));
  const [data,setData]=useState<SalesQueue|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(false);
  const [q,setQ]=useState(''),[filter,setFilter]=useState(initial),[revision,setRevision]=useState(0);
  const [boundaries,setBoundaries]=useState<number[]>([]),before=boundaries.at(-1);
  const position=useRef<{ref:string;y:number}|null>(null),heading=useRef<HTMLHeadingElement>(null);
- const refresh=()=>setRevision(v=>v+1);
+ const refresh=()=>{setBusy(true);setRevision(v=>v+1);};
+ useOwnershipRefresh('',()=>{if(!reference)setRevision(v=>v+1);});
  useEffect(()=>{
   const change=()=>{
    setBusy(true);setError(false);setReference(selected());setBankView(location.hash.endsWith('/bank'));
@@ -32,7 +36,7 @@ export function SalesInbox({session,onRevoked}:{session:Session;onRevoked:()=>vo
  useEffect(()=>{
   if(reference)return;
   let live=true;
-  setBusy(true);setError(false);
+  setError(false);
   const query=new URLSearchParams({...filter,...(before!==undefined?{before:String(before)}:{})});
   void api<SalesQueue>('/sales-workspace/queue?'+query).then(r=>{
    if(live)setData(r);
@@ -46,7 +50,7 @@ export function SalesInbox({session,onRevoked}:{session:Session;onRevoked:()=>vo
    setError(true);
   }).finally(()=>{if(live)setBusy(false);});
   return()=>{live=false;};
- },[reference,filter,before,revision,session.id,onRevoked]);
+ },[reference,filter,before,revision,session.id,onRevoked,today]);
  useLayoutEffect(()=>{
   if(reference){window.scrollTo(0,0);return;}
   if(busy||error||!position.current)return;
@@ -57,14 +61,13 @@ export function SalesInbox({session,onRevoked}:{session:Session;onRevoked:()=>vo
   window.scrollTo(0,y);
   link?.scrollIntoView({block:'nearest'});
  },[reference,busy,error]);
- if(reference&&bankView)return <BankAssistanceWorkspace key={session.id+':'+reference} session={session} reference={reference} onRevoked={onRevoked}/>;
- if(reference)return <SalesEnquiryWorkspace key={session.id+':'+reference} session={session} reference={reference} onRevoked={onRevoked}/>;
+ if(reference)return <SalesEnquiryWorkspace bankView={bankView} key={session.id+':'+reference} session={session} reference={reference} onRevoked={onRevoked}/>;
  const change=(patch:Partial<typeof initial>)=>{
   position.current=null;setBusy(true);setBoundaries([]);setFilter({...filter,...patch});
  };
  const due=filter.due==='true',closed=filter.progress==='Closed',next=data?.next;
- const move=(pages:number[])=>{setBoundaries(pages);heading.current?.focus();};
- const today=istDay(new Date());
+ const move=(pages:number[])=>{setBusy(true);setBoundaries(pages);heading.current?.focus();};
+
  return <section className="sw-page sw-inbox">
   <header className="sw-heading">
    <h1 ref={heading} tabIndex={-1}>{t('Sales enquiries')}</h1>
@@ -103,18 +106,20 @@ export function SalesInbox({session,onRevoked}:{session:Session;onRevoked:()=>vo
     !data?.items.length?<p role="status">{t('No matching enquiries.')}</p>:
     <table className="sw-queue" aria-label={t('Sales enquiries')} role="table">
      <thead role="rowgroup"><tr role="row">{columns.map(c=><th role="columnheader" key={c} scope="col">{t(c)}</th>)}</tr></thead>
-     <tbody role="rowgroup">{data.items.map(({summary:r,name,nextAt,nextDate,assignment})=>{
-      const overdue=nextAt?Date.parse(nextAt)<Date.now():nextDate&&nextDate<today;
-      return <tr role="row" key={r.reference}>
+     <tbody role="rowgroup">{data.items.map(item=>{
+      const {summary:r,name,nextAt,nextDate}=item;
+      const status=followupStatus(item,now);
+      return <tr role="row" key={r.reference} data-owned={item.ownerId===session.id||undefined}>
        <th scope="row" role="rowheader"><div className="sw-person">
         <span aria-hidden="true">{name.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('')}</span>
         <div><strong>{name}</strong><small>{r.reference} · {publicDate(locale,istDay(r.submittedAt))}</small></div>
        </div></th>
        <td role="cell" data-label={t(columns[1])}><div>{r.venture.name}<small>{r.plot.number?t('Plot {plotNumber}',{plotNumber:r.plot.number}):t('General enquiry')}</small></div></td>
-       <td role="cell" data-label={t(columns[2])}><span data-progress={r.progress} className="rw-pill">{t(r.progress)}</span></td>
-       <td role="cell" data-label={t(columns[3])}><div>{t(assignment)}</div></td>
-       <td role="cell" data-label={t(columns[4])}><div>{nextAt?salesTimestamp(nextAt,locale):nextDate?publicDate(locale,nextDate):t('Not scheduled')}
-        {overdue&&<small className="sw-overdue">{t('Overdue')}</small>}</div></td>
+       <td role="cell" data-label={t(columns[2])}><span data-progress={r.progress} className="rw-pill">{t(r.progress)}</span>{r.bookingConfirmed&&<small>{t('Booking confirmed')}</small>}</td>
+       <td role="cell" data-label={t(columns[3])}><SalesOwner reference={r.reference} value={item} session={session}
+        changed={ownership=>setData(old=>old&&({...old,items:old.items.map(row=>row.summary.reference===r.reference?{...row,...ownership}:row)}))}/></td>
+       <td role="cell" data-label={t(columns[4])}><div><FollowupBadge status={status}/>
+        {(nextAt||nextDate)&&<small>{nextAt?salesTimestamp(nextAt,locale):publicDate(locale,nextDate!)}</small>}</div></td>
        <td role="cell"><a id={'view-'+r.reference} href={'#sales/'+r.reference} aria-label={t('View')+' '+r.reference}
         onClick={e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)position.current={ref:r.reference,y:window.scrollY};}}>
         {t('View')}<Icon name="chevron"/>

@@ -74,8 +74,8 @@ test('numbered Palm plots support customer requests and staff availability witho
   assert.equal((await f.requests.detail(f.sessions.customer,receipt.reference)).plotFacts?.area,0);assert.equal((await f.sales.detail(f.sessions.sales,receipt.reference)).plot?.area,0);
   const inventory=await f.website.workspace(f.sessions.inventory,'workspace','palm-springs');assert.equal(inventory.records.length,342);
   const workspace=new WorkspaceService(f.service),view=await workspace.read(f.sessions.inventory,'workspace'),me=await f.service.me(f.sessions.inventory),op=randomUUID(),plot=view.catalog.plots.find(p=>p.id==='PS-095')!;
-  const saved=await workspace.change(f.sessions.inventory,me.csrf,{operationId:op,module:'workspace',action:'inventory',request:{requestId:'REQ-DEMO-'+op,generation:view.generation,actorId:me.id,contextEpoch:view.workspace.context.epoch,entity:'plot',entityId:plot.id,expectedRevision:plot.revision??0,changes:{initialStatus:'Held'},reason:'Availability review'}});assert.equal(saved.result.ok,true);
-  assert.equal((await f.booking.context(f.sessions.customer,'palm-springs','PS-095')).eligible,false);
+  await denied(workspace.change(f.sessions.inventory,me.csrf,{operationId:op,module:'workspace',action:'inventory',request:{requestId:'REQ-DEMO-'+op,generation:view.generation,actorId:me.id,contextEpoch:view.workspace.context.epoch,entity:'plot',entityId:plot.id,expectedRevision:plot.revision??0,changes:{initialStatus:'Held'},reason:'Availability review'}}),403);
+  assert.equal((await f.booking.context(f.sessions.customer,'palm-springs','PS-095')).eligible,true);
   assert.equal(f.sms.calls.length,0);assert.equal((await f.state()).purchases.length,before.purchases.length);
  }finally{await f.replace(before);}
 });

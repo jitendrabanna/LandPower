@@ -50,11 +50,12 @@ export class DatabaseService {
   admin(actor: Actor) { if (actor.role !== 'admin') fail(403, 'Project administration access is required.'); }
   moduleAccess(actor:Actor,module:unknown,action='view'){if(!permissionAllowed(actor.role,actor.permission_overrides,module,action))fail(403,'Your current access does not permit this workspace action.');}
   permission(actor: Actor, action: string) {
+    if(action==='inventory-change'){this.moduleAccess(actor,'workspace','change');return;}
     if(action==='website-appearance'||action==='customer-access'){this.admin(actor);this.moduleAccess(actor,'administration','change');return;}
     if(action==='administration:user'){this.admin(actor);return;}
     if(action.startsWith('workspace:')){const modules:Record<string,string[]>={inventory:['workspace'],marketing:['campaigns'],sales:['sales'],finance:['finance'],documents:['documents'],registration:['registration'],support:['support'],bank:['bank-loans'],website:['website-content'],administration:['administration']};if(!modules[action.slice(10)]?.some(m=>permissionAllowed(actor.role,actor.permission_overrides,m,'change')))fail(403,'This outcome is unavailable to your current access.');return;}
     if(action==='request-integrations'){if(actor.role!=='customer')this.staff(actor,'change');return;}
-    if(action==='sales-workspace'){this.staff(actor,'change');return;}
+    if(action==='sales-workspace'||action==='sales-documents'||action==='sales-approvals'){this.staff(actor,'change');return;}
     if(action==='request-workspace'){if(actor.role==='customer')return;this.staff(actor,'change');return;}
     if(action==='gallery'){if(!['admin','marketing'].includes(actor.role))fail(403,'Gallery access is unavailable.');this.moduleAccess(actor,'campaigns','change');return;}
     if(action==='journey'||action==='booking-request'){if(actor.role!=='customer')fail(403,'Customer access is required.');return;}
@@ -188,7 +189,8 @@ export class DatabaseService {
     const committed=await this.transaction(async db=> {
       const a=await this.actor(db,session,csrf);
       this.permission(a,action);
-      if(action==='cancelled')fail(404,'Action not found.');
+      // Dedicated operations can be recovered here, never dispatched as reservations.
+      if(!['customer','invite','project','plot','reserve'].includes(action))fail(404,'Action not found.');
       await db.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[op]);
       const prior=(await db.query('SELECT actor_id,action,fingerprint,result FROM rt_operations WHERE id=$1',[op])).rows[0];
       if(prior){if(prior.actor_id!==a.id||prior.action!==action||prior.fingerprint!==fingerprint)fail(409,'Operation identity has already been used for different content.');return prior.result as Result;}

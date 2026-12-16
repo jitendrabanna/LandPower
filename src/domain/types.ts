@@ -2,7 +2,7 @@ import type { SalesState, BookingSalesContext } from './salesTypes.ts';
 import type { DocumentState } from './documentTypes.ts';
 import type { AcceptedSchedule, BookingPlan, FinanceState, PaymentEvidence } from './financeTypes.ts';
 export type PlotStatus = 'Available' | 'Held' | 'Booked' | 'Sold' | 'Registered' | 'Restricted';
-export type Facing = 'East' | 'North' | 'West' | 'South' | 'Not recorded';
+export type Facing = typeof import('./plotInventory.ts').DIRECTIONS[number] | 'Not recorded';
 export type VentureId = 'grove' | 'meadows' | 'palm-springs';
 export type ProfileId = 'aarav' | 'meera' | 'arjun' | `customer-${string}`;
 export type Funding = 'self' | 'bank';
@@ -55,6 +55,7 @@ export interface SitePlanParcel {
   note?: string;
 }
 export interface Plot {
+  survey?: import('./plotInventory.ts').Survey;
   /** Numbered inventory exists; individual measurements have not been recorded. */
   measurementsPending?: true;
   sourceRecord?: RiverSourceRecord;

@@ -22,7 +22,7 @@ export const REQUEST_MESSAGE_TEMPLATES={
 } as const;
 export type RequestTemplateId=keyof typeof REQUEST_MESSAGE_TEMPLATES;
 export type DocumentState='Requested'|'Received'|'Under review'|'Replacement requested'|'Accepted for this request';
-export interface RequestSummary {reference:string;venture:{id:string|null;name:string};plot:{id:string|null;number:string|null};submittedAt:string;progress:string;language:HeaderLocale;funding:RequestFunding|null;preferredBank:{id:string;name:string}|null;campaign:RequestCampaign|null;booking:boolean;closure?:{outcome:import('./salesWorkspace.ts').ClosureOutcome;at:string}}
+export interface RequestSummary {reference:string;venture:{id:string|null;name:string};plot:{id:string|null;number:string|null};submittedAt:string;progress:string;language:HeaderLocale;funding:RequestFunding|null;preferredBank:{id:string;name:string}|null;campaign:RequestCampaign|null;booking:boolean;bookingConfirmed?:true;closure?:{outcome:import('./salesWorkspace.ts').ClosureOutcome;at:string}}
 export interface RequestList {items:RequestSummary[];next:number|null;historicalCount:number}
 export interface RequestDocumentVersion {id:string;number:number;size:number;mime:string;pages:number;createdAt:string;review:DocumentState;preview:{id:string;mime:string;pages:number;approvedAt:string}|null}
 export interface RequestDocument {id:string;type:DocumentType;instruction:DocumentInstruction;language:HeaderLocale;state:DocumentState;revision:number;requestedAt:string;current:RequestDocumentVersion|null;versionCount:number;canUpload:boolean}
@@ -31,5 +31,5 @@ export interface DisplayMessage {id:string;at:string;author:'customer'|'sales'|'
 export interface MessagePage {items:DisplayMessage[];next:number|null}
 export interface ActivityPage {items:{id:string;at:string;kind:string;documentType?:DocumentType}[];next:number|null}
 export interface RequestAction {operationId:string;reference:string;action:'request-documents'|'upload'|'review'|'message';data:Record<string,unknown>;language:HeaderLocale}
-export interface RequestActionResult {reference:string;id:string;unchanged?:boolean}
+export interface RequestActionResult {reference:string;id:string;filename?:string;removed?:boolean;unchanged?:boolean}
 export interface RequestAcknowledgement {reference:string;submittedAt:string;customerName:string;venture:string;plot:string|null;funding:RequestFunding|null;preferredBank:string|null;campaign:RequestCampaign|null;language:HeaderLocale}

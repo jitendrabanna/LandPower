@@ -7,7 +7,7 @@ import { matchesFilters, plotStatusLabel, statusFor, STATUSES } from '../domain/
 import { plotNumber } from '../domain/catalog.ts';
 import { Icon } from './Icon.tsx';
 import { Modal, Badge } from './shared.tsx';
-import { areaText } from '../domain/measurements.ts';
+import { areaText, measurementLabel } from '../domain/measurements.ts';
 import type {DisplayPlot as Plot} from '../domain/bookingRequest.ts';
 
 import type {WebsiteBrowse as BrowseSnapshot} from '../domain/websiteViews.ts';
@@ -22,6 +22,7 @@ import { useHeaderLocale } from './useHeaderLocale.ts';
 import '../venture-geography.css';
 
 interface Props {
+  inventory?:boolean;
   venture: Pick<Venture,'id'|'name'|'layoutImage'>; plots: Plot[]; state?: DemoState; snapshot?:BrowseSnapshot; matchingIds?:Set<string>; filters: PlotFilters; selected?: Plot;
   onSelect: (id: string, reveal?: boolean) => void;
   onFind: (id: string) => void;
@@ -33,18 +34,18 @@ function constrain(view: typeof INITIAL) {
   return {zoom,x:Math.max(halfW,Math.min(899-halfW,view.x)),y:Math.max(220+halfH,Math.min(990-halfH,view.y))};
 }
 
-export function RiverOaksMap({venture,plots,state,snapshot,matchingIds,filters,selected,onSelect,onFind}:Props) {
+export function RiverOaksMap({venture,plots,state,snapshot,inventory,matchingIds,filters,selected,onSelect,onFind}:Props) {
   const t=usePublicText();
   const [locale]=useHeaderLocale(), mapCopy=MAP_LABELS[locale];
   const details=snapshot?snapshot.venture.publicFacts:publicVentureFacts(venture.id);
   const spatial=useMemo(()=>validateGeography(details?.geography,venture.id,details?.phaseId??'',plots),[details?.geography,details?.phaseId,venture.id,plots]);
   const geometry=spatial.status==='READY'?spatial.layout:null;
   const satelliteViewport=useRef<SatelliteViewport|null>(null);
-  const [background,setBackground]=useState<'plan'|'photo'|'satellite'>(()=>geometry&&import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()?'satellite':'plan');
+  const [background,setBackground]=useState<'plan'|'photo'|'satellite'>(()=>!inventory&&geometry&&import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim()?'satellite':'plan');
   const [satelliteLocate,setSatelliteLocate]=useState({id:'',sequence:0});
   const photo=background==='photo';
-  const status=(p:Plot)=>snapshot?.facts[p.id]?.status??statusFor(state!.catalog.plots.find(v=>v.id===p.id)!,state!);
-  const label=(p:Plot)=>snapshot?(p.sourceMissing?'Unverified · Restricted':status(p)):plotStatusLabel(state!.catalog.plots.find(v=>v.id===p.id)!,state!);
+  const status=(p:Plot)=>inventory?p.initialStatus:snapshot?.facts[p.id]?.status??statusFor(state!.catalog.plots.find(v=>v.id===p.id)!,state!);
+  const label=(p:Plot)=>snapshot||inventory?(p.sourceMissing?'Unverified · Restricted':status(p)):plotStatusLabel(state!.catalog.plots.find(v=>v.id===p.id)!,state!);
   const matches=(p:Plot)=>matchingIds?matchingIds.has(p.id):matchesFilters(state!.catalog.plots.find(v=>v.id===p.id)!,filters,state!);
   const [hover,setHover]=useState<{id:string;x:number;y:number;pinned:boolean}|null>(null);
   const hideTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -168,8 +169,8 @@ export function RiverOaksMap({venture,plots,state,snapshot,matchingIds,filters,s
       {selected?<><span><strong>{t('Plot {plotNumber}',{plotNumber:plotNumber(selected)})}</strong><span>{t(label(selected))} · {t(selected.sitePlan?.section??'')}</span></span><div><button className="text-button" onClick={()=>locate(selected)}>{t(background==='satellite'&&!geometry?'View the plot layout':'Locate selected')}</button><button className="button secondary" onClick={()=>{flushSync(()=>setExpanded(false));onSelect(selected.id,true);}}>{t("View plot details")}</button></div></>:<span>{t("Select a matching parcel to review its details.")}</span>}
     </div>
     {background!=='satellite'&&<p className="plan-help">{t("Sharp vector plan at every zoom level. Hover a plot for a brief preview. Select it to review details. Zoom and drag to explore; use arrow keys on the keyboard.")}</p>}
-    <p className="plan-source" hidden={background==='satellite'}>{snapshot?t('Illustrative layout for exploring plots, not a surveyed plan. Boundaries and directions are approximate. Plots awaiting verification remain restricted.'):<>{t("Graphical plan based on the supplied layout; boundaries and directions are approximate. Inventory and measurements:")}<a href={SOURCE_URL} target="_blank" rel="noreferrer">{t("client-supplied source")}</a>, {SOURCE_DATE}. {t("{count} source records; unverified parcels remain restricted. Existing allocations remain protected.",{count:plots.filter(p=>p.sourceRecord).length})}</>}</p>
-    {hover&&hovered&&<div className={`plot-hover-card ${hover.pinned?'pinned':''}`} role={hover.pinned?'dialog':'tooltip'} onFocusCapture={()=>setHover(h=>h?{...h,pinned:true}:h)} aria-label={t('Plot {plotNumber} information',{plotNumber:plotNumber(hovered)})} style={{left:hover.x,top:hover.y}} onPointerEnter={keepHover} onPointerLeave={closeHover}><header className="plot-hover-head"><div><span>RIVER OAKS · PHASE II</span><strong>{t('Plot {plotNumber}',{plotNumber:plotNumber(hovered)})}</strong></div><button className="icon-button" aria-label={t("Close plot information")} onClick={()=>setHover(null)}><Icon name="close"/></button></header><div className="plot-hover-body"><Badge localized={!!snapshot} status={status(hovered)} label={label(hovered)}/><p>{hovered.sourceMissing?t('Area unverified'):areaText(hovered.area)+' '+t('sq yd')+' · '+t('SUDA area')}</p><button className="button primary" onClick={()=>{setHover(null);flushSync(()=>setExpanded(false));onSelect(hovered.id,true);}}>{t("View plot details")}</button></div></div>}
+    <p className="plan-source" hidden={background==='satellite'}>{snapshot||inventory?t('Illustrative layout for exploring plots, not a surveyed plan. Boundaries and directions are approximate. Plots awaiting verification remain restricted.'):<>{t("Graphical plan based on the supplied layout; boundaries and directions are approximate. Inventory and measurements:")}<a href={SOURCE_URL} target="_blank" rel="noreferrer">{t("client-supplied source")}</a>, {SOURCE_DATE}. {t("{count} source records; unverified parcels remain restricted. Existing allocations remain protected.",{count:plots.filter(p=>p.sourceRecord).length})}</>}</p>
+    {hover&&hovered&&<div className={`plot-hover-card ${hover.pinned?'pinned':''}`} role={hover.pinned?'dialog':'tooltip'} onFocusCapture={()=>setHover(h=>h?{...h,pinned:true}:h)} aria-label={t('Plot {plotNumber} information',{plotNumber:plotNumber(hovered)})} style={{left:hover.x,top:hover.y}} onPointerEnter={keepHover} onPointerLeave={closeHover}><header className="plot-hover-head"><div><span>RIVER OAKS · PHASE II</span><strong>{t('Plot {plotNumber}',{plotNumber:plotNumber(hovered)})}</strong></div><button className="icon-button" aria-label={t("Close plot information")} onClick={()=>setHover(null)}><Icon name="close"/></button></header><div className="plot-hover-body"><Badge localized={!!snapshot||inventory} status={status(hovered)} label={label(hovered)}/><p>{hovered.sourceMissing?t('Area unverified'):areaText(hovered.area)+' '+t('sq yd')+' · '+t(measurementLabel(hovered))}</p><button className="button primary" onClick={()=>{setHover(null);flushSync(()=>setExpanded(false));onSelect(hovered.id,true);}}>{t("View plot details")}</button></div></div>}
     <p role="status" className={message.source?'plan-feedback':'sr-only'}>{t(message.source,{plotNumber:message.plotNumber??''})}</p>
   </>;
   return <section className="real-layout-card" aria-label={t("River Oaks layout selector")}>

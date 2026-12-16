@@ -9,7 +9,10 @@ export interface Enquiry {
   id:string; reference:string; revision:number; customerId:ProfileId|null; ventureId:VentureId|null; plotId:string|null;
   contact:Customer; context:{venture:string;location:string;plot:string|null}; createdAt:string;
   source:{channel:'Customer website'|'Sales entry'|'Website Site Visit'|'Website enquiry'|'Website chatbot';campaign:{id:string;revision:number;title:string}|null};
+  /** Private Sales history. The last entry owns the enquiry, independently of contact history. */
+  salesAssignments?:import('./salesWorkspace.ts').SalesAssignmentEvent[];
   salesResolution?:import('./salesWorkspace.ts').SalesResolution;
+  bookingConfirmed?:true;
   bookingRequest?:import('./bookingRequest.ts').SavedBookingRequest;
   siteVisitRequest?:SiteVisitRequestContext;
   publicEnquiry?:{type:'General enquiry';queue:'Unassigned Sales';sourceRoute:string}&Partial<import('./customerRequest.ts').RequestDetailsV2>;

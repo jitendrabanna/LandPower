@@ -1,3 +1,4 @@
+import {DIRECTIONS} from '../domain/plotInventory.ts';
 import {GuestBookingDialog} from './GuestBookingDialog.tsx';
 import {useCustomerAccess} from './CustomerAccessConfig.tsx';
 import {PlotRecordDetails} from './PlotRecordDetails.tsx';
@@ -91,7 +92,7 @@ export function SharedPlotBrowser({hash,data,pending,error,refresh,where='explor
       <div className="pb-toolbar"><div className="pb-filters"><label>{t("Plot number")}<input value={c.query} maxLength={40} placeholder={t("e.g. 12")} onChange={e=>change({query:e.target.value},true)}/></label>
         <label>{t("Availability")}<select value={c.filters.status} onChange={e=>change({filters:{...c.filters,status:e.target.value}})}><option value="">{t("All statuses")}</option>{[...STATUSES,'Needs review'].map(s=><option key={s} value={s}>{t(s)}</option>)}</select></label>
         <label>{t("Area · sq yd")}<select value={c.filters.area} onChange={e=>change({filters:{...c.filters,area:e.target.value}})}><option value="">{t("All areas")}</option>{[...new Set(valid.plots.filter(p=>!p.sourceMissing&&p.area>0).map(p=>p.area))].sort((a,b)=>a-b).map(a=><option key={a} value={a}>{areaText(a)}{valid.plots.some(p=>p.area!==a&&areaText(p.area)===areaText(a))?' · '+valid.plots.filter(p=>p.area===a).map(plotNumber).slice(0,3).join(', '):''}</option>)}</select></label>
-        <label>{t("Facing")}<select value={c.filters.facing} onChange={e=>change({filters:{...c.filters,facing:e.target.value}})}><option value="">{t("All directions")}</option>{['North','South','East','West'].map(s=><option key={s} value={s}>{t(s)}</option>)}</select></label>
+        <label>{t("Facing")}<select value={c.filters.facing} onChange={e=>change({filters:{...c.filters,facing:e.target.value}})}><option value="">{t("All directions")}</option>{DIRECTIONS.map(s=><option key={s} value={s}>{t(s)}</option>)}</select></label>
         <label>{t("Sort")}<select value={c.sort} onChange={e=>change({sort:e.target.value as BrowseContext['sort']})}><option value="number">{t("Plot number")}</option><option value="area-asc">{t("Area: low to high")}</option></select></label></div>
         <div className="pb-results"><span role="status">{t('{count} matching plots',{count:matching.length})}</span><button className="text-button" onClick={clear}>{t("Clear filters")}</button><div className="pb-toggle" aria-label={t("Plot view")}><button aria-pressed={c.view==='layout'} onClick={()=>change({view:'layout'})}>{t("Layout")}</button><button aria-pressed={c.view==='list'} onClick={()=>change({view:'list'})}>{t("List")}</button></div></div>
       </div>

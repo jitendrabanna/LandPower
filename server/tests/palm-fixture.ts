@@ -27,7 +27,7 @@ export async function palmFixture(review=false){
  await manager.query('CREATE DATABASE "'+name+'"');
  const owner=new Pool({connectionString:ownerURL.toString()}),runtime=new Pool({connectionString:runtimeURL.toString()});
  try {
- for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','venture-content.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+ for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','sales-documents.sql','booking-approvals.sql','inventory-changes.sql','inventory-approvals.sql','sales-responses.sql','request-integrations.sql','venture-content.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
  for(const file of ['website-appearance.sql','portfolio-metadata.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
  // These legacy integration scenarios explicitly exercise authenticated customer journeys.
  await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true');

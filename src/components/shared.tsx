@@ -20,6 +20,8 @@ export function PlotFacts({ plot, compact = false, publicView = false }: { plot:
     ['layers', plot.sourceMissing?'Unavailable':plot.area<=0?'Not recorded':`${areaText(plot.area)} sq yd`, measurementLabel(plot)], ['size', plot.sourceMissing?'Unverified':plot.dimensions==='Not recorded'?'Not recorded':plot.sourceRecord?'Four-sided plot':`${plot.dimensions} ft`, plot.sourceRecord?'Four sides':'Dimensions'],
     ['compass', plot.facing, plot.sitePlan?.source==='river-oaks-photo-v1'?'Plan-facing*':'Facing'], ['road', plot.road>0?`${plot.road} ft`:'Not recorded', 'Road'],
   ];
+  if(plot.survey?.plotType)facts.push(['home',plot.survey.plotType,'Plot type']);
+  if(plot.survey?.corner!==undefined)facts.push(['map',plot.survey.corner?'Yes':'No','Corner plot']);
   return <dl className={`plot-facts ${compact ? 'compact' : ''}`}>
     {facts.map(([icon, value, label]) => <div key={label}><Icon name={icon} /><span><dt>{publicView?t(label):label}</dt><dd>{publicView?t(value):value}</dd></span></div>)}
   </dl>;

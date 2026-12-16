@@ -1,3 +1,4 @@
+import {usePublicText} from '../components/usePublicText.ts';
 import { useEffect,useRef,useState } from 'react';
 import { api,HttpError,when } from './api.ts';
 import type { Session } from './api.ts';
@@ -24,6 +25,7 @@ async function protectedRead<T>(session:Session,path:string,body?:unknown){
 }
 function broadcast(id:string){const c=new BroadcastChannel('radiant-server-session');c.postMessage({type:'access-changed',id});c.close();window.dispatchEvent(new CustomEvent('land-power-account-changed',{detail:{id}}));}
 export function AdminUsers({session}:{session:Session}){
+  const t=usePublicText();
   const [tab,setTab]=useState('team'),[query,setQuery]=useState({category:'staff',search:'',role:'',module:'',status:'',page:1}),[directory,setDirectory]=useState<Directory|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true),[reload,setReload]=useState(0),[editor,setEditor]=useState<string|null>(null),[notice,setNotice]=useState('');
   useEffect(()=>{let active=true;setLoading(true);setError('');setDirectory(null);if(tab!=='team'){setLoading(false);return;}void protectedRead<Directory>(session,'/admin/users/list',query).then(d=>{if(active)setDirectory(d);}).catch(e=>{if(active)setError(e.message);}).finally(()=>{if(active)setLoading(false);});return()=>{active=false;};},[query,tab,reload,session]);
   useEffect(()=>{
@@ -51,6 +53,8 @@ export function AdminUsers({session}:{session:Session}){
     </div>
     <nav className="au-tabs" aria-label="Administration sections">
     {[['team','Team Access'],['settings','Shared Settings'],['history','Administration History']].map(([id,label])=><button key={id} className={'button '+(tab===id?'primary':'secondary')} aria-pressed={tab===id} onClick={()=>{if(window.dispatchEvent(new Event('land-power-admin-leave',{cancelable:true})))setTab(id);}}>{label}</button>)}
+      {session.modules.includes('administration')&&session.modules.includes('workspace')&&<a href="#inventory-approvals">{t('Inventory Approvals')}</a>}
+      {session.modules.includes('administration')&&<a href="#booking-approvals">{t('Booking Approvals')}</a>}
       {session.modules.includes('administration')&&<a href="#appearance">Website Settings</a>}
       {session.canManageBotProtection&&<a href="#security">Security Settings</a>}
       {session.canManageWhatsApp&&<a href="#whatsapp">WhatsApp Settings</a>}

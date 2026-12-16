@@ -1,3 +1,4 @@
+import {requestReference} from './request-reference.ts';
 import {requireCustomerAccess} from './customer-access.ts';
 import {validateCustomerRequest,RequestFieldError} from '../src/domain/customerRequest.ts';
 import {botCheckpoint} from './bot-protection.ts';
@@ -26,6 +27,7 @@ export function displayPlot(plot:Plot):DisplayPlot {
   const p=publicPlot(plot);
   return {id:p.id,ventureId:p.ventureId,number:p.number,area:p.area,dimensions:p.dimensions,
     facing:p.facing,road:p.road,initialStatus:p.initialStatus,revision:p.revision,
+    ...(p.survey?{survey:p.survey}:{}),
     ...(p.measurementsPending?{measurementsPending:true}:{}),
     ...(p.sourceMissing?{sourceMissing:p.sourceMissing}:{}),...(p.sourceRecord?{sourceRecord:p.sourceRecord}:{}),
     ...(p.sitePlan?{sitePlan:p.sitePlan}:{}),...(p.restrictionReason?{restrictionReason:p.restrictionReason,bankAvailability:p.bankAvailability}:{})};
@@ -128,7 +130,7 @@ export class BookingRequestService {
       if(campaignId&&!attribution)fail(400,'The source campaign does not belong to this venture.','booking_attribution');
       const profileId=guest?null:(customer.source_profile_id??'customer-'+customer.id) as ProfileId;
       if(profileId&&!state.profiles.some(p=>p.id===profileId))state.profiles.push({id:profileId,name:customer.name,email:customer.email,mobile:actualMobile});
-      const at=new Date().toISOString(),id='ENQ-'+String(++state.sales.sequence).padStart(4,'0');
+      const at=new Date().toISOString(),id=requestReference('ENQ',++state.sales.sequence);
       const receipt:BookingRequestReceipt={reference:id,status:'New',submittedAt:at,venture:{id:context.venture.id,name:context.venture.name},
         plot:{id:plotId,number:plotNumber(context.plot as Plot)},funding,preferredBank:bank?{...bank}:null,campaign:context.campaign,language};
       const enquiry:Enquiry={id,reference:id,revision:0,customerId:profileId,ventureId:context.venture.id,plotId,

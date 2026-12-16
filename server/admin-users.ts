@@ -1,14 +1,26 @@
+import type {PoolClient} from 'pg';
 import { randomUUID } from 'node:crypto';
 import type { DatabaseService } from './service.ts';
 import { canonical,exact,fail,password,passwordHash,text,uuid } from './security.ts';
 import { ACCOUNT_ROLES,ROLE_LABELS } from '../src/domain/accountAccess.ts';
 import type { AccountRole } from '../src/domain/accountAccess.ts';
-import { effectiveModules,effectivePermissions,PERMISSIONS,validOverrides } from '../src/domain/accountPermissions.ts';
+import { effectiveModules,effectivePermissions,PERMISSIONS,validOverrides,permissionAllowed } from '../src/domain/accountPermissions.ts';
 import type { PermissionOverrides } from '../src/domain/accountPermissions.ts';
 import { JourneyService } from './journey.ts';
 
 type Account={id:string;login:string;name:string;role:AccountRole;active:boolean;record_revision:number;access_revision:number;permission_overrides:PermissionOverrides;last_sign_in_at:string|null;source_profile_id:string|null;usable:boolean;contact_email:string|null;contact_mobile:string|null;contact_revision:number};
-const columns="a.id,a.login,a.name,a.role,a.active,a.record_revision,a.access_revision,a.permission_overrides,a.last_sign_in_at,a.source_profile_id,a.contact_email,a.contact_mobile,a.contact_revision,(a.password_hash ~ '^scrypt-v1:[a-f0-9]{32}:[a-f0-9]{128}$') AS usable";
+const usable="(a.password_hash ~ '^scrypt-v1:[a-f0-9]{32}:[a-f0-9]{128}$')";
+const columns=`a.id,a.login,a.name,a.role,a.active,a.record_revision,a.access_revision,a.permission_overrides,a.last_sign_in_at,a.source_profile_id,a.contact_email,a.contact_mobile,a.contact_revision,${usable} AS usable`;
+
+// Use the same active/setup status and effective permissions as Admin Users.
+// The Sales selector needs no contact data or permission details.
+export async function eligibleSalesAgents(db:PoolClient,id?:string){
+  const {rows}=await db.query<Pick<Account,'id'|'name'|'login'|'permission_overrides'>>(`
+    SELECT a.id,a.name,a.login,a.permission_overrides FROM rt_accounts a
+    WHERE a.role='sales' AND a.active AND ${usable} AND ($1::uuid IS NULL OR a.id=$1)
+    ORDER BY lower(a.name),a.id ${id?'FOR SHARE OF a':''}`,[id??null]);
+  return rows.filter(a=>permissionAllowed('sales',a.permission_overrides,'sales','change'));
+}
 const values=(a:Account)=>({name:a.name,login:a.login,role:a.role,active:a.active,overrides:a.permission_overrides});
 const dto=(a:Account)=>({id:a.id,email:a.contact_email,mobile:a.contact_mobile,contactRevision:a.contact_revision,name:a.name,username:a.login,role:a.role,active:a.active,revision:a.record_revision,accessRevision:a.access_revision,overrides:a.permission_overrides,modules:effectiveModules(a.role,a.permission_overrides),permissions:effectivePermissions(a.role,a.permission_overrides),lastSignInAt:a.last_sign_in_at,status:!a.usable?'Pending setup':a.active?'Active':'Inactive'});
 function intended(input:unknown,create:boolean){

@@ -1,3 +1,4 @@
+import {DIRECTIONS} from './plotInventory.ts';
 import {ventureRoute,ventureForRoute,publicPlotIdentity} from './ventureRoutes.ts';
 import type { Plot, PlotFilters, PlotStatus, Price, SampleOffer, Venture } from './types.ts';
 import type { PublicPromotion } from './campaignPromotion.ts';
@@ -22,7 +23,7 @@ export function browseContext(hash:string,publicVenture=false):BrowseContext {
   if(hash.split('?')[0]==='#explore/available')c.filters.status='Available';
   const validId=(s:string)=>/^[A-Za-z0-9_-]{1,140}$/.test(s);
   if(!validId(c.ventureId)||(publicVenture&&ventureForRoute(hash)!==c.ventureId)||(c.plotId&&!validId(c.plotId))||(c.campaignId&&!validId(c.campaignId)))c.error='This venture or plot link is invalid. Choose a venture to continue.';
-  if((c.filters.status&&!([...STATUSES,'Needs review'] as string[]).includes(c.filters.status))||(c.filters.facing&&!['North','South','East','West'].includes(c.filters.facing))||(c.filters.area&&!/^\d+(?:\.\d{1,6})?$/.test(c.filters.area))||(c.filters.price&&!['under','mid','over'].includes(c.filters.price))||!['number','price-asc','area-asc'].includes(c.sort)||c.query.length>40||(q.has('view')&&!['layout','list'].includes(q.get('view')!)))c.error='This browsing filter is invalid. Clear filters to continue.';
+  if((c.filters.status&&!([...STATUSES,'Needs review'] as string[]).includes(c.filters.status))||(c.filters.facing&&!DIRECTIONS.some(d=>d===c.filters.facing))||(c.filters.area&&!/^\d+(?:\.\d{1,6})?$/.test(c.filters.area))||(c.filters.price&&!['under','mid','over'].includes(c.filters.price))||!['number','price-asc','area-asc'].includes(c.sort)||c.query.length>40||(q.has('view')&&!['layout','list'].includes(q.get('view')!)))c.error='This browsing filter is invalid. Clear filters to continue.';
   return c;
 }
 export function browseHref(c:BrowseContext,where:'explore'|'venture'='explore') {

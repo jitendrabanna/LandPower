@@ -1,3 +1,6 @@
+import {InventoryService} from './inventory.ts';
+import {BookingApprovalService} from './booking-approvals.ts';
+import {SalesDocumentService} from './sales-documents.ts';
 import {CustomerAccessService,requireCustomerAccess} from './customer-access.ts';
 import {WhatsAppService} from './whatsapp.ts';
 import {BotProtection} from './bot-protection.ts';
@@ -37,9 +40,11 @@ export function application(service: DatabaseService, origin: string, secure: bo
   if(Object.values(service.outbound).some(a=>a?.testOnly)&&(secure||!['localhost','127.0.0.1','[::1]'].includes(new URL(origin).hostname)))throw Error('Local outbound adapters cannot run on a shared origin.');
   const gallery=new GalleryService(service);const ventureContent=new VentureContentService(service);
   const requests=new RequestWorkspaceService(service);
-  const salesWorkflow=new SalesWorkspaceService(service);
+  const salesWorkflow=new SalesWorkspaceService(service),salesFiles=new SalesDocumentService(salesWorkflow);
+  const approvals=new BookingApprovalService(salesWorkflow);
   const journey=new JourneyService(service);
   const workspace=new WorkspaceService(service);
+  const inventory=new InventoryService(service);
   const campaigns=new CampaignPromotionService(service);
   const appearance=new WebsiteAppearanceService(service);
   const customerAccess=new CustomerAccessService(service);
@@ -96,10 +101,36 @@ export function application(service: DatabaseService, origin: string, secure: bo
         if(path==='/api/request-integrations/history'){send(200,await integrations.history(session(req),ref,url.searchParams.get('kind'),url.searchParams.get('before')));return;}
         fail(404,'Integration view not found.');
       }
+      if(req.method==='GET'&&path==='/api/inventory/queue'){
+        const {requests,ventures}=await inventory.queue(session(req));
+        send(200,{ventures,requests:requests.map(({reference,revision,ventureId,venture,plotId,number,actor,at,status,reviewRequired,changes})=>
+          ({reference,revision,ventureId,venture,plotId,number,actor,at,status,reviewRequired,fields:changes.length}))});return;
+      }
+      if(req.method==='GET'&&path==='/api/inventory/request'){
+        const query=exact(Object.fromEntries(url.searchParams),['reference']);
+        send(200,await inventory.review(session(req),String(query.reference??'')));return;
+      }
+      if(req.method==='GET'&&['/api/inventory','/api/inventory/plot','/api/inventory/requests'].includes(path)){
+        const query=exact(Object.fromEntries(url.searchParams),path==='/api/inventory/plot'?['venture','plot']:['venture']);
+        const venture=String(query.venture??''),token=session(req);
+        send(200,path==='/api/inventory'?await inventory.list(token,venture):path==='/api/inventory/requests'?
+          await inventory.requests(token,venture):await inventory.detail(token,venture,String(query.plot??'')));return;
+      }
+      if(path==='/api/sales-approvals/review'&&req.method==='GET'){
+        exact(Object.fromEntries(url.searchParams),['reference']);
+        send(200,await approvals.review(session(req),url.searchParams.get('reference')??''));return;
+      }
       if(path.startsWith('/api/sales-workspace/')&&req.method==='GET'){
         const query=Object.fromEntries(url.searchParams);
+        if(path==='/api/sales-workspace/preview'){
+          exact(query,['reference','document','version']);
+          const copy=await salesFiles.preview(session(req),query.reference,query.document,query.version);
+          res.writeHead(200,{'Content-Type':copy.mime,'Content-Length':copy.bytes.length,'Content-Security-Policy':"sandbox; default-src 'none'"});
+          res.end(copy.bytes);return;
+        }
         if(path==='/api/sales-workspace/queue'){send(200,await salesWorkflow.queue(session(req),query));return;}
         exact(query,['reference','before']);const ref=url.searchParams.get('reference')??'';
+        if(path==='/api/sales-workspace/agents'){send(200,await salesWorkflow.agents(session(req),ref));return;}
         if(path==='/api/sales-workspace/detail'){send(200,await salesWorkflow.detail(session(req),ref));return;}
         if(path==='/api/sales-workspace/activity'){send(200,await salesWorkflow.activity(session(req),ref,url.searchParams.get('before')));return;}
       }
@@ -141,7 +172,7 @@ export function application(service: DatabaseService, origin: string, secure: bo
       if(path.startsWith('/api/outcomes/')&&req.method==='GET'){send(200,websiteOperation(await service.outcome(session(req),path.slice('/api/outcomes/'.length))));return;}
       if(path.startsWith('/api/invitations/')&&req.method==='GET'){send(200,await service.invitation(session(req),path.slice('/api/invitations/'.length)));return;}
       if(req.method!=='POST')fail(404,'Route not found.');
-      const body=await readJson(req,path==='/api/request-workspace/change'?14*1024*1024:path==='/api/gallery-change'?12*1024*1024:16384);
+      const body=await readJson(req,['/api/request-workspace/change','/api/sales-documents/change'].includes(path)?14*1024*1024:path==='/api/gallery-change'?12*1024*1024:16384);
       if(path==='/api/public/booking-request'){send(200,await bot.run('/public/booking-request',body,req.headers['x-turnstile-token'],req.headers['x-bot-operation'],address,()=>bookingRequests.submitGuest(body,address)));return;}
       if(path==='/api/site-visits'){publicContactInput(body);send(200,await bot.run('/site-visits',body,req.headers['x-turnstile-token'],req.headers['x-bot-operation'],address,()=>siteVisits.submit(body,session(req),address)));return;}
       if(path==='/api/enquiries'){publicContactInput(body);send(200,await bot.run('/enquiries',body,req.headers['x-turnstile-token'],req.headers['x-bot-operation'],address,()=>siteVisits.submitGeneral(body,session(req),address)));return;}
@@ -175,8 +206,16 @@ export function application(service: DatabaseService, origin: string, secure: bo
       if(path==='/api/admin/whatsapp/check'){exact(body,[]);send(200,await whatsapp.check(session(req),csrf));return;}
       if(path==='/api/admin/whatsapp/change'){send(200,await whatsapp.mutation(session(req),csrf,body));return;}
       if(path==='/api/admin/security'){send(200,await bot.change(session(req),csrf,body));return;}
-      if(['/api/request-workspace/change','/api/sales-workspace/change','/api/request-integrations/change'].includes(path))await bot.extraLimit(session(req),csrf,path);
+      if(['/api/inventory/change','/api/request-workspace/change','/api/sales-workspace/change','/api/sales-documents/change','/api/sales-approvals/change','/api/request-integrations/change'].includes(path))await bot.extraLimit(session(req),csrf,path);
+      if(path==='/api/inventory/change'){send(200,await inventory.change(session(req),csrf,body));return;}
       if(path==='/api/request-integrations/change'){send(200,await integrations.change(session(req),csrf,body));return;}
+      if(path==='/api/sales-approvals/queue'){send(200,await approvals.queue(session(req),csrf,body));return;}
+      if(path==='/api/sales-approvals/change'){send(200,await approvals.change(session(req),csrf,body));return;}
+      if(path==='/api/sales-documents/change'){
+        const b=exact(body,['reference','operationId','language','action','data']);
+        const data=exact(b.data,['type','filename','mime','base64','remarks','documentId','versionId']);
+        send(200,await salesFiles.change(session(req),csrf,{...data,action:b.action,reference:b.reference,operationId:b.operationId}));return;
+      }
       if(path==='/api/sales-workspace/change'){send(200,await salesWorkflow.change(session(req),csrf,body));return;}
       if(path==='/api/request-workspace/change'){send(200,await requests.change(session(req),csrf,body));return;}
       if(path==='/api/booking-request'){send(200,await bot.run('/booking-request',body,req.headers['x-turnstile-token'],req.headers['x-bot-operation'],address,()=>bookingRequests.submit(session(req),csrf,body,address)));return;}
@@ -187,7 +226,7 @@ export function application(service: DatabaseService, origin: string, secure: bo
       if(path==='/api/workspace/scenario'){send(200,await workspace.scenario(session(req),csrf,body));return;}
       if(path==='/api/workspace/read'){const reporting=body as {module?:string;action?:string};if(reporting.module==='management'&&reporting.action?.startsWith('management-')){send(200,await workspace.readOnly(session(req),body));return;}await service.me(session(req));fail(410,'This financial view is no longer available on the website.');}
       if(path==='/api/sales/enquiries/change'){await service.me(session(req));fail(410,'Use the current Sales enquiry workspace.');}
-      if(path==='/api/workspace/change'){const legacy=body as {module?:string;request?:{action?:string}};if(legacy.module==='sales')fail(410,'Use the approved message templates in the request workspace.');send(200,websiteOperation(await workspace.change(session(req),csrf,body)));return;}
+      if(path==='/api/workspace/change'){const legacy=body as {module?:string;request?:{action?:string}};if(legacy.module==='workspace')fail(410,'Use the inventory plot editor.');if(legacy.module==='sales')fail(410,'Use the approved message templates in the request workspace.');send(200,websiteOperation(await workspace.change(session(req),csrf,body)));return;}
       if(path==='/api/journey/change'){const legacy=body as {action?:string;data?:{action?:string}};if(legacy.action==='enquiry')fail(410,'Use the current enquiry form or the approved messages in your request workspace.');send(200,websiteOperation(await journey.change(session(req),csrf,body)));return;}
       if(path==='/api/campaigns/change'){send(200,await campaigns.change(session(req),csrf,body));return;}
       if(path==='/api/campaigns/switch'){send(200,await campaigns.switch(session(req),csrf,body));return;}

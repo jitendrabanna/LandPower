@@ -139,6 +139,7 @@ export class WorkspaceService {
       if(scopedSales&&(b.module!=='sales'||action!=='sales'))fail(403,'Only Sales enquiry actions are permitted.');
       const bound=await this.bind(db,session,b.module,csrf,scopedSales),a=bound.actor;
       this.service.moduleAccess(a,b.module,'change');
+      if(action==='inventory')this.service.admin(a);
       if(action==='website'&&!['admin','marketing'].includes(a.role))fail(403,'Marketing or Admin access is required.');
       const prior=(await db.query('SELECT actor_id,fingerprint,result FROM rt_operations WHERE id=$1',[id])).rows[0];
       if(prior){if(prior.actor_id!==a.id||prior.fingerprint!==fingerprint)fail(409,'The request identity was already used.');return {result:prior.result,state:workspaceProjection(bound.state,a,bound.module.id)};}

@@ -58,7 +58,7 @@ const statusEvent=(id:string,status:string,correlation?:string,extra:Record<stri
 const callback=async(statuses:Record<string,unknown>[])=>{const body=payload(statuses);await wa.callback(body,sign(body));};
 before(async()=>{
  assert.match(name,/^radiant_whatsapp_test_[a-f0-9]{16}$/);await manager.query('CREATE DATABASE "'+name+'"');
- for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','venture-content.sql','account-contacts.sql','bot-protection.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+ for(const f of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','request-workspace.sql','sales-workspace.sql','sales-documents.sql','booking-approvals.sql','request-integrations.sql','venture-content.sql','account-contacts.sql','bot-protection.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+f,import.meta.url),'utf8'));
   await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true WHERE id=1');
  const grant=await owner.connect();try{await grantRuntime(grant);}finally{grant.release();}
  const password=randomBytes(24).toString('base64url');

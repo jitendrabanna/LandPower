@@ -29,8 +29,19 @@ export function readSales(value:unknown,state:Omit<DemoState,'sales'|'documents'
   try {
     if(!s||s.version!==1||!historicalStaff(s.staff)||!integer(s.sequence)||!integer(s.quoteSequence)||!['success','failure'].includes(s.nextAction)||![s.enquiries,s.visits,s.quotations,s.operations].every(Array.isArray)||!unique(s.enquiries)||!unique(s.visits)||!unique(s.quotations))invalid();
     const usedBookings=new Set<string>();
+    const staff=(v:{id:string;name:string})=>str(v.id,100)&&!!v.id&&str(v.name,254)&&!!v.name.trim();
     for(const e of s.enquiries){
+      if(e.salesAssignments!==undefined){
+        const events=e.salesAssignments;
+        if(!Array.isArray(events)||!unique(events))invalid();
+        for(const [i,a] of events.entries()){
+          if(!a.id||a.enquiryId!==e.id||!time(a.at)||!staff(a.actor)||!staff(a.owner)
+            ||(i===0?a.previous!==null:!a.previous||!staff(a.previous)||a.previous.id!==events[i-1].owner.id)
+            ||a.owner.id===a.previous?.id||(a.kind==='assign-self'?i!==0||a.actor.id!==a.owner.id:a.kind!=='reassign'))invalid();
+        }
+      }
       if(e.salesResolution&&(e.progress!=='Closed'||Object.keys(e.salesResolution).some(k=>!['outcome','at','actorId','canonicalReference'].includes(k))||!Object.hasOwn(CLOSURE_OUTCOMES,e.salesResolution.outcome)||!time(e.salesResolution.at)||!str(e.salesResolution.actorId,100)||(e.salesResolution.canonicalReference!==null&&!/^ENQ-[0-9]{4,}$/.test(e.salesResolution.canonicalReference))))invalid();
+      if(e.bookingConfirmed!==undefined&&(e.bookingConfirmed!==true||!e.bookingRequest||!state.catalog.plots.some(p=>p.id===e.plotId&&p.ventureId===e.ventureId&&p.initialStatus==='Booked')))invalid();
       if(e.bookingRequest&&!validSavedBookingRequest(e.bookingRequest))invalid();
       if((e.customerId===null?!(e.bookingRequest?.identity==='guest'&&validSavedBookingRequest(e.bookingRequest)||validWebsiteRequest(e)):!state.profiles.some(p=>p.id===e.customerId))||(e.ventureId===null?!validWebsiteRequest(e):!state.catalog.ventures.some(v=>v.id===e.ventureId))||(e.plotId!==null&&!state.catalog.plots.some(p=>p.id===e.plotId&&p.ventureId===e.ventureId))||!integer(e.revision)||e.reference!==e.id||!/^ENQ-[0-9]{4,}$/.test(e.id)||Number(e.id.slice(4))>s.sequence||!time(e.createdAt)||!['New','In progress','Closed','Converted'].includes(e.progress)||!str(e.context.venture)||!str(e.context.location)||(e.context.plot!==null&&!str(e.context.plot))||!str(e.contact.name,80)||!str(e.contact.email,120)||!str(e.contact.mobile,25)||(e.bookingRequest?!validSavedBookingRequest(e.bookingRequest):e.siteVisitRequest||e.publicEnquiry?!validWebsiteRequest(e):Object.keys(validateCustomer(e.contact)).length)||!str(e.nextAction,200)||!str(e.followUpDate,10)||(e.followUpDate&&!validBusinessDate(e.followUpDate)))invalid();
       if(!['Customer website','Sales entry','Website Site Visit','Website enquiry','Website chatbot'].includes(e.source.channel)||(e.source.channel==='Website Site Visit'&&!e.siteVisitRequest)||(['Website enquiry','Website chatbot'].includes(e.source.channel)&&!e.publicEnquiry)||(e.source.campaign!==null&&(!str(e.source.campaign.id)||!integer(e.source.campaign.revision)||!str(e.source.campaign.title))))invalid();

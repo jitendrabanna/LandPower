@@ -42,6 +42,23 @@ export async function grantRuntime(db:PoolClient){
     await db.query('GRANT UPDATE(review) ON rt_request_document_versions TO radiant_app');
     await db.query('GRANT SELECT,INSERT ON rt_request_display_copies,rt_request_message_publications,rt_request_activity TO radiant_app');
   }
+  if((await db.query("SELECT to_regclass('rt_inventory_changes') AS present")).rows[0].present){
+    await db.query('GRANT SELECT,INSERT,UPDATE(status) ON rt_inventory_changes TO radiant_app');
+    await db.query('GRANT USAGE ON SEQUENCE rt_inventory_reference TO radiant_app');
+  }
+  if((await db.query("SELECT to_regclass('rt_inventory_actions') AS present")).rows[0].present){
+    await db.query('GRANT UPDATE(revision) ON rt_inventory_changes TO radiant_app');
+    await db.query('GRANT SELECT,INSERT ON rt_inventory_actions TO radiant_app');
+  }
+  if((await db.query("SELECT to_regclass('rt_booking_approvals') AS present")).rows[0].present){
+    await db.query('GRANT SELECT,INSERT ON rt_booking_approvals,rt_booking_submissions,rt_booking_files,rt_booking_decisions,rt_confirmed_bookings TO radiant_app');
+    await db.query('GRANT USAGE ON SEQUENCE rt_booking_reference TO radiant_app');
+    await db.query('GRANT SELECT ON rt_booking_queue TO radiant_app');
+  }
+  if((await db.query("SELECT to_regclass('rt_sales_document_versions') AS present")).rows[0].present){
+    await db.query('GRANT SELECT,INSERT,UPDATE(removed_at,removed_by) ON rt_sales_document_versions TO radiant_app');
+    await db.query('GRANT SELECT ON rt_sales_document_index TO radiant_app');
+  }
   if((await db.query("SELECT to_regclass('rt_sales_followups') AS present")).rows[0].present)await db.query('GRANT SELECT,INSERT ON rt_sales_followups,rt_sales_bank_preparations,rt_sales_workflow_events TO radiant_app');
   if((await db.query("SELECT to_regclass('rt_outbound_operations') AS present")).rows[0].present){
     await db.query('GRANT SELECT,INSERT ON rt_bank_authorisations,rt_outbound_operations,rt_outbound_events,rt_provider_events,rt_bank_manual_evidence,rt_bank_manual_events TO radiant_app');

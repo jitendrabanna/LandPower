@@ -1,3 +1,6 @@
+import {BOUNDARIES,DIRECTIONS,PLOT_TYPES,validFeet} from '../domain/plotInventory.ts';
+import type {Survey} from '../domain/plotInventory.ts';
+import {areaUnits} from '../domain/measurements.ts';
 import {publicPlotIdentity} from '../domain/ventureRoutes.ts';
 import {DEVELOPMENT_STATUSES} from '../domain/publicMarketing.ts';
 import { readSourceRecord } from './sourceStorage.ts';
@@ -53,13 +56,40 @@ export function readVenture(value: unknown): Venture {
 export function readPlot(value: unknown): Plot {
   const p = object(value);
   const sourceRecord=p.sourceRecord===undefined?undefined:readSourceRecord(p.sourceRecord);
-  const id = text(p.id); const area = sourceRecord?Number(p.area):integer(p.area); const dimensions = text(p.dimensions);
-  if(sourceRecord&&(area!==sourceRecord.sudaArea||dimensions!==sourceDimensions(sourceRecord)||id!==`RO-${String(sourceRecord.number).padStart(3,'0')}`))throw new Error(INVALID);
+  const survey:Survey={};
+  if(p.survey!==undefined){
+    const values=object(p.survey);
+    if(Object.keys(values).some(key=>![...BOUNDARIES,'corner','plotType','originalArea','originalDimensions'].includes(key)))throw new Error(INVALID);
+    for(const k of BOUNDARIES)if(values[k]!==undefined){
+      const value=values[k];if(typeof value!=='string'||value.length>180)throw new Error(INVALID);
+      survey[k]=value;
+    }
+    if(values.corner!==undefined){if(typeof values.corner!=='boolean')throw new Error(INVALID);survey.corner=values.corner;}
+    if(values.plotType!==undefined)survey.plotType=choice(values.plotType,PLOT_TYPES);
+    if(values.originalArea!==undefined)survey.originalArea=sourceRecord?Number(values.originalArea):integer(values.originalArea);
+    if(values.originalDimensions!==undefined)survey.originalDimensions=text(values.originalDimensions);
+  }
+  const id=text(p.id),dimensions=text(p.dimensions);
+  const area=sourceRecord||survey.originalArea!==undefined?Number(p.area):integer(p.area);
+  // Preserve original geometry and source units. A reviewed area is independent of side lengths.
+  const originalArea=survey.originalArea??area,originalDimensions=survey.originalDimensions??dimensions;
+  if(survey.originalArea!==undefined)areaUnits(area);
+  if(survey.originalDimensions!==undefined){
+    const sides=dimensions.match(/^N (.+) · E (.+) · S (.+) · W (.+)$/);
+    const rect=dimensions.split(' × ');
+    if(sourceRecord?(!sides||!sides.slice(1).every(validFeet)):(rect.length!==2||!rect.some(validFeet)||!rect.every(n=>n==='—'||validFeet(n))))throw new Error(INVALID);
+  }
+  if(sourceRecord&&(originalArea!==sourceRecord.sudaArea||originalDimensions!==sourceDimensions(sourceRecord)||id!==`RO-${String(sourceRecord.number).padStart(3,'0')}`))throw new Error(INVALID);
   if(p.sourceMissing!==undefined&&p.sourceMissing!==true)throw new Error(INVALID);
   const pending=p.measurementsPending===true;
   if(p.measurementsPending!==undefined&&(!pending||p.ventureId!=='palm-springs'||sourceRecord||p.sourceMissing))throw new Error(INVALID);
-  const match = dimensions.match(/^(\d+) × (\d+)$/);
-  if (!(/^(?:[AB]-\d{2,}|RO-\d{3})$/.test(id)&&p.ventureId!=='palm-springs'||p.ventureId==='palm-springs'&&publicPlotIdentity(p.ventureId,id)) || (pending&&area===0?dimensions!=='Not recorded':!area||!sourceRecord&&(!match || BigInt(match[1]) * BigInt(match[2]) !== BigInt(area) * 9n))) throw new Error(INVALID);
+  const match = originalDimensions.match(/^(\d+) × (\d+)$/);
+  const palmVenture=p.ventureId==='palm-springs';
+  const validId=palmVenture?publicPlotIdentity('palm-springs',id):/^(?:[AB]-\d{2,}|RO-\d{3})$/.test(id);
+  const unmeasured=palmVenture&&originalArea===0&&(pending||survey.originalArea!==undefined);
+  const validShape=unmeasured?originalDimensions==='Not recorded':
+    originalArea>0&&(!!sourceRecord||!!match&&BigInt(match[1])*BigInt(match[2])===BigInt(originalArea)*9n);
+  if(!validId||!validShape)throw new Error(INVALID);
   let sitePlan: SitePlanParcel | undefined;
   if (p.sitePlan !== undefined) {
     const plan = object(p.sitePlan);
@@ -81,6 +111,7 @@ export function readPlot(value: unknown): Plot {
   if (bankAvailability === 'Released' && (typeof p.mortgageBank !== 'string' || !p.mortgageBank.trim())) throw new Error(INVALID);
   if (p.restrictionReason !== undefined && (p.restrictionReason !== 'Mortgage' || initialStatus !== 'Restricted')) throw new Error(INVALID);
   return {
+    ...(p.survey!==undefined?{survey}:{}),
     ...(pending?{measurementsPending:true as const}:{}),
     ...(p.revision===undefined?{}:{revision:integer(p.revision)}),
     ...(sourceRecord?{sourceRecord}:{}),...(p.sourceMissing===true?{sourceMissing:true as const}:{}),
@@ -88,7 +119,7 @@ export function readPlot(value: unknown): Plot {
     ...(p.mortgageBank===undefined?{}:{mortgageBank:p.mortgageBank as string}),
     ...(bankAvailability===undefined?{}:{bankAvailability}),
     id, ventureId: ventureId(p.ventureId), area, dimensions,
-    facing: choice<Facing>(p.facing, pending?['East', 'West', 'North', 'South','Not recorded']:['East', 'West', 'North', 'South']), road: integer(p.road),
+    facing: choice<Facing>(p.facing, pending?[...DIRECTIONS,'Not recorded']:DIRECTIONS), road: integer(p.road),
     rate: integer(p.rate), premium: integer(p.premium), initialStatus,
     ...(p.restrictionReason === 'Mortgage' ? {restrictionReason:'Mortgage' as const} : {}),
     ...(sitePlan ? {sitePlan} : {}),

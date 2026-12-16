@@ -40,7 +40,7 @@ async function evidence(ref:string,outcome:ManualBankOutcome='submitted'){
 }
 before(async()=>{
  assert.match(name,/^radiant_integration_test_[a-f0-9]{16}$/);await manager.query('CREATE DATABASE "'+name+'"');
- for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+ for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','sales-documents.sql','booking-approvals.sql','request-integrations.sql','whatsapp.sql','whatsapp-routing.sql','website-appearance.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
  // These tests exercise signed-in customers in a disposable database.
  await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true');
  const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}

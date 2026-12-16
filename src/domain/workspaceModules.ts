@@ -1,6 +1,6 @@
 /** Routes and execution capabilities; account identity never changes with a module. */
 export const WORKSPACE_MODULES = [
-  {id:'workspace',label:'Inventory',mode:'staff',role:'inventory-editor',description:'Venture and plot records, pricing and availability.'},
+  {id:'workspace',label:'Inventory',mode:'staff',role:'inventory-editor',description:'Plot details, availability and inventory change requests.'},
   {id:'campaigns',label:'Marketing',mode:'marketing',role:'campaign-editor',description:'Campaigns, targeting and offers.'},
   {id:'website-content',label:'Website content',mode:'marketing',role:'campaign-editor',description:'Draft, preview and publish supplementary content.'},
   {id:'sales',label:'Sales enquiries',mode:'sales',role:'sales-editor',description:'Customer conversations, follow-ups, visits and quotations.'},

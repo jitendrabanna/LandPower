@@ -183,3 +183,31 @@ test('stable pagination, closed history and read-only/revoked/non-Sales permissi
  sales=await service.signIn({login:'sales',password},'revoke');
  await owner.query('UPDATE rt_accounts SET access_revision=access_revision+1 WHERE id=$1',[account]);await denied(requests.detail(sales,ref),401);
 });
+
+test('upgrade existing customer versions and receipts without copying originals or changing links',async()=>{
+ const snapshot=async()=>(await owner.query(`SELECT d.id AS document_id,d.enquiry_ref,d.kind,d.current_version,
+  v.id,v.number,v.checksum,md5(v.original) AS content,c.id AS copy_id
+  FROM rt_request_document_versions v JOIN rt_request_documents d ON d.id=v.document_id
+  LEFT JOIN rt_request_display_copies c ON c.source_version=v.id ORDER BY v.id,c.id`)).rows;
+ const before=await snapshot();
+ assert.ok(before.some(v=>v.kind==='receipt'&&v.copy_id));
+ assert.ok(before.some(v=>v.number>1));
+ const db=await owner.connect();
+ try{
+  await db.query('BEGIN');
+  await db.query(readFileSync(new URL('../sales-documents.sql',import.meta.url),'utf8'));
+  await grantRuntime(db);
+  await db.query('COMMIT');
+ }finally{db.release();}
+ assert.deepEqual(await snapshot(),before);
+ const rows=(await runtime.query('SELECT * FROM rt_sales_document_index')).rows;
+ assert.equal(rows.length,new Set(before.map(v=>v.id)).size);
+ for(const row of rows){
+  const source=before.find(v=>v.id===row.request_version);
+  assert.equal(row.document_id,source.document_id);
+  assert.equal(row.current_version,source.current_version);
+  assert.equal(row.number,source.number);
+  assert.equal(row.sequence,source.kind==='supporting'?1:0);
+ }
+ assert.equal((await runtime.query('SELECT 1 FROM rt_sales_document_versions WHERE original IS NOT NULL')).rowCount,0);
+});

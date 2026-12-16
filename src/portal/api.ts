@@ -9,10 +9,10 @@ export class HttpError extends Error {
 }
 let authEpoch=0;
 export const advanceAuthEpoch=()=>{authEpoch++;if(typeof window!=='undefined')window.dispatchEvent(new Event('land-power-auth-epoch'));};
-export async function api<T>(path:string,body?:unknown,csrf?:string):Promise<T>{
-  const captured=authEpoch,protectedRequest=/^\/(campaigns|request-integrations|request-workspace|booking-request|website|admin|workspace|journey|customers|customer-directory|reservations|outcomes|recover|actions|sales|invitations|gallery)/.test(path);
+export async function api<T>(path:string,body?:unknown,csrf?:string,signal?:AbortSignal):Promise<T>{
+  const captured=authEpoch,protectedRequest=/^\/(inventory|campaigns|request-integrations|request-workspace|booking-request|website|admin|workspace|journey|customers|customer-directory|reservations|outcomes|recover|actions|sales|invitations|gallery)/.test(path);
   let response:Response;
-  try{response=await fetch('/api'+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{}),...verificationHeaders(path,body)},...(body===undefined?{}:{body:JSON.stringify(body)})});}
+  try{response=await fetch('/api'+path,{signal,method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{}),...verificationHeaders(path,body)},...(body===undefined?{}:{body:JSON.stringify(body)})});}
   catch{throw new HttpError(0,'Connection lost. Recover the original request before another save.');}
   let result:unknown;
   try{result=await response.json();}catch{throw new HttpError(503,'The server response could not be confirmed.');}
