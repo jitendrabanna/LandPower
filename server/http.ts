@@ -130,6 +130,7 @@ export function application(service: DatabaseService, origin: string, secure: bo
         }
         if(path==='/api/sales-workspace/queue'){send(200,await salesWorkflow.queue(session(req),query));return;}
         exact(query,['reference','before']);const ref=url.searchParams.get('reference')??'';
+        if(path==='/api/sales-workspace/team'){send(200,await salesWorkflow.team(session(req),ref));return;}
         if(path==='/api/sales-workspace/agents'){send(200,await salesWorkflow.agents(session(req),ref));return;}
         if(path==='/api/sales-workspace/detail'){send(200,await salesWorkflow.detail(session(req),ref));return;}
         if(path==='/api/sales-workspace/activity'){send(200,await salesWorkflow.activity(session(req),ref,url.searchParams.get('before')));return;}
@@ -201,6 +202,10 @@ export function application(service: DatabaseService, origin: string, secure: bo
         res.setHeader('Set-Cookie',cookie(raw)); send(200,{signedIn:true});return;
       }
       const csrf=String(req.headers['x-csrf-token']||'');
+      if(path==='/api/sales-workspace/queue'){
+        if(url.search)fail(400,'Send Sales filters in the request body.');
+        send(200,await salesWorkflow.queue(session(req),body,csrf));return;
+      }
       if(path==='/api/admin/customer-access'){send(200,await customerAccess.change(session(req),csrf,body));return;}
       if(path==='/api/admin/appearance'){send(200,await appearance.change(session(req),csrf,body));return;}
       if(path==='/api/admin/whatsapp/check'){exact(body,[]);send(200,await whatsapp.check(session(req),csrf));return;}

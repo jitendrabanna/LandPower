@@ -138,3 +138,13 @@ test('subscriptions receive coherent selection snapshots and unsubscribe cleanly
   assert.deepEqual(snapshots, [2, 2, 1]);
   assert.equal(rotation.getSnapshot().index, 2);
 });
+
+test('a single published review stays selected without scheduling repeated updates', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const rotation = createReviewRotation(1);
+  const stop = rotation.connect(new Visibility());
+  const first = rotation.getSnapshot();
+  t.mock.timers.tick(15000);
+  assert.equal(rotation.getSnapshot(), first);
+  stop();
+});

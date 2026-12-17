@@ -44,6 +44,6 @@ test('I2-01 external preference changes and clear update the current header with
 });
 
 test('I2-01 active public section follows actual hash routes and leaves parameters untouched', () => {
-  const routes:Record<string,string|undefined>={ '':'home','#home':'home','#projects?status=ongoing':'projects','#projects/river-oaks-phase-ii?plot=grove-12&section=plots':'projects','#services/luxury-villas':'projects','#developments/ongoing':'projects','#company/leadership':'about','#about':'about','#testimonials':'about','#gallery':'gallery','#contact':'contact','#privacy-policy':undefined };
+  const routes:Record<string,string|undefined>={ '':'home','#home':'home','#projects?status=ongoing':'projects','#projects/river-oaks-phase-ii?plot=grove-12&section=plots':'projects','#services/luxury-villas':'projects','#developments/ongoing':'projects','#company/leadership':'about','#about':'about','#reviews':'home','#testimonials':undefined,'#gallery':'gallery','#contact':'contact','#privacy-policy':undefined };
   for (const [hash,section] of Object.entries(routes)) assert.equal(activePublicSection(hash),section);
 });

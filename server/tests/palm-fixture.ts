@@ -20,7 +20,7 @@ import {FixtureVerification,registeredCustomer} from './verification-fixture.ts'
 import {application} from '../http.ts';
 import type {DemoState,Plot} from '../../src/domain/types.ts';
 import {readState} from '../../src/persistence/demoStorage.ts';
-export async function palmFixture(review=false){
+export async function palmFixture(review=false,includeHierarchy=true){
  const name='radiant_integration_'+(review?'review':'test')+'_'+randomBytes(8).toString('hex');
  assert.match(name,/^radiant_integration_(test|review)_[a-f0-9]{16}$/);
  const manager=new Pool({connectionString:process.env.MIGRATION_DATABASE_URL}),ownerURL=new URL(process.env.MIGRATION_DATABASE_URL!),runtimeURL=new URL(process.env.DATABASE_URL!);ownerURL.pathname=runtimeURL.pathname='/'+name;
@@ -29,6 +29,7 @@ export async function palmFixture(review=false){
  try {
  for(const file of ['schema.sql','phase2.sql','customer-verification.sql','site-visits.sql','simplified-signup.sql','account-access.sql','admin-users.sql','gallery-capacity.sql','public-translations.sql','account-contacts.sql','bot-protection.sql','request-workspace.sql','sales-workspace.sql','sales-documents.sql','booking-approvals.sql','inventory-changes.sql','inventory-approvals.sql','sales-responses.sql','request-integrations.sql','venture-content.sql','whatsapp.sql','whatsapp-routing.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
  for(const file of ['website-appearance.sql','portfolio-metadata.sql','customer-access.sql'])await owner.query(readFileSync(new URL('../'+file,import.meta.url),'utf8'));
+ if(includeHierarchy)await owner.query(readFileSync(new URL('../sales-hierarchy.sql',import.meta.url),'utf8'));
  // These legacy integration scenarios explicitly exercise authenticated customer journeys.
  await owner.query('UPDATE rt_website_settings SET customer_login_enabled=true');
  const db=await owner.connect();try{await grantRuntime(db);}finally{db.release();}

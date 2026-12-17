@@ -17,12 +17,13 @@ import '../request-integrations.css';
 const Viewer=lazy(()=>import('./RequestDocumentViewer.tsx').then(m=>({default:m.RequestDocumentViewer})));
 const when=(v:string,l:HeaderLocale)=>new Intl.DateTimeFormat({en:'en-IN',te:'te-IN',hi:'hi-IN',or:'or-IN'}[l],{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(v))+' IST';
 const errors:Record<string,string>={integration_stale:'This request or its sharing details changed. Refresh before continuing.',integration_scope:'Save a current selection before authorising sharing.',integration_authority:'Current customer authorisation is required.',integration_configuration:'The provider connection is not configured.',integration_pending:'Review the existing operation before another submission.',integration_contact:'The saved mobile changed or is not verified. Contact the customer through the agreed channel.',integration_language:'An approved language template is unavailable',integration_evidence:'Choose a current reviewed bank evidence record.',integration_limit:'Please wait before requesting another notification.',integration_identity:'Recover the original operation before another save.'};
-export function useIntegration(session:Session,reference:string,onRevoked:()=>void,refreshKey=0){
+export function useIntegration(session:Session,reference:string,onRevoked:()=>void,refreshKey=0,enabled=true){
  const [data,setData]=useState<IntegrationDetail|null>(null),[revision,setRevision]=useState(0),[failed,setFailed]=useState(false),[loading,setLoading]=useState(true);
+ const [denied,setDenied]=useState(false);
  const refresh=()=>setRevision(n=>n+1);const operation=useRequestAction<IntegrationAction>(session,reference,refresh,'request-integrations');
- useEffect(()=>{let live=true;setLoading(true);setFailed(false);void api<IntegrationDetail>('/request-integrations/detail?reference='+encodeURIComponent(reference)).then(r=>{if(live)setData(r);}).catch(e=>{if(live){setFailed(true);if(e instanceof HttpError&&[401,403].includes(e.status))onRevoked();}}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[session.id,session.accessRevision,reference,revision,refreshKey,onRevoked]);
+ useEffect(()=>{if(!enabled||denied)return;let live=true;setLoading(true);setFailed(false);void api<IntegrationDetail>('/request-integrations/detail?reference='+encodeURIComponent(reference)).then(r=>{if(live)setData(r);}).catch(e=>{if(live){setFailed(true);setData(null);setDenied(e instanceof HttpError&&e.status===403);if(e instanceof HttpError&&e.status===401)onRevoked();}}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[session.id,session.accessRevision,reference,revision,refreshKey,onRevoked,enabled,denied]);
  useEffect(()=>{const clear=()=>setData(null);window.addEventListener('land-power-auth-epoch',clear);return()=>window.removeEventListener('land-power-auth-epoch',clear);},[]);
- return {data,revision,refresh,operation,failed,loading};
+ return {data,revision,refresh,operation,failed,loading,denied};
 }
 function Feedback({operation}:{operation:Pick<ReturnType<typeof useRequestAction<string>>,'state'|'recovery'|'recoveryFailed'|'retry'|'recover'>}){const t=usePublicText();return <div aria-live="polite">{operation.state.phase==='pending'&&<p role="status">{t('Saving your change…')}</p>}{operation.state.phase==='saved'&&<p role="status">{t('Your change has been saved.')}</p>}{operation.state.phase==='rejected'&&<p role="alert">{t(errors[operation.state.error]??'The change could not be saved. Refresh and try again.')}</p>}{operation.state.phase==='uncertain'&&<p role="alert">{t('The outcome is not yet confirmed. Retry the original change.')} <button onClick={()=>void operation.retry()}>{t('Retry original change')}</button></p>}{operation.recovery&&<button onClick={()=>void operation.recover()}>{t('Recover previous change')}</button>}{operation.recoveryFailed&&<p>{t('Recovery could not finish. Please retry.')}</p>}</div>;}
 function Status({item}:{item:OutboundSummary}){const t=usePublicText(),[locale]=useHeaderLocale();return <article className="ri-status"><span className="rw-pill">{t(OUTBOUND_STATUS[item.status])}</span>{item.testOnly&&<strong>{t('Local test only')}</strong>}<small>{when(item.updatedAt,locale)}{item.recipient?' · '+item.recipient:''}</small>{item.reason&&<p>{t(OUTBOUND_REASONS[item.reason])}</p>}{item.bankReference&&<p>{t('Bank reference')}: {item.bankReference}</p>}</article>;}
@@ -37,6 +38,7 @@ export function IntegrationView({reference,integration,summary=false,smsOnly=fal
  reference:string;integration:Integration;summary?:boolean;smsOnly?:boolean;refreshKey?:number;
 }){
  const t=usePublicText(),[locale]=useHeaderLocale(),{data,revision,refresh,operation,failed,loading}=integration,[preview,setPreview]=useState<{type:DocumentType;version:RequestDocumentVersion}|null>(null);
+ if(integration.denied)return <p role="alert">{t('You do not have access to these enquiry details.')}</p>;
  if(!data)return <section className="rw-card ri-card"><p role={failed?'alert':'status'}>{t(failed?'Integration status could not load.':'Loading request status…')}</p>{failed&&<button onClick={refresh}>{t('Retry')}</button>}</section>;
  const bank=data.bank,send=(action:IntegrationAction,values:Record<string,unknown>)=>operation.send(action,{...values,expectedRevision:data.revision});
  const bankCard=bank&&!smsOnly&&<section className="rw-card ri-card"><h2>{t('Bank assistance')}</h2><strong>{bank.name}</strong><p>{t('Customer authorisation')}: {t(bank.authorisation?.state??'Not recorded')}</p>{bank.submissions[0]?<Status item={bank.submissions[0]}/>:<p className="rw-pill">{t('Website submission')}: {t('Not submitted')}</p>}<p>{t('Details to share')}: {t('Customer contact details')} · {t('Venture and plot details')}</p><div className="ri-documents">{bank.documents.filter(d=>d.current&&bank.selectedVersions.includes(d.current.id)).map(d=><div key={d.id}><span>{t(DOCUMENT_TYPES[d.type])} · {t('Version {number}',{number:d.current!.number})}</span>{d.current!.preview?<button className="lp-button lp-button-outline" onClick={()=>setPreview({type:d.type,version:d.current!})}>{t('View copy')}</button>:<small>{t('Document received. Preview unavailable.')}</small>}</div>)}</div>{!bank.selectedVersions.length&&<p>{t('No source documents selected.')}</p>}{bank.authorisation&&<details><summary>{t('View authorisation')}</summary><p>{when(bank.authorisation.at,locale)}</p><p>{t(BANK_AUTHORISATION_TEXT,{bank:bank.authorisation.bankName})}</p>{bank.authorisation.versions.map(v=><p key={v.id}>{t(DOCUMENT_TYPES[v.type])} · {t('Version {number}',{number:v.number})}</p>)}</details>}{bank.canAuthorise&&<div className="ri-consent"><p>{t(BANK_AUTHORISATION_TEXT,{bank:bank.name})}</p><button className="lp-button lp-button-gold" disabled={operation.busy||loading} onClick={()=>void send('authorise',{scope:bank.scope})}>{t('Authorise sharing with {bank}',{bank:bank.name})}</button></div>}{bank.canRevoke&&<details><summary>{t('Stop future sharing')}</summary><p>{t('Revocation stops unsent work. It cannot retract information already transmitted; contact our team about bank withdrawal.')}</p><button className="lp-button lp-button-outline" disabled={operation.busy||loading} onClick={()=>void send('revoke',{grantId:bank.authorisation!.id})}>{t('Revoke authorisation')}</button></details>}{!bank.preparationCurrent&&<p>{t('Our Sales team is preparing the selection for your review.')}</p>}{bank.manual.map(m=><p key={m.id}>{t(MANUAL_BANK_OUTCOMES[m.outcome])} · {when(m.at,locale)}</p>)}<History key={'bank'+revision} reference={reference} kind="bank"/></section>;
@@ -52,6 +54,7 @@ interface BankProps {
 
 export function BankAssistance(props:BankProps){
  const t=usePublicText(),{data,failed,refresh}=props.integration;
+ if(props.integration.denied)return <p role="alert">{t('You do not have access to these enquiry details.')}</p>;
  if(!data||failed)return <section className="ri-bank">
   <p role={failed?'alert':'status'}>{t(failed?'Integration status could not load.':'Loading request status…')}</p>
   {failed&&<button onClick={refresh}>{t('Retry')}</button>}
@@ -64,7 +67,8 @@ function BankDetails({sales,integration,plotNumber,disabled,prepare,requestAutho
  const {operation,loading,revision}=integration,{bank}=data,{reference,summary}=sales;
  const documents=sales.documents.filter(d=>d.current);
  const saved=sales.bank?.versions??[];
- const [selection,setSelection]=useState<string[]>(()=>saved.filter(v=>v.current).map(v=>v.id));
+ const [chosen,setSelection]=useState<string[]>(()=>saved.filter(v=>v.current).map(v=>v.id));
+ const selection=chosen.filter(id=>documents.some(v=>v.id===id));
  const [preview,setPreview]=useState<SalesDocumentVersion|null>(null);
  const [confirm,setConfirm]=useState(false),[manual,setManual]=useState(false),[evidence,setEvidence]=useState('');
  const origin=useRef<HTMLButtonElement|null>(null);
@@ -121,6 +125,6 @@ function BankDetails({sales,integration,plotNumber,disabled,prepare,requestAutho
   </>}
   <History key={revision} reference={reference} kind="bank"/>
   <Feedback operation={operation}/>
-  {preview&&<SalesDocumentPreview sales={sales} version={preview} onClose={()=>setPreview(null)}/>}
+  {preview&&documents.some(v=>v.id===preview.id)&&<SalesDocumentPreview sales={sales} version={preview} onClose={()=>setPreview(null)}/>}
  </section>;
 }

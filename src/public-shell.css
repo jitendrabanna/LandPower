@@ -34,7 +34,33 @@
 .lp-header .account-menu summary small {font:inherit;font-size:.75rem;line-height:1.5;margin-top:3px}
 .lp-header .account-avatar {width:32px;height:32px;font-size:.8rem;flex:none}
 .lp-header .account-menu>div {min-width:220px;top:calc(100% + 8px)}
-.lp-header :is(a,button,select,summary):focus-visible {outline:3px solid #795314;outline-offset:3px}
+/* Public controls only. Keep the native focus treatment in other workspaces. */
+.lp-site,.lp-campaign-modal {--lp-focus:#946611}
+.lp-site :is(a,button,select,summary,input,textarea):focus-visible,
+.lp-dialog.lp-campaign-modal :is(button,summary):focus-visible {
+  outline:2px solid var(--lp-focus);outline-offset:3px
+}
+.lp-site .lp-header .lp-brand {border-radius:10px}
+.lp-site .lp-header .lp-brand:focus-visible {outline-offset:0}
+.lp-site .lp-header-menu.is-open :is(a,button,summary):focus-visible {outline-offset:-3px}
+.lp-site .lp-header-menu.is-open .lp-header-visit:focus-visible {outline-color:#241c0f}
+.lp-site .lp-header-menu.is-open .lp-header-visit:hover:focus-visible {outline-color:white}
+.lp-site .lp-hero .lp-button:focus-visible {
+  outline-color:#fff;box-shadow:0 0 0 6px #17382e
+}
+/* Only the two programmatic, non-interactive reading targets. */
+.lp-site #lp-headline[tabindex="-1"]:focus,
+.lp-campaign-modal #cp-title[tabindex="-1"]:focus {outline:none}
+.lp-dialog.lp-campaign-modal .cp-close:focus-visible {
+  border-style:none;box-shadow:none;background:#fff6df;
+  outline:2px solid var(--lp-focus);outline-offset:-3px
+}
+.lp-campaign-modal {scroll-padding-block:68px 12px}
+@media(forced-colors:active){
+  .lp-site,.lp-campaign-modal {--lp-focus:Highlight}
+  .lp-site .lp-header-menu.is-open .lp-header-visit:is(:hover,:focus):focus-visible,
+  .lp-site .lp-hero .lp-button:focus-visible {outline-color:Highlight;box-shadow:none}
+}
 .lp-header[lang=te] {font-family:'Nirmala UI','Noto Sans Telugu','Gautami',sans-serif}
 .lp-header[lang=hi] {font-family:'Nirmala UI','Noto Sans Devanagari','Mangal',sans-serif}
 .lp-header[lang=or] {font-family:'Nirmala UI','Noto Sans Oriya','Kalinga',sans-serif}

@@ -5,7 +5,7 @@ import type { PropertyType } from './publicMarketing.ts';
  * These descriptions never determine inventory, prices, approvals or booking eligibility.
  */
 export const CONTENT_LINKS = {
-  company: '#company', leadership: '#company/leadership', testimonials: '#testimonials',
+  company: '#company', leadership: '#company/leadership',
   privacy: '#privacy-policy', terms: '#terms-and-conditions',
 } as const;
 
@@ -80,10 +80,18 @@ export const SERVICE_CONTENT: Record<PropertyType, {
   },
 };
 
+export const REVIEWS_HASH = '#reviews';
+
+/** The retired page ignored its fragment query. Keep the document path and search intact. */
+export function publicPageHash(hash: string, hasReviews: boolean) {
+  const path = hash.split('?')[0];
+  if (path === '#testimonials' || path === REVIEWS_HASH) return hasReviews ? REVIEWS_HASH : '#home';
+  return hash;
+}
+
 export function publicContentRoute(hash: string) {
   const path = hash.split('?')[0];
   if (path === CONTENT_LINKS.company || path === CONTENT_LINKS.leadership) return { kind: 'company', title: 'About & leadership', section: path === CONTENT_LINKS.leadership ? 'company-leadership' : undefined } as const;
-  if (path === CONTENT_LINKS.testimonials) return { kind: 'testimonials', title: 'Customer perspectives' } as const;
   if (path === CONTENT_LINKS.privacy) return { kind: 'privacy', title: 'Privacy Policy' } as const;
   if (path === CONTENT_LINKS.terms) return { kind: 'terms', title: 'Terms & Conditions' } as const;
   const service = path.slice('#services/'.length) as PropertyType;

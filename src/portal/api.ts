@@ -11,6 +11,7 @@ let authEpoch=0;
 export const advanceAuthEpoch=()=>{authEpoch++;if(typeof window!=='undefined')window.dispatchEvent(new Event('land-power-auth-epoch'));};
 export async function api<T>(path:string,body?:unknown,csrf?:string,signal?:AbortSignal):Promise<T>{
   const captured=authEpoch,protectedRequest=/^\/(inventory|campaigns|request-integrations|request-workspace|booking-request|website|admin|workspace|journey|customers|customer-directory|reservations|outcomes|recover|actions|sales|invitations|gallery)/.test(path);
+  if(!signal&&(path==='/session'||path==='/signin'||path==='/signout'||path.startsWith('/sales-workspace/')&&body===undefined))signal=AbortSignal.timeout(20000);
   let response:Response;
   try{response=await fetch('/api'+path,{signal,method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers:body===undefined?{}:{'Content-Type':'application/json',...(csrf?{'X-CSRF-Token':csrf}:{}),...verificationHeaders(path,body)},...(body===undefined?{}:{body:JSON.stringify(body)})});}
   catch{throw new HttpError(0,'Connection lost. Recover the original request before another save.');}
@@ -23,7 +24,8 @@ export async function api<T>(path:string,body?:unknown,csrf?:string,signal?:Abor
 }
 export async function apiBytes(path:string,signal?:AbortSignal):Promise<Blob>{
  const epoch=authEpoch;let response:Response;try{response=await fetch('/api'+path,{credentials:'same-origin',signal,cache:'no-store'});}catch{throw new HttpError(0,'Preview could not load. Please retry.');}
- if(!response.ok){if(response.status===401&&epoch===authEpoch)window.dispatchEvent(new Event('land-power-access-revoked'));throw new HttpError(response.status,'Document received. Preview unavailable.');}const blob=await response.blob();if(epoch!==authEpoch)throw new HttpError(499,'The signed-in account changed.');return blob;
+ if(epoch!==authEpoch)throw new HttpError(499,'The signed-in account changed.');
+ if(!response.ok){if(response.status===401)window.dispatchEvent(new Event('land-power-access-revoked'));throw new HttpError(response.status,'Document received. Preview unavailable.');}const blob=await response.blob();if(epoch!==authEpoch)throw new HttpError(499,'The signed-in account changed.');return blob;
 }
 export interface ServerCustomer {id:string;name:string;email:string;mobile:string;location:string|null;aadhaarLast4:string|null;panLast4:string|null;emailVerifiedAt?:string|null;phoneVerifiedAt?:string|null;createdAt?:string}
 export interface Session {canManageBotProtection?:boolean;canManageWhatsApp?:boolean;contact?:{accountId:string;email:string|null;mobile:string|null;emailVerifiedAt:string|null;phoneVerifiedAt:string|null;revision:number};id:string;name:string;role:AccountRole;csrf:string;accessRevision:number;modules:readonly WorkspaceModule[];permissions?:readonly string[];purchaseCount?:number;customer:ServerCustomer|null}

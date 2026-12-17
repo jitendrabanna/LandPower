@@ -1,3 +1,4 @@
+import {salesStaff} from '../src/domain/accountAccess.ts';
 import {permissionAllowed} from '../src/domain/accountPermissions.ts';
 import {ventureRoute} from '../src/domain/ventureRoutes.ts';
 import {resolveWebsitePublic} from '../src/domain/websiteReads.ts';
@@ -62,7 +63,7 @@ export class WebsiteViewService {
     const s=readState(JSON.stringify(await new JourneyService(this.service).state(db)));
     const p=s.catalog.plots.find(p=>p.id===plotId&&p.ventureId===ventureId);
     if(!p||!ventureRoute(ventureId))return fail(404,'Plot record not found.');
-    const privateDetails=actor.role!=='customer'&&['workspace','sales','documents','management'].some(m=>permissionAllowed(actor.role,actor.permission_overrides,m,'view'));
+    const privateDetails=actor.role!=='customer'&&['workspace','sales','documents','management'].some(m=>(m!=='sales'||salesStaff(actor.role))&&permissionAllowed(actor.role,actor.permission_overrides,m,'view'));
     const source=p.sourceRecord;
     return {ventureId,plotId,status:statusFor(p,s),privateDetails,
       source:source?{status:source.status,registrationDate:source.registrationDate||null,capturedAt:SOURCE_DATE,

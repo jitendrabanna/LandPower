@@ -1,7 +1,6 @@
 import { usePublicText } from './usePublicText.ts';
 import { CONTENT_LINKS, publicContentRoute, SERVICE_CONTENT } from '../domain/publicContent.ts';
 import { PROPERTY_CATEGORIES, projectsHash, PUBLIC_CONTACT } from '../domain/publicMarketing.ts';
-import { RIVER_ROUTE } from '../domain/gallery.ts';
 import { MarketingPhoto } from './MarketingPhoto.tsx';
 import { Icon } from './Icon.tsx';
 import { PublicLeadershipDetail } from './PublicLeadershipDetail.tsx';
@@ -37,11 +36,6 @@ function CompanyPage({ onVisit, leadership = false }: { onVisit: (context: strin
     <section id="company-leadership" tabIndex={-1} className="lp-content-leadership lp-container" aria-labelledby="company-leadership-title"><PublicLeadershipDetail primary={leadership} /><div className="lp-advisor-profile"><img src="/assets/land-power/strategy-advisor.jpg" width="300" height="360" alt={t("M. Jagannadha Rao")} loading="lazy" /><div><p className="lp-eyebrow">{t("Chief Strategy Advisor")}</p><AdvisorHeading>{t("M. Jagannadha Rao")}</AdvisorHeading><p className="lp-advisor-role">{t("Former Vice Chancellor, Adikavi Nannayya University")}</p><p>{t("He contributes academic leadership and strategic guidance to responsible development and community-minded decisions.")}</p></div></div></section>
     <div className="lp-container"><NextStep onVisit={onVisit} /></div>
   </article>;
-}
-
-function TestimonialsPage({ onVisit }: { onVisit: (context: string) => void }) {
-  const t=usePublicText();
-  return <article className="lp-content-page"><Breadcrumb title={t("Customer perspectives")} /><header className="lp-content-title lp-container"><p className="lp-eyebrow">{t("Customer perspectives")}</p><h1>{t('A place means more when it feels right.')}</h1><p className="lp-content-lead">{t("A perspective shared by a Land Power customer.")}</p></header><section className="lp-customer-story lp-container" aria-labelledby="customer-story-name"><div className="lp-customer-portrait"><img src="/assets/land-power/customer.webp" width="600" height="600" alt={t("Sri Mantri Rajasekhar Garu")} /><span>{t("In his own words")}</span></div><figure><p className="lp-eyebrow">{t("Nature & possibility")}</p><blockquote>{t("“I loved the concept of investing in a property surrounded by nature. LAND POWER offers something genuinely different.”")}</blockquote><figcaption><h2 id="customer-story-name">{t("Sri Mantri Rajasekhar Garu")}</h2><p>{t('National INTUC Secretary & State INTUC General Secretary')}</p></figcaption></figure></section><section className="lp-content-intro lp-container"><div><p className="lp-eyebrow">{t("Find your own perspective")}</p><h2>{t('See the place. Ask your questions.')}</h2></div><div><p>{t("A customer’s experience is personal. A site visit lets you consider the setting, access and layout for yourself, with time to discuss the details that matter to you.")}</p><p>{t("Explore the current venture information and request the relevant project documents before deciding.")}</p><a className="lp-text-link" href={RIVER_ROUTE}>{t("Explore River Oaks Phase-II")}</a></div></section><div className="lp-container"><NextStep onVisit={onVisit} /></div></article>;
 }
 
 function ServicePage({ service, onVisit }: { service: keyof typeof SERVICE_CONTENT; onVisit: (context: string) => void }) {
@@ -80,7 +74,6 @@ function PolicyPage({ kind }: { kind: 'privacy' | 'terms' }) {
 
 export function PublicContent({ route, onVisit }: { route: ContentRoute; onVisit: (context: string) => void }) {
   if (route.kind === 'company') return <CompanyPage onVisit={onVisit} leadership={route.section === 'company-leadership'} />;
-  if (route.kind === 'testimonials') return <TestimonialsPage onVisit={onVisit} />;
   if (route.kind === 'service') return <ServicePage key={route.service} service={route.service} onVisit={onVisit} />;
   return <PolicyPage kind={route.kind} />;
 }

@@ -72,8 +72,8 @@ export function createHeaderLocalePreference(storage: () => Pick<Storage, 'getIt
 
 export function activePublicSection(hash: string): PublicSection | undefined {
   const path = hash.split('?')[0];
-  if (!path || path === '#home') return 'home';
+  if (!path || path === '#home' || path === '#reviews') return 'home';
   if (/^#(?:projects|developments|services)(?:\/|$)/.test(path)) return 'projects';
-  if (/^#(?:about|company|testimonials)(?:\/|$)/.test(path)) return 'about';
+  if (/^#(?:about|company)(?:\/|$)/.test(path)) return 'about';
   return path === '#gallery' ? 'gallery' : path === '#contact' ? 'contact' : undefined;
 }

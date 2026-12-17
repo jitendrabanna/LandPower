@@ -1,5 +1,5 @@
 import {Icon} from '../components/Icon.tsx';
-import {useEffect,useId,useRef,useState} from 'react';
+import {useId,useState} from 'react';
 import type {ReactNode} from 'react';
 import {usePublicText} from '../components/usePublicText.ts';
 import {salesBookingPlotNumber} from '../domain/salesWorkspace.ts';
@@ -8,35 +8,30 @@ import type {Session} from './api.ts';
 import {BankAssistance,IntegrationView,useIntegration} from './RequestIntegrations.tsx';
 
 interface SalesTabsProps {
- session:Session; sales:SalesWorkflowDetail; onRevoked:()=>void; refreshKey:number; bankView:boolean;conversationKey:number;
- conversation:ReactNode; documents:ReactNode; activity:ReactNode;
+ session:Session; sales:SalesWorkflowDetail; onRevoked:()=>void; refreshKey:number; bankView:boolean;
+ conversation:ReactNode; documents:(onActivity:()=>void)=>ReactNode; activity:ReactNode;
  disabled:boolean; prepare:(versions:string[])=>void; requestAuthorisation:()=>void;
 }
 
-export function SalesTabs({session,sales,onRevoked,refreshKey,bankView,conversationKey,conversation,documents,activity,disabled,prepare,requestAuthorisation}:SalesTabsProps){
+export function SalesTabs({session,sales,onRevoked,refreshKey,bankView,conversation,documents,activity,disabled,prepare,requestAuthorisation}:SalesTabsProps){
  const t=usePublicText(),id=useId(),[current,setCurrent]=useState('Conversation');
- const focusKey=useRef(conversationKey);
- useEffect(()=>{
-  if(focusKey.current!==conversationKey&&!bankView){
-   setCurrent('Conversation');focusKey.current=conversationKey;
-   requestAnimationFrame(()=>document.getElementById(id+'-panel-0')?.querySelector('select')?.focus());
-  }
- },[conversationKey,bankView,id]);
  const {reference}=sales;
- const integration=useIntegration(session,reference,onRevoked,refreshKey);
+ const integration=useIntegration(session,reference,onRevoked,refreshKey,sales.canChange);
  const plotNumber=salesBookingPlotNumber(sales.summary);
  const tabs=[
   {label:'Conversation',content:<>{conversation}{sales.approval&&sales.documents.some(v=>v.current)&&
    <button type="button" className="ba-files-link" onClick={()=>{select('Documents');document.getElementById(id+'-tab-1')?.focus();}}>
     <Icon name="receipt"/>{t('Documents')} · {sales.documents.filter(v=>v.current).length}<span>{t('View documents')}</span><Icon name="chevron"/>
    </button>}</>},
-  {label:'Documents',content:documents},
-  ...(plotNumber?[{label:'Bank Assistance',content:<BankAssistance sales={sales} integration={integration}
+  ...(sales.canChange||sales.canViewDocuments?[{label:'Documents',content:documents(()=>{
+   select('Activity');document.getElementById(id+'-tab-'+tabs.findIndex(tab=>tab.label==='Activity'))?.focus();
+  })}]:[]),
+  ...(sales.canChange&&plotNumber?[{label:'Bank Assistance',content:<BankAssistance sales={sales} integration={integration}
    plotNumber={plotNumber} disabled={disabled} prepare={prepare} requestAuthorisation={requestAuthorisation}/> }]:[]),
   {label:'Activity',content:activity},
-  {label:'SMS history',content:<IntegrationView summary smsOnly reference={reference} integration={integration} refreshKey={refreshKey}/>},
+  ...(sales.canChange?[{label:'SMS history',content:<IntegrationView summary smsOnly reference={reference} integration={integration} refreshKey={refreshKey}/>}]:[]),
  ];
- const active=bankView&&plotNumber?'Bank Assistance':current;
+ const active=bankView&&plotNumber&&sales.canChange?'Bank Assistance':tabs.some(tab=>tab.label===current)?current:'Conversation';
  const select=(label:string)=>{
   const bank=label==='Bank Assistance';
   if(!bank)setCurrent(label);

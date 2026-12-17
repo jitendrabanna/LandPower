@@ -15,6 +15,7 @@ const errors:Record<string,string>={
  approval_stale:'This request changed. Refresh and review the latest revision.',
  approval_reason:'Enter a reason for returning or rejecting this request.',
  approval_unavailable:'The plot is no longer available for booking.',
+ approval_receipt:'Booking receipt acknowledgement is required.',
  approval_identity:'Check the customer name, mobile number and email.',
  approval_self:'A different administrator must review this submission.',
  approval_access:'Your current access cannot open this workspace. Choose an assigned module.',

@@ -9,7 +9,7 @@ import {api,HttpError} from './api.ts';
 import {usePublicText} from '../components/usePublicText.ts';
 import {useHeaderLocale} from '../components/useHeaderLocale.ts';
 import {useRequestAction} from './useRequestAction.ts';
-import {DOCUMENT_TYPES,DOCUMENT_INSTRUCTIONS,REQUEST_MESSAGE_TEMPLATES,REQUEST_FILE_LIMIT} from '../domain/requestWorkspace.ts';
+import {DOCUMENT_TYPES,DOCUMENT_INSTRUCTIONS,SALES_MESSAGES,REQUEST_MESSAGE_TEMPLATES,REQUEST_FILE_LIMIT} from '../domain/requestWorkspace.ts';
 import type {RequestDetail,RequestDocument,RequestDocumentVersion,DocumentType,DocumentInstruction,MessagePage,DisplayMessage,RequestTemplateId,ActivityPage,RequestAcknowledgement} from '../domain/requestWorkspace.ts';
 import type {HeaderLocale} from '../domain/headerLocale.ts';
 import {RequestDialog} from './RequestDialog.tsx';
@@ -17,16 +17,18 @@ import {BrandLockup} from '../components/BrandLockup.tsx';
 import '../request-workspace.css';
 const Viewer=lazy(()=>import('./RequestDocumentViewer.tsx').then(m=>({default:m.RequestDocumentViewer})));
 const date=(value:string,locale:HeaderLocale)=>new Intl.DateTimeFormat(({en:'en-IN',te:'te-IN',hi:'hi-IN',or:'or-IN'})[locale],{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}).format(new Date(value))+' IST';
-const errorText:Record<string,string>={document_size:'Choose a document no larger than 10 MiB.',document_type:'Choose a PDF, JPEG or PNG document.',document_invalid:'This document is corrupt, protected or unsupported. Use a plain PDF of up to 20 pages or a single JPEG/PNG image.',document_stale:'The document changed. Refresh before continuing.',request_closed:'This request is closed. Its history remains available.',message_template:'Choose an available message.',document_requirement:'Choose documents and an instruction.',request_identity:'Recover the original operation before another save.'};
+const errorText:Record<string,string>={message_unavailable:'This message is unavailable.',request_stale:'Refresh this request and try again.',document_size:'Choose a document no larger than 10 MiB.',document_type:'Choose a PDF, JPEG or PNG document.',document_invalid:'This document is corrupt, protected or unsupported. Use a plain PDF of up to 20 pages or a single JPEG/PNG image.',document_stale:'The document changed. Refresh before continuing.',request_closed:'This request is closed. Its history remains available.',message_template:'Choose an available message.',document_requirement:'Choose documents and an instruction.',request_identity:'Recover the original operation before another save.'};
 type RenderConversation=(messages:DisplayMessage[],controls:ReactNode,picker:ReactNode)=>ReactNode;
 export function RequestWorkspace({session,reference,onRevoked,onSaved,embedded=false,renderSales,renderConversation,refreshKey=0}:{
  renderConversation?:RenderConversation;
  renderSales?:(conversation:ReactNode,activity:ReactNode,requestAuthorisation:()=>void,blocked:boolean)=>ReactNode;
  refreshKey?:number;embedded?:boolean;session:Session;reference:string;onRevoked:()=>void;onSaved?:()=>void}){
  const t=usePublicText(),[locale]=useHeaderLocale(),[detail,setDetail]=useState<RequestDetail|null>(null),[revision,setRevision]=useState(0),[failed,setFailed]=useState(false),[loading,setLoading]=useState(true),[copied,setCopied]=useState(false),[ack,setAck]=useState(false),[preview,setPreview]=useState<{type:DocumentType;version:RequestDocumentVersion}|null>(null);
+ const [denied,setDenied]=useState(false);
  const refresh=()=>{setRevision(n=>n+1);onSaved?.();},operation=useRequestAction(session,reference,refresh);
- useEffect(()=>{let live=true;setLoading(true);setFailed(false);void api<RequestDetail>('/request-workspace/detail?reference='+encodeURIComponent(reference)).then(r=>{if(live)setDetail(r);}).catch(e=>{if(live){setFailed(true);if(e instanceof HttpError&&[401,403].includes(e.status))onRevoked();}}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[reference,revision,refreshKey,session.id,session.accessRevision,onRevoked]);
+ useEffect(()=>{if(denied)return;let live=true;setLoading(true);setFailed(false);void api<RequestDetail>('/request-workspace/detail?reference='+encodeURIComponent(reference)).then(r=>{if(live)setDetail(r);}).catch(e=>{if(live){setFailed(true);setDetail(null);setDenied(e instanceof HttpError&&e.status===403);}}).finally(()=>{if(live)setLoading(false);});return()=>{live=false;};},[reference,revision,refreshKey,session.id,session.accessRevision,denied]);
  useEffect(()=>{const clear=()=>{setPreview(null);setDetail(null);setAck(false);};window.addEventListener('land-power-auth-epoch',clear);return()=>window.removeEventListener('land-power-auth-epoch',clear);},[]);
+ if(denied)return <p role="alert">{t('You do not have access to these enquiry details.')}</p>;
  if(!detail)return <section className="rw-workspace"><p role={failed?'alert':'status'}>{t(failed?'Your requests could not load. Please retry.':'Loading your requests…')}</p>{failed&&<button onClick={refresh}>{t('Retry')}</button>}</section>;
  const r=detail.summary,next=detail.documents.find(d=>d.id===detail.nextDocumentId);
  const blocked=operation.busy||embedded&&(loading||failed);
@@ -63,6 +65,28 @@ function VersionHistory({reference,documentId,open}:{reference:string;documentId
  useEffect(()=>{live.current=true;void load();return()=>{live.current=false;};},[load]);
  return <div className="rw-versions">{failed&&<p role="alert">{t('Records could not load. Please retry.')} <button onClick={()=>void load()}>{t('Retry')}</button></p>}{rows.map(v=><p key={v.id}>{t('Version {number}',{number:v.number})} · {t(v.review)} {v.preview?<button onClick={()=>open(v)}>{t('View')}</button>:t('Document received. Preview unavailable.')}</p>)}{next!==null&&<button onClick={()=>void load(next)}>{t('Load earlier')}</button>}</div>;
 }
+function SalesMessagePicker({target,busy,send}:{target:RequestDetail['manualMessaging'];busy:boolean;send:Send}){
+ const t=usePublicText(),[choice,choose]=useState<keyof typeof SALES_MESSAGES|''>(''),[confirm,setConfirm]=useState(false);
+ const enabled=target?.available&&choice&&(choice!=='sales-booking-receipt'||target.receipt);
+ return <div className="sd-message">
+  <label>{t('Choose a message')}
+   <select disabled={busy} value={choice} onChange={e=>choose(e.target.value as typeof choice)}>
+    <option value="">{t('Choose a message')}</option>
+    {Object.entries(SALES_MESSAGES).map(([id,m])=><option key={id} value={id} disabled={id==='sales-booking-receipt'&&!target?.receipt}>{t(m.text)}</option>)}
+   </select>
+  </label>
+  {choice&&<p className="sd-selected-message">{t(SALES_MESSAGES[choice].text)}</p>}
+  <p className="rw-note">{t(!target?.available?'No active My Requests inbox.':!target.receipt?'The receipt message requires a recorded booking receipt.':'Only the selected message will be sent to the customer.')}</p>
+  <button className="lp-button lp-button-outline" disabled={busy||!enabled} onClick={()=>setConfirm(true)}>{t('Send')}</button>
+  {confirm&&choice&&<RequestDialog title={t('Send to My Requests?')} closeLabel={t('Close')} onClose={()=>setConfirm(false)}>
+   <div className="sd-confirm"><p>{t(SALES_MESSAGES[choice].text)}</p>
+    <div className="rw-row-actions"><button className="lp-button lp-button-outline" onClick={()=>setConfirm(false)}>{t('Cancel')}</button>
+     <button className="lp-button lp-button-gold" disabled={busy||!enabled} onClick={()=>{
+      setConfirm(false);void send('sales-message',{templateId:choice,expectedRevision:target?.revision});
+     }}>{t('Send')}</button></div></div>
+  </RequestDialog>}
+ </div>;
+}
 function MessagePicker({templates,customer,embedded,busy,send}:{templates:RequestTemplateId[];customer:boolean;embedded:boolean;busy:boolean;send:Send}){
  const t=usePublicText(),[selected,setSelected]=useState('');
  // Bank consent is requested only through the dedicated Bank Assistance action.
@@ -88,7 +112,7 @@ export function useRequestMessages(reference:string,revision:number){
 }
 function Conversation({reference,detail,revision,busy,send,embedded,renderConversation}:{renderConversation?:RenderConversation;embedded:boolean;reference:string;detail:RequestDetail;revision:number;busy:boolean;send:Send}){
  const t=usePublicText(),[locale]=useHeaderLocale(),{data,controls}=useRequestMessages(reference,revision);
- const picker=detail.canWrite?<MessagePicker templates={detail.templates} customer={detail.role==='customer'} embedded={embedded} busy={busy} send={send}/>:null;
+ const picker=detail.canWrite?embedded&&detail.role==='sales'?<SalesMessagePicker key={detail.manualMessaging?.revision} target={detail.manualMessaging} busy={busy} send={send}/>:<MessagePicker templates={detail.templates} customer={detail.role==='customer'} embedded={embedded} busy={busy} send={send}/>:null;
  if(renderConversation)return renderConversation(data?.items??[],controls,picker);
  return <section className="rw-card rw-conversation"><h2>{t('Conversation')}</h2>{controls}<div className="rw-message-list">{data?.items.map(m=><article key={m.id} className={'rw-message '+(m.author===detail.role?'own':'')}><strong>{t(m.author==='system'?'System':m.author==='sales-recorded'?'Sales-recorded note':m.author==='history'?'Earlier message':m.author==='sales'?'Sales team':m.author===detail.role?'You':'Customer')}</strong><time dateTime={m.at}>{embedded?salesTimestamp(m.at,locale):date(m.at,locale)}</time>{m.body?<p lang={m.language??undefined}>{m.body}</p>:<p>{t('Message received. Display unavailable.')}</p>}<small>{t(m.state)}{m.source!=='Website'?' · '+t(m.source):''}</small></article>)}</div>{detail.canWrite&&<><div className="rw-quick">{(['customer-update','customer-uploaded','customer-callback'] as RequestTemplateId[]).filter(id=>detail.templates.includes(id)).map(id=><button key={id} className="lp-button lp-button-outline" disabled={busy} onClick={()=>void send('message',{templateId:id})}>{t(id==='customer-update'?'Ask for an update':id==='customer-uploaded'?'Documents uploaded':'Request a callback')}</button>)}</div>{picker}</>}</section>;
 }

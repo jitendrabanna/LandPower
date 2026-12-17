@@ -7,7 +7,12 @@ export const DOCUMENT_TYPES={aadhaar:'Aadhaar document',pan:'PAN document',recei
 export type DocumentType=keyof typeof DOCUMENT_TYPES;
 export const DOCUMENT_INSTRUCTIONS={clear:'Please upload a clear copy of the requested document.',complete:'Please include all relevant pages of the requested document.',receipt:'Please upload the payment proof requested by Sales. This does not confirm payment.',supporting:'Please upload the supporting document discussed with our team.'} as const;
 export type DocumentInstruction=keyof typeof DOCUMENT_INSTRUCTIONS;
+export const SALES_MESSAGES={
+ 'sales-booking-receipt':{role:'sales',text:'Booking amount received.'},
+ 'sales-next-steps':{role:'sales',text:'Our Sales team will contact you to discuss next steps.'},
+} as const;
 export const REQUEST_MESSAGE_TEMPLATES={
+ ...SALES_MESSAGES,
  'customer-update':{role:'customer',text:'Please update me on my request.'},
  'customer-uploaded':{role:'customer',text:'I have uploaded the requested documents.'},
  'customer-help':{role:'customer',text:'I need help uploading a document.'},
@@ -26,10 +31,10 @@ export interface RequestSummary {reference:string;venture:{id:string|null;name:s
 export interface RequestList {items:RequestSummary[];next:number|null;historicalCount:number}
 export interface RequestDocumentVersion {id:string;number:number;size:number;mime:string;pages:number;createdAt:string;review:DocumentState;preview:{id:string;mime:string;pages:number;approvedAt:string}|null}
 export interface RequestDocument {id:string;type:DocumentType;instruction:DocumentInstruction;language:HeaderLocale;state:DocumentState;revision:number;requestedAt:string;current:RequestDocumentVersion|null;versionCount:number;canUpload:boolean}
-export interface RequestDetail {summary:RequestSummary;customerName:string;plotFacts:{area:number;facing:string;road:number;availability:string}|null;role:'customer'|'sales';canManage:boolean;canWrite:boolean;documents:RequestDocument[];templates:RequestTemplateId[];nextDocumentId:string|null}
+export interface RequestDetail {manualMessaging?:{revision:number;available:boolean;receipt:boolean};summary:RequestSummary;customerName:string;plotFacts:{area:number;facing:string;road:number;availability:string}|null;role:'customer'|'sales';canManage:boolean;canWrite:boolean;documents:RequestDocument[];templates:RequestTemplateId[];nextDocumentId:string|null}
 export interface DisplayMessage {id:string;at:string;author:'customer'|'sales'|'system'|'sales-recorded'|'history';language:HeaderLocale|null;body:string|null;state:'Published'|'Received for review';source:'Website'|'Telephone'|'In person'|'External correspondence'|'Earlier history';approvalRevision?:number}
 export interface MessagePage {items:DisplayMessage[];next:number|null}
 export interface ActivityPage {items:{id:string;at:string;kind:string;documentType?:DocumentType}[];next:number|null}
-export interface RequestAction {operationId:string;reference:string;action:'request-documents'|'upload'|'review'|'message';data:Record<string,unknown>;language:HeaderLocale}
+export interface RequestAction {operationId:string;reference:string;action:'request-documents'|'upload'|'review'|'message'|'sales-message';data:Record<string,unknown>;language:HeaderLocale}
 export interface RequestActionResult {reference:string;id:string;filename?:string;removed?:boolean;unchanged?:boolean}
 export interface RequestAcknowledgement {reference:string;submittedAt:string;customerName:string;venture:string;plot:string|null;funding:RequestFunding|null;preferredBank:string|null;campaign:RequestCampaign|null;language:HeaderLocale}

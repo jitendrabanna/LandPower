@@ -16,7 +16,8 @@ export function salesFilename({type,sequence,extension}:SalesDocumentName){
  return SALES_DOCUMENT_NAMES[type]+(type==='supporting'?' '+sequence:'')+'.'+extension;
 }
 export interface SalesDocumentVersion extends SalesDocumentName {
- id:string;documentId:string;number:number;current:boolean;removed:boolean;
+ id:string;documentId:string;number:number;current:boolean;canDelete:boolean;removed:boolean;
  uploadedBy:string;createdAt:string;size:number;pages:number;remarks:string;privateUpload:boolean;
 }
-export interface SalesDocumentEvent extends SalesDocumentName {number:number}
+export interface SalesDocumentEvent extends SalesDocumentName {number:number;documentId:string;reference:string}
+export const salesDocumentRef=(id:string)=>'DOC-'+id.slice(0,8).toUpperCase();

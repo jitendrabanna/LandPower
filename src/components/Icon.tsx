@@ -39,6 +39,7 @@ const paths = {
   close: <><path d="m6 6 12 12M18 6 6 18"/></>,
   bank: <><path d="m12 3 10 6H2zm-8 8v8m5-8v8m6-8v8m5-8v8M2 21h20"/></>,
   card: <><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/></>,
+  trash: <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>,
   upload: <path d="M12 16V3M6 9l6-6 6 6M3 15v6h18v-6"/>,
   image: <><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></>,
   receipt: <><path d="M14 2H5v20h14V7zM14 2v6h5M8 12h8m-8 4h8"/></>,

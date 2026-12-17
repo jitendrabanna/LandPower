@@ -120,7 +120,7 @@ test('Booking approval invalidates an open editor and a pending proposal without
   const d=await f.sales.detail(s.sales,reference);
   await bookings.change(s.sales,c.sales,{reference,operationId:randomUUID(),action:'submit',language:'en',data:{
    expectedRevision:d.revision,revision:0,booking:null,plotRevision:d.approval!.plotRevision,received:true,remarks:'',
-   identity:{name:'Example buyer',email:'buyer@example.invalid',mobile:'+910000000050'}}});
+   identity:{name:'Example buyer'}}});
   await inventory.change(s.inventory,c.inventory,body(p,{road:'55'},'submit'));
   const decision=(await f.sales.detail(s.admin,reference)).approval!,last=decision.history[0];
   const approve=(plotRevision:number)=>bookings.change(s.admin,c.admin,{reference,operationId:randomUUID(),action:'approve',language:'en',data:{

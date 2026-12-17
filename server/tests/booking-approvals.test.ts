@@ -23,12 +23,12 @@ test('Booking approval protects the submitted snapshot and books exactly one plo
    contextToken:(await f.booking.guestContext(palm,plotId)).contextToken,funding:'bank',language:'en',sourceRoute:'/',
    name:'Sample guest '+n,mobile:'+91000000001'+n,callingCode:'+91',email:''},randomUUID())).reference;
   const a=await guest(1),b=await guest(2),held=await guest(3,f.plot.id);
-  const submission=async(reference:string,name:string,received=false)=>{
+  const submission=async(reference:string,name:string,received=true)=>{
    const d=await f.sales.detail(s.sales,reference),approval=d.approval!,last=approval.history[0];
    assert.ok(approval.canSubmit);
    return {reference,operationId:randomUUID(),action:'submit',language:'en',data:{
     expectedRevision:d.revision,revision:last?.revision??0,booking:last?.reference??null,plotRevision:approval.plotRevision,
-    received,remarks:'Confidential note',identity:{name,email:'edited@example.invalid',mobile:'+910000000050'}}};
+    received,remarks:'Confidential note',identity:{name}}};
   };
   const decide=async(reference:string,action='approve',remarks='')=>{
    const d=(await f.sales.detail(s.admin,reference)).approval!,last=d.history[0];
@@ -40,6 +40,8 @@ test('Booking approval protects the submitted snapshot and books exactly one plo
   assert.equal((await queue()).total,0);
   await assert.rejects(change(one));
   await assert.rejects(change({...one,actor:'sales'},'sales'));
+  await assert.rejects(change(await submission(a,'Edited guest',false),'sales'),/receipt/);
+  await assert.rejects(change({...one,data:{...one.data,identity:{name:'Edited guest',mobile:'+910000000050'}}},'sales'));
   const result=await change(one,'sales');
   assert.deepEqual(await change(one,'sales'),result);
   await assert.rejects(change({...one,operationId:randomUUID()},'sales'));
@@ -50,7 +52,7 @@ test('Booking approval protects the submitted snapshot and books exactly one plo
   assert.ok((await f.website.browse(palm)).facts[id].bookable);
   const d=await api.review(s.admin,booking),v=d.approval!.history[0];
   assert.equal(v.identity.name,'Edited guest');assert.equal(d.contact.name,'Sample guest 1');
-  assert.equal(v.received,false);assert.deepEqual(v.versions,[]);assert.equal(v.funding,'bank');
+  assert.equal(v.received,true);assert.equal(v.identity.email,d.contact.email);assert.equal(v.identity.mobile,d.contact.mobile);assert.deepEqual(v.versions,[]);assert.equal(v.funding,'bank');
   const stale=await decide(a);
   for(const who of ['sales','management','customer','marketing']){
    await assert.rejects(api.review(s[who],booking));await assert.rejects(api.queue(s[who],c[who],{}));
@@ -128,7 +130,7 @@ test('Booking approval protects the submitted snapshot and books exactly one plo
  }finally{await f.close();}
 });
 
-test('the migration runner installs and rechecks v23, v24 and v25 on a disposable local database',async()=>{
+test('the migration runner installs and rechecks v23 through v26 on a disposable local database',async()=>{
  const owner=new URL(process.env.MIGRATION_DATABASE_URL!),app=new URL(process.env.DATABASE_URL!);
  for(const url of [owner,app])assert.ok(['localhost','127.0.0.1','[::1]'].includes(url.hostname));
  const name='radiant_integration_test_'+randomUUID().replaceAll('-','');
@@ -145,6 +147,7 @@ test('the migration runner installs and rechecks v23, v24 and v25 on a disposabl
    assert.ok(versions.rows.some(r=>r.version===23));
    assert.ok(versions.rows.some(r=>r.version===24));
    assert.ok(versions.rows.some(r=>r.version===25));
+   assert.ok(versions.rows.some(r=>r.version===26));
    await run();
    assert.deepEqual((await db.query('SELECT version,checksum,applied_at FROM rt_schema ORDER BY version')).rows,versions.rows);
    for(const table of ['rt_inventory_actions','rt_booking_approvals','rt_booking_submissions','rt_booking_files','rt_booking_decisions','rt_confirmed_bookings']){
@@ -171,7 +174,7 @@ test('queue pagination, counts and order use current revisions across multiple e
     contextToken:(await f.booking.guestContext(ventureId,plotId)).contextToken,funding:'own',language:'en',sourceRoute:'/',callingCode:'+91'},randomUUID());
    const d=await f.sales.detail(sessions.sales,reference);
    const result=await api.change(sessions.sales,csrf.sales,{reference,action:'submit',operationId:randomUUID(),language:'en',
-    data:{identity,booking:null,revision:0,expectedRevision:d.revision,received:true,remarks:'',plotRevision:d.approval!.plotRevision}});
+    data:{identity:{name:identity.name},booking:null,revision:0,expectedRevision:d.revision,received:true,remarks:'',plotRevision:d.approval!.plotRevision}});
    refs.push(result.booking);
   }
   const page=(page:number)=>api.queue(sessions.admin,csrf.admin,{page,venture:ventureId,search:'queue buyer'});

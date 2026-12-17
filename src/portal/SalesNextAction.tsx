@@ -2,11 +2,12 @@ import {useEffect,useState} from 'react';
 import {Icon} from '../components/Icon.tsx';
 import {useHeaderLocale} from '../components/useHeaderLocale.ts';
 import {usePublicText} from '../components/usePublicText.ts';
-import {FORMAT_LOCALES} from '../domain/publicLocale.ts';
-import {followupStatus} from '../domain/salesTime.ts';
+import {publicDate} from '../domain/publicLocale.ts';
+import {followupStatus,istInput,istTimestamp} from '../domain/salesTime.ts';
 import type {FollowupStatus} from '../domain/salesTime.ts';
 import type {SalesWorkflowDetail} from '../domain/salesWorkspace.ts';
-import {responseLabel} from './SalesConversation.tsx';
+import {salesTimestamp} from './salesDates.ts';
+import type {ReactNode} from 'react';
 
 export function useSalesMinute(){
  const [now,setNow]=useState(Date.now);
@@ -32,70 +33,48 @@ export function FollowupBadge({status}:{status:FollowupStatus}){
  </span>;
 }
 
-function Remarks({text}:{text:string}){
- const t=usePublicText(),[expanded,setExpanded]=useState(false);
- const preview=Array.from(text.split('\n').slice(0,4).join('\n')).slice(0,220).join('');
- return <div className="sw-last-note">
-  <strong><Icon name="chat"/>{t('Sales remarks')}</strong>
-  <p className="sw-remarks">{expanded||preview===text?text:preview+'…'}</p>
-  {preview!==text&&<button className="text-button" aria-expanded={expanded}
-   onClick={()=>setExpanded(!expanded)}>{t(expanded?'Show less':'Show more')}</button>}
- </div>;
+
+export interface ScheduleDraft {revision:string;value:string;clear:boolean}
+export function SalesNextAction({data,editable,busy,draft,change,save,feedback}:{
+ data:SalesWorkflowDetail;editable:boolean;busy:boolean;draft:ScheduleDraft|null;
+ change:(value:ScheduleDraft|null)=>void;save:(nextAt:string|null,revision:string)=>void;feedback:ReactNode;
+}){
+ const [locale]=useHeaderLocale(),t=usePublicText(),now=useSalesMinute();
+ const {scheduledNext:nextAt,scheduledDate:nextDate}=data;
+ const status=followupStatus({nextAt,nextDate,completed:data.completed},now);
+ const initial=nextAt?istInput(nextAt):nextDate?nextDate+'T09:00':'';
+ const proposed=draft&&!draft.clear?istTimestamp(draft.value):null;
+ const invalid=!!draft&&!draft.clear&&(!proposed||Date.parse(proposed)<=now);
+ return <details open className="sd-fold sw-paper sd-next">
+  <summary><Icon name="calendar"/><span>{t('Next Action')}</span><FollowupBadge status={status}/><Icon name="chevron"/></summary>
+  <div className="sd-due">
+   <div><small>{t('Next follow-up')}</small>
+    <strong>{nextAt?salesTimestamp(nextAt,locale):nextDate?publicDate(locale,nextDate)+' IST':t(data.nextAction)}</strong></div>
+   {editable&&!draft&&<button className="text-button" disabled={busy}
+    onClick={()=>change({revision:data.revision,value:initial,clear:false})}>{t(nextAt||nextDate?'Reschedule':'Schedule')}</button>}
+  </div>
+  {draft&&editable&&<form onSubmit={e=>{
+   e.preventDefault();if(!invalid&&!busy)save(proposed,draft.revision);
+  }}>
+   <label>{t('Next follow-up')} (IST)<input type="datetime-local" required={!draft.clear} value={draft.clear?'':draft.value}
+    disabled={busy} aria-invalid={invalid} onChange={e=>change({...draft,value:e.target.value,clear:false})}/></label>
+   {invalid&&draft.value&&<p role="alert">{t('Choose a future follow-up time.')}</p>}
+   {draft.clear&&<p role="status">{t('Save to clear this schedule.')}</p>}
+   <div className="sd-actions">
+    {(nextAt||nextDate)&&!draft.clear&&<button type="button" disabled={busy} className="text-button" onClick={()=>change({...draft,clear:true})}>{t('Clear')}</button>}
+    <button type="button" className="text-button" disabled={busy} onClick={()=>change(null)}>{t('Cancel')}</button>
+    <button className="lp-button lp-button-gold" disabled={busy||invalid||!draft.clear&&!!nextAt&&draft.value===initial}>{t('Save Schedule')}</button>
+   </div>
+  </form>}
+  {feedback}
+ </details>;
 }
 
-export function SalesNextAction({data}:{data:SalesWorkflowDetail}){
- const t=usePublicText(),[locale]=useHeaderLocale(),now=useSalesMinute();
- const {scheduledNext:nextAt,scheduledDate:nextDate,lastInteraction:event,lastContact,completed,contact}=data;
- const status=followupStatus({nextAt,nextDate,completed},now);
- const day=nextAt||nextDate;
- const options={numberingSystem:'latn',timeZone:'Asia/Kolkata'};
- const contactTime=(at:string)=>new Intl.DateTimeFormat(FORMAT_LOCALES[locale],{...options,
-  day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true,
- }).format(new Date(at)).replace(/\b(am|pm)\b/i,part=>part.toUpperCase())+'\u00a0IST';
- const mobile=contact.mobile?.replace(/[\s()-]/g,'');
- const phone=/^\+?\d+$/.test(mobile)?mobile:'';
- const email=contact.email?.trim();
- const lastLabel=event?.outcome==='No answer'?'Last attempt':event?.outcome==='Other'?'Last interaction':'Last contact';
- const title=<><h2><Icon name="calendar"/>{t('Next action')}</h2><FollowupBadge status={status}/></>;
- const content=<>
-  {day&&<div className="sw-appointment">
-   <strong>{t('Next follow-up')}</strong>
-   <time dateTime={day}>
-    {new Intl.DateTimeFormat(FORMAT_LOCALES[locale],{...options,weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date(day))}
-    {nextAt&&<span>{new Intl.DateTimeFormat(FORMAT_LOCALES[locale],{...options,hour:'numeric',minute:'2-digit',hour12:true}).format(new Date(nextAt)).toUpperCase()} IST</span>}
-   </time>
-  </div>}
-  {!event&&data.summary.progress==='New'&&<strong>{t('Contact the customer')}</strong>}
-  {!['Contact the customer about the next steps.','Follow up at the scheduled time.'].includes(data.nextAction)&&<p>{t(data.nextAction)}</p>}
-  {data.summary.campaign&&<p className="sw-campaign">{t('Applicable campaign · {percentage}%',{percentage:data.summary.campaign.percentage})}</p>}
-  <dl>
-   {event&&<>
-    <div><dt>{t(lastLabel)}</dt><dd>{contactTime(event.contactAt)}</dd></div>
-    <div><dt>{t('Channel')}</dt><dd>{t(event.channel)}</dd></div>
-    <div className="sw-span"><dt>{t('Customer response')}</dt><dd>{t(responseLabel(event))}</dd></div>
-   </>}
-   <div><dt>{t('Assigned to')}</dt><dd>{data.ownerId?data.assignment:t('Unassigned Sales')}</dd></div>
-   {event&&<div><dt>{t('Recorded by')}</dt><dd>{event.actor}</dd></div>}
-  </dl>
-  {event?.remarks&&<Remarks key={event.contactAt+event.remarks} text={event.remarks}/>}
-  {lastLabel!=='Last contact'&&lastContact&&<div className="sw-last-contact">
-   <strong>{t('Last contact')}</strong>
-   <p>{contactTime(lastContact.contactAt)} · {t(lastContact.channel)} · {lastContact.actor}</p>
-   <p>{t(responseLabel(lastContact))}</p>
-  </div>}
-  {(phone||email)&&<details>
-   <summary>{t('Contact details')}<Icon name="chevron"/></summary>
-   <div className="sw-contact-links">
-    {phone&&<a className="lp-button lp-button-outline" title={contact.mobile} href={'tel:'+phone}><Icon name="phone"/>{t('Call customer')}</a>}
-    {email&&<a className="lp-button lp-button-outline" title={email} href={'mailto:'+encodeURIComponent(email).replace('%40','@')}><Icon name="mail"/>{t('Email customer')}</a>}
-   </div>
-  </details>}
- </>;
- return <section className="sw-paper sw-next" aria-label={t('Next action')}>
-  {data.approval?<details className="ba-next">
-   <summary>{title}<Icon name="chevron"/>
-    {day&&<time dateTime={day}>{nextAt?contactTime(nextAt):nextDate}</time>}
-   </summary>{content}
-  </details>:<><header>{title}</header>{content}</>}
- </section>;
+export function ContactDetails({contact}:{contact:SalesWorkflowDetail['contact']}){
+ const t=usePublicText();
+ return <details open className="sd-fold sw-paper sd-contact">
+  <summary><span>{t('Contact Details')}</span><Icon name="chevron"/></summary>
+  <dl>{([['Name',contact.name],['Mobile number',contact.mobile],['Email',contact.email]]).map(([label,value])=>
+   <div key={label}><dt>{t(label)}</dt><dd>{value||t('Not provided')}</dd></div>)}</dl>
+ </details>;
 }

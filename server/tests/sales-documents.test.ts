@@ -57,7 +57,8 @@ test('private Sales versions, independent numbering, retries, legacy previews an
    await reject(save({...upload(),...invalid}),status);
   const deletion=remove(one);await save(deletion);await save(deletion);
   await reject(save(remove(one)),409);
-  await preview(one);
+  await reject(preview(one),404);
+  assert.equal((await detail()).documents.find(v=>v.id===one.id)?.canDelete,false);
   await Promise.all([save(upload()),save(upload())]);
   await save(upload('aadhaar',reference,'pdf'));await save(upload('pan',reference,'jpg'));
   const current=(await detail()).documents.filter(v=>v.current);
@@ -72,6 +73,8 @@ test('private Sales versions, independent numbering, retries, legacy previews an
   assert.deepEqual(await f.state(),old);
   const prepare=async(ids:string[])=>sales.change(sessions.sales,csrf.sales,{action:'prepare-bank',operationId:randomUUID(),reference,language:'en',data:{expectedRevision:(await detail()).revision,versions:ids}});
   await prepare([pan.id,two.id]);
+  assert.equal((await detail()).documents.find(v=>v.id===two.id)?.canDelete,false);
+  await assert.rejects(save(remove(two)),{status:409,code:'document_linked'});
   await save(replace(pan));await save(replace(two,'png'));
   await reject(save(replace(pan)),409);await reject(prepare([pan.id]),409);
   const after=await detail();
@@ -102,6 +105,8 @@ test('private Sales versions, independent numbering, retries, legacy previews an
   assert.deepEqual((await preview(receipt)).bytes,pdf);
   await reject(save(replace(receipt)),400);await reject(save(remove(receipt)),400);
   const supporting=legacy.find(v=>v.type==='supporting')!;
+  assert.equal(supporting.canDelete,false);
+  await assert.rejects(save(remove(supporting)),{status:409,code:'document_linked'});
   await prepare([supporting.id]);
   const draft=await f.integrations.detail(sessions.customer,reference);
   assert.equal(draft.bank?.canAuthorise,true);

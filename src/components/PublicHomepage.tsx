@@ -68,7 +68,8 @@ function PublicDetail({ hash, onVisit }: { hash: string; onVisit: (context: stri
 
 
 
-export function PublicHomepage({ hash }: { hash: string }) {
+export function PublicHomepage({ route }: { route: { hash: string } }) {
+  const { hash } = route;
   const t=usePublicText();
   const [visitContext, setVisitContext] = useState<string | null>(null);
   const [visitOrigin,setVisitOrigin]=useState<{venture:PromotionVenture;campaignId?:string}|null>(null);
@@ -78,8 +79,9 @@ export function PublicHomepage({ hash }: { hash: string }) {
   const section = content?.kind === 'company' ? content.section : undefined;
   const contentTitle = content?.title;
   const filters = publicFiltersFromHash(hash);
+  // Reopening a legacy bookmark can produce the same canonical hash.
   useEffect(() => {
-    const path = hash.split('?')[0];
+    const path = route.hash.split('?')[0];
     const title = contentTitle || PUBLIC_DEVELOPMENTS.find(item => path === '#developments/' + item.id)?.title || PROPERTY_CATEGORIES.find(item => path === '#services/' + item.id)?.name;
     document.title = title ? title + ' | ' + BRAND.name : BRAND.title;
     setVisitContext(null);setVisitOrigin(null);
@@ -97,14 +99,14 @@ export function PublicHomepage({ hash }: { hash: string }) {
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [hash, detail, section, contentTitle]);
+  }, [route, detail, section, contentTitle]);
   useEffect(()=>{const path=hash.split('?')[0];const title=contentTitle||PUBLIC_DEVELOPMENTS.find(item=>path==='#developments/'+item.id)?.title||PROPERTY_CATEGORIES.find(item=>path==='#services/'+item.id)?.name||({ '#home':'Home','#projects':'Projects','#about':'About','#gallery':'Gallery','#contact':'Contact'}[path]??'Home');document.title=t(title)+' | '+BRAND.name;},[hash,contentTitle,t]);
   return <div id="home" className="lp-site">
     <a className="skip-link" href="#lp-main" onClick={event => { event.preventDefault(); document.getElementById('lp-main')?.focus(); }}>{t("Skip to content")}</a>
     <PublicHeader hash={hash} onVisit={() => setVisitContext('')} />
     <main id="lp-main" tabIndex={-1}>
       {content ? <PublicContent route={content} onVisit={setVisitContext} /> : detail ? <PublicDetail hash={hash} onVisit={setVisitContext} /> : <>
-        <section className="lp-hero" aria-labelledby="lp-headline"><HeroMotion/><div className="lp-hero-shade" /><div className="lp-container lp-hero-content"><p className="lp-eyebrow">{t("Land Power · Visakhapatnam")}</p><h1 id="lp-headline">{t('Real Estate Handled the Way It Should Be')}</h1><p className="lp-hero-location"><Icon name="pin" />{PUBLIC_CONTACT.region}</p><div className="lp-actions"><a className="lp-button lp-button-light" href="#projects">{t("Explore Ventures")}</a><button className="lp-button lp-button-glass" onClick={() => setVisitContext('')}>{t("Book a Site Visit")}</button></div></div></section>
+        <section className="lp-hero" aria-labelledby="lp-headline"><HeroMotion/><div className="lp-hero-shade" /><div className="lp-container lp-hero-content"><p className="lp-eyebrow">{t("Land Power · Visakhapatnam")}</p><h1 id="lp-headline" tabIndex={-1}>{t('Real Estate Handled the Way It Should Be')}</h1><p className="lp-hero-location"><Icon name="pin" />{PUBLIC_CONTACT.region}</p><div className="lp-actions"><a className="lp-button lp-button-light" href="#projects">{t("Explore Ventures")}</a><button className="lp-button lp-button-glass" onClick={() => setVisitContext('')}>{t("Book a Site Visit")}</button></div></div></section>
         <PropertyFinder key={filters.type + ':' + filters.status} filters={filters} />
         <nav className="lp-categories lp-container" aria-label={t("Property categories")}>{PROPERTY_CATEGORIES.map(category => <a key={category.id} href={category.href}><Icon name={category.icon} /><span>{t(category.name)}</span></a>)}</nav>
         <Portfolio filters={filters} />

@@ -8,7 +8,7 @@ export interface SiteVisitOptions { today:string; ventures:{id:string;name:strin
 export function safeSourceRoute(value:unknown):string {
   if(typeof value!=='string')return '/';
   const route=value.slice(0,500).split('?')[0];
-  return /^(?:\/(?:portal)?(?:#(?:home|projects(?:\/(?:river-oaks-phase-ii|palm-springs))?|explore|about|contact|gallery|developments\/(?:ongoing|upcoming|completed)|services\/(?:open-plots|luxury-villas|residential|commercial)|company(?:\/leadership)?|testimonials|privacy-policy|terms-and-conditions))?|\/portal|\/)$/.test(route)?route:'/';
+  return /^(?:\/(?:portal)?(?:#(?:home|projects(?:\/(?:river-oaks-phase-ii|palm-springs))?|explore|about|contact|gallery|developments\/(?:ongoing|upcoming|completed)|services\/(?:open-plots|luxury-villas|residential|commercial)|company(?:\/leadership)?|reviews|testimonials|privacy-policy|terms-and-conditions))?|\/portal|\/)$/.test(route)?route:'/';
 }
 const plain=(value:unknown,max:number,required=false):value is string=>typeof value==='string'&&value.length<=max&&(!required||!!value.trim())&&![...value].some(c=>c.charCodeAt(0)<32||c.charCodeAt(0)===127||c==='<'||c==='>');
 export function validPublicEnquiry(e:Enquiry):boolean {

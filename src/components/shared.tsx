@@ -49,26 +49,40 @@ export function ProfileSelect({ profiles, value, onChange, label, disabled = fal
     if (profile) onChange(profile.id);
   }}>{profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>;
 }
-export function Modal({ type, onClose, children, labelId='dialog-title', trapFocus=true, fallbackFocus }: { type: string; onClose: () => void; children: ReactNode; labelId?:string; trapFocus?:boolean; fallbackFocus?:()=>HTMLElement|null }) {
+export function Modal({ type, onClose, children, labelId='dialog-title', trapFocus=true, focusLabel=false, fallbackFocus }: { type: string; onClose: () => void; children: ReactNode; labelId?:string; trapFocus?:boolean; focusLabel?:boolean; fallbackFocus?:()=>HTMLElement|null }) {
   const ref = useRef<HTMLDialogElement>(null);
   const fallback=useRef(fallbackFocus);
   useEffect(() => {
     const dialog = ref.current;
     const restoreFallback = fallback.current;
     const previous = document.activeElement;
+    // Let the native dialog choose its label on the first focus pass. Moving
+    // focus afterwards would briefly focus and announce the first button.
+    const heading = focusLabel ? dialog?.querySelector<HTMLElement>('#'+CSS.escape(labelId)) : null;
+    if (heading) heading.autofocus = true;
     dialog?.showModal();
     return () => {
       dialog?.close();
-      if (previous instanceof HTMLElement && previous.isConnected && previous!==document.body && previous.getClientRects().length>0) previous.focus();
-      else restoreFallback?.()?.focus();
+      if (previous instanceof HTMLElement && previous.isConnected && previous!==document.body && previous.getClientRects().length>0) previous.focus({preventScroll:focusLabel});
+      else restoreFallback?.()?.focus({preventScroll:focusLabel});
     };
-  }, []);
+  }, [focusLabel,labelId]);
+  useEffect(() => {
+    // A refreshed offer can replace the focused heading or remove its actions.
+    const dialog=ref.current;
+    if(focusLabel&&dialog?.open&&document.activeElement===document.body)
+      dialog.querySelector<HTMLElement>('#'+CSS.escape(labelId))?.focus();
+  },[children,focusLabel,labelId]);
   return <dialog ref={ref} className={`modal lp-dialog ${type}-modal`} aria-labelledby={labelId}
     onKeyDown={event=>{
       if(!trapFocus||event.key!=='Tab')return;
       const controls=[...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),summary,[tabindex="0"]')].filter(e=>e.getClientRects().length>0);
       const first=controls[0],last=controls.at(-1);
-      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+      // The heading may follow the close button in DOM order.
+      if(focusLabel&&document.activeElement?.id===labelId){
+        event.preventDefault();(event.shiftKey?last:first)?.focus();
+      }
+      else if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
       else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
     }}
     onCancel={event => { event.preventDefault(); onClose(); }}

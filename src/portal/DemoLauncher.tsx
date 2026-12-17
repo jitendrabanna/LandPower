@@ -5,6 +5,8 @@ import type { IconName } from '../components/Icon.tsx';
 import { useAuth } from './Auth.tsx';
 import { api } from './api.ts';
 import type { Session } from './api.ts';
+import {workspaceOrder} from '../domain/accountAccess.ts';
+import {WORKSPACE_MODULES} from '../domain/workspaceModules.ts';
 import type { WorkspaceModule } from '../domain/workspaceModules.ts';
 import {usePublicText} from '../components/usePublicText.ts';
 import {AccountContact} from './AccountContact.tsx';
@@ -22,7 +24,11 @@ export const ADMIN_GROUPS:{name:string;route:WorkspaceModule;icon:IconName;descr
 ];
 export function WorkspacePicker({session,onClose}:{session:Session;onClose?:()=>void}){
   const t=usePublicText();
-  const groups=ADMIN_GROUPS.filter(g=>session.modules.includes(g.route)&&(g.route!=='administration'||session.role==='admin'));
+  const groups=session.role==='admin'?ADMIN_GROUPS.filter(g=>session.modules.includes(g.route)):
+    workspaceOrder(session).map(route=>{
+      const m=WORKSPACE_MODULES.find(m=>m.id===route)!;
+      return {route,name:m.label,description:m.description,icon:ADMIN_GROUPS.find(g=>g.route===route)?.icon??'grid' as const};
+    });
   const prefix=onClose?'/portal?entry=employee#':'#';
   const admin=session.role==='admin'&&session.modules.includes('administration');
   function open(e:MouseEvent<HTMLAnchorElement>){

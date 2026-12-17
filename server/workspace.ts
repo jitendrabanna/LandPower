@@ -41,6 +41,9 @@ export class WorkspaceService {
   module(id:unknown){const m=WORKSPACE_MODULES.find(m=>m.id===id);if(!m)fail(404,'Workspace not found.');return m!;}
   async bind(db:PoolClient,session:string,module:unknown,csrf?:string,scopedSales=false){
     const actor=await this.service.actor(db,session,csrf);this.service.moduleAccess(actor,module);void scopedSales;
+    // The legacy workspace projects a Sales operator and an unmasked bulk inbox.
+    // Department readers use only the scoped SalesWorkspaceService endpoints.
+    if(module==='sales')this.service.staff(actor,csrf===undefined?'view':'change');
     const m=this.module(module),s=await new JourneyService(this.service).state(db);
     const persistedIdentity={profileId:s.profileId,context:structuredClone(s.workspace.context),staffIds:new Set(s.staffAccess!.staff.map(p=>p.id))};
     for(const a of (await db.query('SELECT id,name,role,active,access_revision,source_profile_id FROM rt_accounts WHERE role<>\'customer\'')).rows){

@@ -10,6 +10,7 @@ export interface Enquiry {
   contact:Customer; context:{venture:string;location:string;plot:string|null}; createdAt:string;
   source:{channel:'Customer website'|'Sales entry'|'Website Site Visit'|'Website enquiry'|'Website chatbot';campaign:{id:string;revision:number;title:string}|null};
   /** Private Sales history. The last entry owns the enquiry, independently of contact history. */
+  salesContactChanges?:import('./salesWorkspace.ts').ContactCorrection[];
   salesAssignments?:import('./salesWorkspace.ts').SalesAssignmentEvent[];
   salesResolution?:import('./salesWorkspace.ts').SalesResolution;
   bookingConfirmed?:true;

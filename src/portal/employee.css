@@ -1,4 +1,4 @@
-/* Only the employee entry and the signed-in Sales routes opt in. */
+/* Employee entry and signed-in department workspaces. */
 .lp-work.staff-shell {
   --staff-shadow:0 4px 16px #42341609,0 1px 3px #42341608;
   background:var(--lp-ivory);color:var(--lp-ink);font:400 1rem/1.5 'DM Sans',Arial,sans-serif;
@@ -80,4 +80,48 @@
 }
 @media(forced-colors:active){
  .staff-shell :is(button,a)[aria-pressed=true],.staff-shell [aria-selected=true]{outline:2px solid Highlight}
+}
+
+/* Sales keeps the shared mobile row and the Admin switcher when available. */
+.staff-sales .account-header nav>.account-launcher-button:not(:hover) {
+  color:inherit;border-bottom-color:transparent
+}
+.staff-sales .account-header nav .icon {flex:none}
+.staff-sales .account-menu[open]>summary>span:last-child {transform:rotate(180deg)}
+.staff-sales .account-menu>div {
+  top:calc(100% + 6px);width:min(288px,calc(100vw - 3 * var(--lp-gutter)))
+}
+.staff-sales .account-menu>div>:is(a,button) {
+  display:flex;align-items:center;gap:var(--lp-space-2);min-height:var(--lp-control-height)
+}
+.staff-sales .account-menu>div>.rw-history+a {border-top:1px solid var(--lp-line)}
+.staff-sales .account-menu>div>button {border-top:1px solid var(--lp-line)}
+.staff-sales .account-menu>div>:is(a,button) .icon {color:var(--lp-deep-gold)}
+.staff-sales .account-header :is(a,button,select,summary):focus-visible {
+  outline:2px solid var(--lp-deep-gold);outline-offset:3px
+}
+@media(max-width:700px){
+  .staff-sales .account-header nav {justify-content:flex-start;column-gap:clamp(12px,6vw,28px);row-gap:0}
+  .staff-sales .account-header nav>a {gap:6px;min-width:0}
+  .staff-sales .account-header nav>a .icon {width:17px;height:17px}
+}
+@media(forced-colors:active){
+  .staff-sales .account-header :is(a,button,select,summary):focus-visible {outline-color:Highlight}
+}
+
+/* Keep the grid mounted during a session check, including the user's place in it. */
+.portal-shell[data-checking] {visibility:hidden}
+.staff-shell .account-header nav {min-width:0;row-gap:0}
+.staff-shell .account-header nav>a {max-width:100%;overflow-wrap:anywhere}
+.staff-shell .account-header nav>a:focus-visible {outline:3px solid #855b15;outline-offset:2px}
+@media(max-width:940px) {
+ .staff-shell:not(.staff-login) .account-header {flex-wrap:wrap;row-gap:0}
+ .staff-shell:not(.staff-login) .account-header nav {order:3;flex-basis:100%;justify-content:flex-start}
+ .staff-shell:not(.staff-login) .account-header-actions {margin-left:auto;max-width:100%;min-width:0}
+}
+@media(max-width:540px){
+ .staff-shell:not(.staff-login) .account-menu>summary>span:nth-child(2) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .staff-shell:not(.staff-login) .account-header nav {column-gap:16px}
+ .staff-shell:not(.staff-login) .account-header nav>a[href="/#home"] {width:44px;justify-content:center}
+ .staff-shell:not(.staff-login) .account-header nav>a[href="/#home"]>span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 }

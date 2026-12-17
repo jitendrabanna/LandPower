@@ -19,7 +19,7 @@ export function createReviewRotation(count: number) {
   }
   function arm() {
     cancel();
-    if (!source || source.hidden) return;
+    if (count === 1 || !source || source.hidden) return;
     const invocation = generation;
     timer = setTimeout(() => {
       if (invocation !== generation || !source || source.hidden) return;

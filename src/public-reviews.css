@@ -1,5 +1,7 @@
 /* Customer reviews only; shared typography, colors and spacing come from the public theme. */
 .lp-reviews {padding-block:var(--lp-section-gap);border-top:1px solid var(--lp-line);background:var(--lp-ivory);color:var(--lp-ink)}
+/* The bookmark landing point is a reading target, outside the button tab order. */
+.lp-site #reviews[tabindex="-1"]:focus {outline:none}
 .lp-reviews-heading {text-align:center;margin-bottom:var(--lp-space-5)}
 .lp-reviews .lp-eyebrow {display:flex;align-items:center;justify-content:center;gap:var(--lp-space-3);color:var(--lp-deep-gold)}
 .lp-reviews .lp-eyebrow::before,.lp-reviews .lp-eyebrow::after {content:'';width:40px;height:1px;background:var(--lp-gold)}
@@ -29,6 +31,7 @@
 .lp-review-indicator {flex:none;width:8px;height:8px;border-radius:50%;background:transparent}
 .lp-review-selector[aria-pressed=true] .lp-review-indicator {background:var(--lp-deep-gold)}
 .lp-reviews-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:var(--lp-space-3);border-top:1px solid var(--lp-line);padding-top:var(--lp-space-4);margin-top:var(--lp-space-5)}
+.lp-reviews button {scroll-margin-block:10px calc(86px + env(safe-area-inset-bottom))}
 .lp-review-dots {display:flex;align-items:center;gap:0}
 .lp-review-dots button {display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;padding:0;border-radius:6px}
 .lp-review-dots button>span {width:12px;height:12px;border-radius:12px;background:var(--lp-line)}
@@ -38,7 +41,10 @@
 .lp-review-arrows button:last-child {background:#f4ead6}
 .lp-review-arrows button:first-child .icon {transform:rotate(180deg)}
 .lp-review-arrows button:hover {background:var(--lp-deep-gold);color:var(--lp-paper)}
-.lp-reviews-controls>.lp-text-link {min-height:44px;display:inline-flex;align-items:center}
+/* Leave room for the fixed chat launcher when the controls reach the bottom edge. */
+@media(min-width:601px) {
+  .lp-reviews-controls {padding-inline-end:max(0px, calc(94px + env(safe-area-inset-right) - (100vw - 100%) / 2))}
+}
 @media(max-width:900px) {
   .lp-reviews-body {grid-template-columns:1fr;gap:var(--lp-space-4)}
   .lp-review-card {min-height:440px}
@@ -51,7 +57,7 @@
   .lp-review-selector {padding:10px 12px;gap:var(--lp-space-2)}
   .lp-review-selector .lp-review-portrait {width:44px;height:44px}
   .lp-review-selector .lp-review-name {font-size:1.125rem}
-  .lp-reviews-controls>.lp-text-link {order:3;width:100%;justify-content:center}
+  .lp-reviews-controls {row-gap:calc(var(--lp-space-4) + env(safe-area-inset-bottom))}
   .lp-review-dots {width:100%;justify-content:center}
   .lp-review-arrows {margin-inline:auto}
   :lang(te) .lp-review-card {min-height:560px}

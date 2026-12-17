@@ -11,7 +11,6 @@ export const additionalMessages: readonly MessageRow[] = [
 ['Open full image: {caption}','పూర్తి చిత్రం తెరవండి: {caption}','पूरी तस्वीर खोलें: {caption}','ପୂରା ଛବି ଖୋଲନ୍ତୁ: {caption}'],
 ['{caption} — published company imagery','{caption} — ప్రచురించిన సంస్థ చిత్రాలు','{caption} — कंपनी की प्रकाशित तस्वीरें','{caption} — କମ୍ପାନୀର ପ୍ରକାଶିତ ଛବି'],
 ['For current photographs of an individual project, please ask our team.','నిర్దిష్ట ప్రాజెక్టు తాజా ఫోటోల కోసం మా బృందాన్ని అడగండి.','किसी खास परियोजना की मौजूदा तस्वीरों के लिए हमारी टीम से पूछें।','ନିର୍ଦ୍ଦିଷ୍ଟ ପ୍ରକଳ୍ପର ବର୍ତ୍ତମାନ ଫଟୋ ପାଇଁ ଆମ ଦଳକୁ ପଚାରନ୍ତୁ।'],
-['Customer perspectives','కస్టమర్ల అభిప్రాయాలు','ग्राहकों के अनुभव','ଗ୍ରାହକଙ୍କ ଅନୁଭବ'],
 ['Open-plot layouts','ఓపెన్ ప్లాట్ లేఅవుట్లు','खुले प्लॉट के लेआउट','ଖୋଲା ପ୍ଲଟ୍ ଲେଆଉଟ୍'],
 ['Villa living','విల్లా జీవనం','विला में जीवन','ଭିଲ୍ଲାରେ ଜୀବନ'],
 ['Future developments','భవిష్యత్ అభివృద్ధి ప్రాజెక్టులు','भावी विकास','ଭବିଷ୍ୟତ ପ୍ରକଳ୍ପ'],

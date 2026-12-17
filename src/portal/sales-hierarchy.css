@@ -1,0 +1,85 @@
+/* Team Access. Keep the existing account editor, scroll panes and action bar. */
+.lp-directory .sh-filters {
+ display:grid;grid-template-columns:1.4fr 1.2fr .98fr 1.08fr 1.2fr 1fr auto;
+ gap:10px;align-items:end;
+}
+.lp-directory .sh-filters>label,.lp-directory .sh-filters select,.lp-staff .sh-panel :is(input,select,label){min-width:0;max-width:100%}
+.lp-directory .sh-filters :is(input,select,.button){min-height:44px;padding:8px;font-size:.87rem}
+.lp-directory .sh-table{table-layout:fixed;min-width:0}
+.lp-directory .sh-table :is(td,th){padding:10px 12px;overflow-wrap:anywhere}
+.lp-directory .sh-table th:nth-child(1){width:20%}
+.lp-directory .sh-table th:nth-child(2){width:14%}
+.lp-directory .sh-table th:nth-child(3){width:15%}
+.lp-directory .sh-table th:nth-child(4){width:16%}
+.lp-directory .sh-table th:nth-child(5){width:11%}
+.lp-directory .sh-table th:last-child{width:96px}
+.lp-directory .sh-table td:last-child .button{min-width:62px;white-space:nowrap;padding-inline:10px}
+.sh-initials{
+ float:left;display:grid;place-items:center;width:34px;height:34px;margin:2px 10px 0 0;border-radius:50%;
+ background:#f6efdf;color:#715522;font-size:.8rem;font-weight:600;text-transform:uppercase;
+}
+.sh-initials[data-lead=true]{background:#1b4938;color:#fff}
+.sh-roster li>div{display:flow-root;max-width:100%}
+.lp-directory .sh-table td:first-child details{clear:both}
+.lp-directory .sh-table td:first-child summary{width:fit-content}
+.lp-directory .au-history-event :is(summary,dd,p){overflow-wrap:anywhere}
+@media(max-width:1120px){.sh-table .sh-initials{display:none}}
+.lp-directory .sh-table .lp-handle{display:block;margin:2px 0}
+.sh-level,.sh-roster h3 span{display:inline-block;padding:4px 9px;border-radius:14px;font-size:.8rem;font-weight:600;color:#50554d;background:#f1f0eb}
+.sh-level[data-level=L1]{background:#fcf0d2;color:#765116}
+.sh-level[data-level=L2],.sh-roster h3 span{background:#e8f2ea;color:#194c3a}
+.sh-team{
+ display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:2px 4px;
+ background:none;border:0;color:#765116;font:inherit;font-weight:600;cursor:pointer;
+}
+.sh-team:hover{text-decoration:underline}
+.sh-team svg{width:18px;height:18px;flex:none}
+.lp-directory .sh-warning,.lp-staff .sh-panel .sh-warning{color:#952a19;font-weight:600}
+.lp-staff .sh-panel{padding:2px 14px 12px;background:#faf7ef;border:1px solid #e1d9c9;border-radius:9px;min-width:0}
+.lp-staff .sh-panel label{grid-template-columns:minmax(0,1fr);font-weight:600}
+.lp-staff .sh-panel select{min-height:44px}
+.lp-staff .sh-panel select[aria-invalid=true]{border-color:#972e1c}
+.lp-staff .sh-panel small[role=alert]{display:block}
+.sh-roster{background:#fffefa;border:1px solid #e5ddcf;border-radius:8px;padding:4px 12px}
+.lp-staff .sh-roster h3{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:0;padding:6px 0;font:600 .95rem/1.45 'DM Sans',Arial,sans-serif;letter-spacing:normal}
+.sh-roster ul{margin:0;padding:0;list-style:none;max-height:min(30dvh,240px);overflow:auto;overscroll-behavior:contain}
+.sh-roster li{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:6px;padding:10px 0;border-top:1px solid #ebe4d6;font-size:.89rem}
+.lp-staff .sh-roster li small{display:block;margin:1px 0}
+.sh-note{margin-top:10px;padding:9px 12px;border-left:3px solid #ad7c21;background:#fff3d7;font-size:.85rem;line-height:1.5;color:#604615}
+.sh-note strong{display:block}
+.lp-staff .sh-note p{color:#37392c}
+.lp-staff .au-editor-actions .button{min-height:44px}
+@media(max-width:1120px){
+ .lp-directory .sh-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .lp-directory .sh-table :is(th,td){padding:8px}
+ .lp-directory .sh-table .au-status{white-space:normal}
+}
+@media(max-width:900px){
+ .lp-directory .sh-table,.lp-directory .sh-table tbody{display:block;min-width:0;width:100%}
+ .lp-directory .sh-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .lp-directory .sh-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;align-items:center;padding:12px 14px;border-bottom:1px solid #e5ddcf}
+ .lp-directory .sh-table tr td{display:block;min-width:0;width:100%;padding:3px 0;border:0}
+ .lp-directory .sh-table tr td:nth-child(3),.lp-directory .sh-table tr td:nth-child(4){grid-area:auto/1/auto/-1;text-align:left;color:inherit;font-size:.9rem}
+ .lp-directory .sh-table tr td[data-title]:before{content:attr(data-title);display:inline-block;font-size:.8rem;margin-right:12px;color:#636459}
+ .lp-directory .sh-table tr td:nth-child(5){grid-area:1/2;text-align:right}
+ .lp-directory .sh-table tr td:nth-child(6){grid-column:1/-1;color:#636459;font-size:.8rem}
+ .lp-directory .sh-table tr td:nth-child(6):before{content:'Last sign-in · '}
+ .lp-directory .sh-table tr td:last-child{grid-area:2/2;text-align:right}
+ .lp-directory .sh-table .button{min-height:44px}
+ .lp-directory .sh-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lp-directory .sh-filters>button{grid-column:1/-1}
+}
+@media(max-width:480px){
+ .lp-directory .sh-filters>label:first-child,.lp-directory .sh-filters>label:nth-child(5){grid-column:1/-1}
+ .lp-directory .sh-filters>button{grid-column:auto}
+ .lp-staff .lp-staff-body .au-permissions label{grid-template-columns:minmax(0,1fr)}
+ .lp-staff .au-permissions label select{grid-area:auto}
+ .lp-staff .lp-staff-body .au-permissions summary{flex-wrap:wrap}
+ .lp-staff .au-editor-actions{gap:6px}
+ .lp-staff .au-editor-actions .button{padding:7px;font-size:.8rem}
+}
+@media(max-width:370px){
+ .lp-directory .sh-filters{grid-template-columns:minmax(0,1fr)}
+ .lp-staff .sh-panel{padding-inline:9px}
+ .lp-staff .au-editor-actions{padding:8px}
+}

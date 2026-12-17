@@ -1,3 +1,4 @@
+import {validContactName} from '../src/domain/salesWorkspace.ts';
 import type {PoolClient} from 'pg';
 import type {Actor} from './service.ts';
 import type {SalesWorkspaceService} from './sales-workspace.ts';
@@ -145,9 +146,10 @@ export class BookingApprovalService {
     if(last&&last.status!==returned)stale();
     if(!eligible)unavailable();
     if(data.plotRevision!==plotRevision||data.expectedRevision!==await sales.revision(db,e))stale();
-    const identity=exact(data.identity,['name','mobile','email']);
-    const name=text(identity.name,'Customer name',80),mobile=internationalPhone(identity.mobile),email=text(identity.email??'','Email',120,false);
-    if(typeof data.received!=='boolean'||email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,'Check the booking identity.','approval_identity');
+    if(data.received!==true)fail(400,'Acknowledge receipt of the booking amount.','approval_receipt');
+    const identity=exact(data.identity,['name']);
+    const name=text(identity.name,'Customer name',80),mobile=internationalPhone(e.contact.mobile),email=text(e.contact.email??'','Email',120,false);
+    if(!validContactName(name)||email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail(400,'Check the booking identity.','approval_identity');
     if(!root){
      reference=requestReference('BKG',(await db.query("SELECT nextval('rt_booking_reference') AS n")).rows[0].n);
      await db.query(`INSERT INTO rt_booking_approvals(reference,enquiry_ref,source_id,venture_id,plot_id,customer_id,account_id)
@@ -161,10 +163,11 @@ export class BookingApprovalService {
      SELECT $1,$2,id FROM rt_sales_document_index WHERE enquiry_ref=$3 AND current_version=id`,[reference,revision,ref]);
    }else{
     if(!last||last.status!==pending)stale();
-    const maker=(await db.query('SELECT maker FROM rt_booking_submissions WHERE reference=$1 AND revision=$2',[reference,revision])).rows[0].maker;
+    const {maker,received}=(await db.query('SELECT maker,received FROM rt_booking_submissions WHERE reference=$1 AND revision=$2',[reference,revision])).rows[0];
     if(maker===actor.id)fail(403,'A different administrator must review this submission.','approval_self');
     if(action!=='approve'&&!remarks)fail(400,'Enter a reason for this decision.','approval_reason');
     if(action==='approve'){
+     if(!received)fail(409,'Return this submission for receipt acknowledgement.','approval_receipt');
      if(!eligible)unavailable();
      if(plotRevision!==data.plotRevision||last.plot_number!==plotNumber(plot))stale();
     }

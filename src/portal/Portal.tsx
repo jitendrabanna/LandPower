@@ -1,4 +1,6 @@
+import {usePublicText} from '../components/usePublicText.ts';
 import {useCustomerAccess} from '../components/CustomerAccessConfig.tsx';
+import {activeSalesWorkspace,workspaceDefault,isExploreRoute,workspaceModule,workspaceRoute} from '../domain/accountAccess.ts';
 import {bookingContext} from '../domain/plotBrowse.ts';
 import {ventureBrowseLink} from '../domain/ventureRoutes.ts';
 import { safeBrowseReturn } from '../domain/plotBrowse.ts';
@@ -35,20 +37,31 @@ function useUnsaved(dirty:boolean){
   },[dirty]);
 }
 export function Portal(){
-  const auth=useAuth(),{session,loading,notice}=auth,access=useCustomerAccess();
+  const t=usePublicText(),auth=useAuth(),{session,loading,notice}=auth,access=useCustomerAccess();
   const q=new URLSearchParams(location.search),entry=q.get('entry')==='employee'?'employee':'customer';
   const book=q.has('book'),hasReceipt=q.has('requestReference'),back=safeBrowseReturn(q.get('returnTo'));
   useEffect(()=>{document.title=(session?session.role==='customer'?'My Account':'Workspace':entry==='customer'?'Customer Login':'Employee Login')+' | '+BRAND.name;},[session,entry]);
   const booking=bookingContext(location.search);
   useEffect(()=>{if(book&&booking.plotId&&!booking.error&&access.value?.customerLoginEnabled===false){const target=back??ventureBrowseLink(booking.ventureId,booking.plotId);location.replace('/'+target+(target.includes('?')?'&':'?')+(hasReceipt?'':'request=booking'));}},[book,booking.plotId,booking.ventureId,booking.error,back,access.value,hasReceipt]);
-  const salesRoute=useSyncExternalStore(watchRoute,()=>/^#(?:sales|quotation)(?:[/?]|$)/.test(location.hash));
+  const hash=useSyncExternalStore(watchRoute,()=>location.hash);
+  const home=session&&workspaceDefault(session);
+  const landing=!loading&&!book&&home&&(!hash||isExploreRoute(hash))?home:null;
+  useEffect(()=>{
+    if(landing&&location.hash===hash)location.replace('#'+landing);
+  },[landing,hash]);
   const employee=!session&&entry==='employee';
-  const inventoryRoute=useSyncExternalStore(watchRoute,()=>['#workspace','#inventory-approvals'].includes(location.hash.split('/')[0]));
-  const sales=salesRoute&&!book&&session?.modules.includes('sales')&&session.role!=='customer';
-  const staffView=employee?'login':sales?'sales':inventoryRoute&&!book&&session?.modules.includes('workspace')?'inventory':undefined;
+  const inventoryRoute=['#workspace','#inventory-approvals'].includes(hash.split('/')[0]);
+  const sales=!loading&&!book&&activeSalesWorkspace(session,hash);
+  const staffView=employee?'login':sales?'sales':inventoryRoute&&!book&&session?.modules.includes('workspace')?'inventory':!book&&session&&session.role!=='customer'&&session.role!=='admin'?'workspace':undefined;
   const authenticated=async()=>{const current=await auth.changed();if(current?.role==='customer'&&!book&&!q.has('enquire')&&!q.has('records')&&!/^#requests\?reference=ENQ-\d{4,}$/.test(location.hash))location.assign('/'+(back??'#explore'));};
+  if(auth.unavailable)return <main className="portal-main">
+    <p role="alert">{t('We could not check your session. Please retry.')}</p>
+    <button className="button secondary" disabled={auth.checking} onClick={()=>void auth.refresh()}>{t('Retry')}</button>
+  </main>;
+  if(loading&&entry==='employee')return <p role="status">{t('Checking your session…')}</p>;
+  if(landing)return <p role="status">{t('Loading workspace…')}</p>;
   if((entry==='customer'&&!session||session?.role==='customer'||book)&&access.value?.customerLoginEnabled!==true)return <div className="portal-shell phase-portal lp-work"><AccountHeader/><main className="portal-main"><section className="portal-card"><h1>{access.error?'Customer access could not load':access.value?'Customer Login is currently unavailable':'Loading website settings…'}</h1><p>{access.error|| (book&&!booking.error?'Opening your guest booking request…':'You can browse plots, request a booking, book a site visit or send an enquiry.')}</p>{access.error&&<button className="button primary" onClick={()=>void access.refresh()}>Retry</button>}<a href={'/'+(back??'#explore')}>Explore Plots</a><a href="/portal?entry=employee">Employee Login</a></section></main></div>;
-  return <div className={'portal-shell phase-portal lp-work'+(staffView?' staff-shell staff-'+staffView:'')}><AccountHeader staffView={staffView} active={session?.role==='customer'?'account':'workspace'}/><main className="portal-main">{notice&&(!employee||loading)&&<p role="status" className="portal-notice">{notice}</p>}{loading?<p role="status">Checking your session…</p>:session?book&&session.role!=='customer'?<section className="portal-card"><h1>Customer booking</h1><p>You are signed in as {session.name}. Booking this catalogue plot requires a customer account. Your employee identity has not changed.</p><a href={'/'+(back??'#explore')}>Return to the selected plot</a><button className="button primary" onClick={()=>void auth.signOut().then(()=>location.reload())}>Sign out &amp; use Customer Login</button></section>:session.role==='customer'?<CustomerJourney key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/>:<Suspense fallback={<p role="status">Loading workspace…</p>}><AdminWorkspace key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/></Suspense>:<CustomerAccess notice={notice} entry={entry} onSuccess={authenticated}/>}</main><footer className="portal-footer"><span>{BRAND.descriptor}</span><span>{BRAND.credit}</span></footer></div>;
+  return <div data-checking={session&&auth.checking||undefined} className={'portal-shell phase-portal lp-work'+(staffView?' staff-shell staff-'+staffView:'')}><AccountHeader staffView={staffView} active={session?.role==='customer'?'account':workspaceModule(workspaceRoute(hash))??workspaceRoute(hash)}/><main className="portal-main">{notice&&(!employee||loading)&&<p role="status" className="portal-notice">{t(notice)}</p>}{loading?<p role="status">Checking your session…</p>:session?book&&session.role!=='customer'?<section className="portal-card"><h1>Customer booking</h1><p>You are signed in as {session.name}. Booking this catalogue plot requires a customer account. Your employee identity has not changed.</p><a href={'/'+(back??'#explore')}>Return to the selected plot</a><button className="button primary" onClick={()=>void auth.signOut().then(()=>location.reload())}>Sign out &amp; use Customer Login</button></section>:session.role==='customer'?<CustomerJourney key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/>:<Suspense fallback={<p role="status">Loading workspace…</p>}><AdminWorkspace key={session.id+':'+session.accessRevision} session={session} onRevoked={auth.revoke}/></Suspense>:<CustomerAccess notice={notice} entry={entry} onSuccess={authenticated}/>}</main><footer className="portal-footer"><span>{BRAND.descriptor}</span><span>{BRAND.credit}</span></footer></div>;
 }
 export function SignedIn({session,onRevoked}:{session:Session;onRevoked:()=>void}){
   const [catalogue,setCatalogue]=useState<Catalogue|null>(null),[reservations,setReservations]=useState<Reservation[]>([]),[error,setError]=useState(''),[view,setView]=useState<'customers'|'plots'|'reservations'|'projects'>(session.role==='customer'?'plots':'customers'),[projectId,setProjectId]=useState(''),[plot,setPlot]=useState<ServerPlot|null>(null),[recovery,setRecovery]=useState<string|null>(()=>sessionStorage.getItem('rt-recovery:'+session.id)),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
