@@ -3,7 +3,8 @@ import {useCustomerAccess} from '../components/CustomerAccessConfig.tsx';
 import {customerLoginHref} from '../domain/plotBrowse.ts';
 import { BrandLockup } from '../components/BrandLockup.tsx';
 import { Icon } from '../components/Icon.tsx';
-import { workspaceHome,workspaceOrder } from '../domain/accountAccess.ts';
+import { workspaceHome } from '../domain/accountAccess.ts';
+import { headerNavigation, type StaffView } from './headerNavigation.ts';
 import { WORKSPACE_MODULES } from '../domain/workspaceModules.ts';
 import { useAuth } from './Auth.tsx';
 import './account-nav.css';
@@ -34,27 +35,33 @@ export function ProfileMenu({contact,labels=HEADER_LABELS.en,onNavigate,sales}:P
   </details>;
 }
 export function PublicAccountLinks({labels=HEADER_LABELS.en,onNavigate}:PublicAccountProps={}){const a=useAuth(),access=useCustomerAccess(),customerHref=customerLoginHref(location.hash);return a.loading?<span role="status">{labels.checkingAccount}</span>:a.session?<ProfileMenu labels={labels} onNavigate={onNavigate}/>:<>{access.value?.customerLoginEnabled&&<a onClick={onNavigate} href={customerHref}><Icon name="user"/>{labels.customerLogin}</a>}<a onClick={onNavigate} href="/portal?entry=employee"><Icon name="bank"/>{labels.employeeLogin}</a></>;}
-export function AccountHeader({active='explore',publicView=false,staffView}:{staffView?:'login'|'sales'|'inventory'|'workspace';active?:string;publicView?:boolean}){
+export function AccountHeader({active='explore',publicView=false,staffView}:{staffView?:StaffView;active?:string;publicView?:boolean}){
   const [locale,setLocale]=useHeaderLocale();
   const t=(source:string)=>publicText(locale,source);
   useEffect(()=>{document.documentElement.lang=locale;},[locale]);
   const {session:s,loading}=useAuth();
   const [launcher,setLauncher]=useState(false);
   const sales=staffView==='sales'&&!loading&&!!s;
-  const labels=(sales||staffView==='workspace')&&locale==='en'?{...HEADER_LABELS.en,publicWebsite:'Public Website'}:HEADER_LABELS[locale];
+  const {showWebsite,tabs}=headerNavigation(loading?null:s,staffView,publicView);
+  const labels=showWebsite&&locale==='en'?{...HEADER_LABELS.en,publicWebsite:'Public Website'}:HEADER_LABELS[locale];
   const admin=!loading&&s?.role==='admin';
   const employee=!loading&&s&&s.role!=='customer'&&!admin?s:null;
   return <>
-    <header className="account-header">
+    <header className={showWebsite&&admin?'account-header admin-account-header':'account-header'}>
       <a className="account-logo" href="/#home" aria-label={labels.brandHome}><BrandLockup/></a>
       <nav aria-label={t('Account navigation')}>
-        {sales||employee&&!publicView&&employee.modules.includes('sales')?<PublicWebsiteLink labels={labels} globe/>:
+        {showWebsite?<PublicWebsiteLink labels={labels} globe/>:
           <a href="/#explore" aria-current={active==='explore'?'page':undefined}><Icon name="map"/>{t('Explore Plots')}</a>}
         {admin&&sales&&<a href="#sales" aria-current="page">{locale==='en'?'Sales Enquiries':t('Sales enquiries')}</a>}
         {employee&&(publicView?<a href={workspaceHome(employee.role,employee.modules)}>{labels.roles[employee.role]}</a>:
-          workspaceOrder(employee).map(id=><a key={id} href={'#'+id} aria-current={active===id?'page':undefined}>
-            {id==='workspace'&&<Icon name="layers"/>}{id==='sales'&&locale==='en'?'Sales Enquiries':t(WORKSPACE_MODULES.find(m=>m.id===id)!.label)}
-          </a>))}
+          tabs.map(({id,disabled})=>{
+            const label=id==='sales'&&locale==='en'?'Sales Enquiries':t(WORKSPACE_MODULES.find(m=>m.id===id)!.label);
+            return disabled
+              ?<button key={id} type="button" className="disabled-module" disabled>{label}</button>
+              :<a key={id} href={'#'+id} aria-current={active===id?'page':undefined}>
+                {id==='workspace'&&<Icon name="layers"/>}{label}
+              </a>;
+          }))}
         {!loading&&s?.role==='customer'&&<a href="/portal?entry=customer" aria-current={active==='account'?'page':undefined}>
           <Icon name="user"/>{labels.myAccount}{(s.purchaseCount??0)>0&&<span className="nav-count">{s.purchaseCount}</span>}
         </a>}

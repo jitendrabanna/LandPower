@@ -12,7 +12,11 @@
 .staff-shell .account-logo .lp-logo img{width:152px!important;height:152px!important;left:-29px;top:-31px}
 .staff-shell .account-header nav{gap:clamp(10px,2vw,32px);flex-wrap:wrap;overflow:visible}
 .staff-login .account-header nav{justify-content:flex-end}
-.staff-shell .account-header nav>a,.staff-shell .account-launcher-button{font:650 .875rem/1.5 'DM Sans',Arial,sans-serif;color:inherit;padding:12px 0;min-height:44px;white-space:normal}
+.staff-shell .account-header nav>a,.staff-shell .account-launcher-button,.staff-shell .account-header nav>.disabled-module{font:650 .875rem/1.5 'DM Sans',Arial,sans-serif;color:inherit;padding:12px 0;min-height:44px;white-space:normal}
+.staff-sales .account-header nav>.disabled-module:disabled {
+  background:transparent;border:0;border-bottom:3px solid transparent;
+  color:#716f65;opacity:1;cursor:default;max-width:100%;overflow-wrap:anywhere;
+}
 .staff-shell .account-header nav>a:is(:hover,[aria-current]),.staff-shell .account-launcher-button{border-bottom:3px solid #a77825;color:#795314}
 .staff-shell .account-header .lp-language{display:flex;align-items:center;gap:5px;margin:0}
 .staff-shell .account-header .lp-language select{width:auto;min-height:44px;max-width:124px;margin:0;padding:8px 19px 8px 3px;border:0;background:transparent;color:inherit;font:inherit;font-size:.875rem;appearance:none}
@@ -114,6 +118,18 @@
 .staff-shell .account-header nav {min-width:0;row-gap:0}
 .staff-shell .account-header nav>a {max-width:100%;overflow-wrap:anywhere}
 .staff-shell .account-header nav>a:focus-visible {outline:3px solid #855b15;outline-offset:2px}
+/* The Administration overview uses the original account shell, outside .staff-shell. */
+.admin-account-header>nav {flex-wrap:wrap;overflow:visible;min-width:0}
+.admin-account-header>nav>:is(a,.account-launcher-button) {white-space:normal;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:940px){
+ .admin-account-header {flex-wrap:wrap}
+ .admin-account-header>nav {order:3;flex-basis:100%}
+ .admin-account-header .account-header-actions {margin-left:auto}
+ .admin-account-header .lp-language select {min-width:6rem}
+}
+@media(max-width:360px){
+ .lp-work .admin-account-header>nav>:is(a,.account-launcher-button) {font-size:.8125rem;gap:4px;min-height:44px}
+}
 @media(max-width:940px) {
  .staff-shell:not(.staff-login) .account-header {flex-wrap:wrap;row-gap:0}
  .staff-shell:not(.staff-login) .account-header nav {order:3;flex-basis:100%;justify-content:flex-start}
@@ -121,7 +137,10 @@
 }
 @media(max-width:540px){
  .staff-shell:not(.staff-login) .account-menu>summary>span:nth-child(2) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
- .staff-shell:not(.staff-login) .account-header nav {column-gap:16px}
- .staff-shell:not(.staff-login) .account-header nav>a[href="/#home"] {width:44px;justify-content:center}
- .staff-shell:not(.staff-login) .account-header nav>a[href="/#home"]>span {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .staff-shell:not(.staff-login) .account-header nav {column-gap:12px}
+ .staff-shell .account-header nav>a[href="/#home"] {gap:5px}
+ .staff-sales .account-header nav>:is(a,.disabled-module) {font-size:.8125rem}
+}
+@media(max-width:370px){
+ .staff-login .account-header nav {order:3;flex-basis:100%}
 }
